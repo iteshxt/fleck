@@ -64,6 +64,8 @@ class JobQueue {
   #state: Snapshot = EMPTY;
   #listeners = new Set<() => void>();
   #nextId = 1;
+  /** Goes up with every new set of files, so lanes of an older set know to stop. */
+  #round = 0;
   #idle: Record<Kind, Worker[]> = { image: [], video: [] };
   #stop = new Map<number, () => void>();
 
@@ -108,29 +110,32 @@ class JobQueue {
     }));
     this.#set({ jobs, notice: notes.join(' ') || null });
     const lanes = jobs[0]!.kind === 'image' && !isHandheld() ? 2 : 1;
-    for (let i = 0; i < lanes; i++) void this.#lane();
+    for (let i = 0; i < lanes; i++) void this.#lane(this.#round);
   }
 
   dismiss = () => this.#set({ notice: null });
 
   /** Stops running work and forgets every file. */
   clear() {
+    this.#round++;
     for (const stop of [...this.#stop.values()]) stop();
     this.#set({ jobs: [], notice: null });
   }
 
   cancel(id: number) {
     this.#stop.get(id)?.();
-    if (this.#get(id)?.status === 'waiting') this.#patch(id, { status: 'failed', problem: 'cancelled' });
+    const status = this.#get(id)?.status;
+    if (status === 'waiting' || status === 'working') this.#patch(id, { status: 'failed', problem: 'cancelled' });
   }
 
-  async #lane() {
-    for (;;) {
+  async #lane(round: number) {
+    while (round === this.#round) {
       const job = this.#state.jobs.find((j) => j.status === 'waiting');
       if (!job) return;
       this.#patch(job.id, { status: 'working', startedAt: performance.now() });
       const problem = await this.#check(job);
-      if (!this.#get(job.id)) return; // replaced by new files meanwhile
+      if (round !== this.#round) return;
+      if (this.#get(job.id)?.status !== 'working') continue; // cancelled while being checked
       if (problem) this.#patch(job.id, { status: 'failed', problem });
       else await this.#run(job);
     }
