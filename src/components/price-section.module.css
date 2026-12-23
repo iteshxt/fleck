@@ -1,0 +1,7 @@
+.section { padding: clamp(80px, 10vw, 140px) 0; background: #f0561d; color: var(--on-ember); --soft: #3a1708; --track: #1d1009; --knob: #1d1009; }
+.section :focus-visible { outline-color: #1d1009; }
+.inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px clamp(32px, 6vw, 96px); align-items: center; width: var(--page); margin-inline: auto; }
+.amount { font-size: clamp(110px, 19vw, 250px); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.07em; line-height: 0.85; }
+.lead { margin: 18px 0 22px; }
+.words { min-height: 3.1em; font-size: 19px; }
+@media (max-width: 860px) { .inner { grid-template-columns: minmax(0, 1fr); } }
