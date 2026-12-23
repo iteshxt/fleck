@@ -1,8 +1,6 @@
 .stage {
-  position: sticky;
-  top: 0;
-  align-self: start;
-  height: min(100svh, 900px);
+  position: relative;
+  height: 100%;
   overflow: hidden;
   background: #0d1216;
   user-select: none;
@@ -40,6 +38,6 @@
 }
 .hold[data-video='true'] { bottom: 84px; }
 @media (max-width: 860px) {
-  .stage { position: relative; height: 62svh; }
+  .stage { height: 62svh; }
   .stage::before { display: none; }
 }

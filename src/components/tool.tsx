@@ -150,10 +150,10 @@ export function Tool() {
   };
 
   return (
-    <div className={styles.hero} data-over={over} {...drag}>
+    <div className={styles.hero} data-over={over} data-working={jobs.length > 0} {...drag}>
       <div className={styles.tool}>
         <h1>Take the Gemini logo off your pictures</h1>
-        <p className="lead">Fleck removes the visible logo from images and videos you made with Gemini, and clears the hidden file data too. It all happens on your device. Nothing is uploaded.</p>
+        {jobs.length === 0 && <p className="lead">Fleck removes the visible logo from images and videos you made with Gemini, and clears the hidden file data too. It all happens on your device. Nothing is uploaded.</p>}
         <div className={styles.drop}>
           <button type="button" className={styles.pick} onClick={() => input.current?.click()}>Choose files</button>
           <p><span className={styles.mouse}>Or drop them anywhere up here. </span>Up to 20 images, or one video.</p>

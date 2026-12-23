@@ -1,46 +1,65 @@
-.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr); min-height: min(100svh, 900px); }
+/* The first screen is exactly one window tall. The picture's width follows the height, so the whole lighthouse shows. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(66svh, 46vw);
+  height: max(100svh, 540px);
+}
 .tool {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 26px;
-  padding: 128px clamp(24px, 4vw, 64px) 56px max(20px, (100vw - 1240px) / 2);
+  gap: clamp(18px, 3.4svh, 38px);
+  min-height: 0;
+  padding: 92px clamp(24px, 3.4vw, 72px) clamp(20px, 4svh, 48px) var(--gutter);
 }
+.tool h1 { font-size: clamp(40px, min(10.6cqi, 14svh), 150px); }
 .drop {
   display: flex;
   flex-wrap: wrap;
+  flex-shrink: 0;
   align-items: center;
-  gap: 14px 22px;
-  padding: 26px;
+  gap: 14px clamp(20px, 2vw, 36px);
+  min-height: clamp(100px, 19svh, 210px);
+  padding: clamp(18px, 2.2vw, 40px);
   border: 2px dashed var(--line);
   border-radius: 18px;
   background: var(--sheet);
-  transition: border-color 0.2s, transform 0.3s var(--ease);
+  transition: border-color 0.2s, transform 0.3s var(--ease), min-height 0.4s var(--ease);
 }
-.drop p { flex: 1 1 200px; color: var(--soft); font-size: 16px; line-height: 1.4; }
-.hero[data-over='true'] .drop { border-color: var(--ember); border-style: solid; transform: scale(1.015); }
+.drop p { flex: 1 1 220px; color: var(--soft); line-height: 1.4; }
+.hero[data-over='true'] .drop { border-color: var(--ember); border-style: solid; transform: scale(1.012); }
 .pick {
   min-height: 52px;
-  padding: 14px 24px;
+  padding: 0.75em 1.4em;
   border: 0;
   border-radius: 11px;
   background: var(--ember);
   color: var(--on-ember);
-  font-size: 18px;
+  font-size: clamp(18px, 1.25vw, 24px);
   font-weight: 600;
   transition: transform 0.15s, filter 0.15s;
 }
 .pick:hover { filter: brightness(1.06); }
 .pick:active { transform: translateY(1px); }
-.notice { padding: 14px 18px; border-radius: 14px; background: var(--sulphur); color: #1d252c; font-size: 16px; line-height: 1.4; }
-.files { display: grid; gap: 12px; }
-.set { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; min-height: 46px; font-variant-numeric: tabular-nums; }
+.notice { flex-shrink: 0; padding: 14px 18px; border-radius: 14px; background: var(--sulphur); color: #1d252c; line-height: 1.4; }
+
+/* With files in, the words step back and the files get the room */
+.hero[data-working='true'] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.hero[data-working='true'] .tool { gap: clamp(14px, 2.4svh, 26px); }
+.hero[data-working='true'] h1 { font-size: clamp(32px, min(7.6cqi, 8.5svh), 84px); }
+.hero[data-working='true'] .drop { min-height: 0; padding: 18px 20px; }
+.files { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.set { display: flex; flex-shrink: 0; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; min-height: 46px; font-variant-numeric: tabular-nums; }
 .all { min-height: 46px; padding: 10px 20px; border: 0; border-radius: 11px; background: var(--ink); color: var(--ground); font-weight: 600; }
 .all:disabled { opacity: 0.6; cursor: default; }
-.list { display: grid; gap: 10px; max-height: 420px; overflow-y: auto; overscroll-behavior: contain; border-radius: 14px; }
+.list { display: grid; gap: 10px; min-height: 0; margin-right: -18px; padding-right: 4px; overflow-y: auto; scrollbar-gutter: stable; overscroll-behavior: contain; }
+
 @media (hover: none) { .mouse { display: none; } }
 @media (max-width: 860px) {
-  .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-  .tool { padding: 112px 20px 32px; }
-  .list { max-height: none; }
+  .hero, .hero[data-working='true'] { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .tool { padding: 104px var(--gutter) 32px; }
+  .tool h1, .hero[data-working='true'] h1 { font-size: clamp(40px, 12cqi, 76px); }
+  .drop { min-height: 0; }
+  .list { margin-right: 0; padding-right: 0; overflow: visible; scrollbar-gutter: auto; }
 }
