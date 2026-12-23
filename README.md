@@ -73,6 +73,7 @@ Gemini's logo is a see-through layer of white. Fleck knows how strong that white
 
 - **Nothing is uploaded.** Your device does all the work.
 - **Honest progress.** The logo itself fills up as your file is cleaned, with the real step, the frame count and the time left.
+- **Solid or see-through.** In videos, Fleck measures how strong the logo is in every single frame, so joined and extended clips come out clean too.
 - **Careful by default.** If Fleck can't find the logo, it leaves your picture as it is and tells you.
 - **Hold to compare.** See the original and the clean version in the same spot.
 - **Resized or cropped is fine.** It also looks for the logo in pictures that were shrunk, cropped or screenshotted.

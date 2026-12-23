@@ -8,7 +8,7 @@ A static Next.js site. All image and video work runs in Web Workers in the visit
 
 ```
 page (React)  ──file──▶  image worker:  decode ▶ find ▶ remove ▶ second pass if needed ▶ encode without metadata
-              ──file──▶  video worker:  demux ▶ sample 24 frames ▶ find ▶ per frame: decode ▶ remove ▶ encode ▶ mux + original audio
+              ──file──▶  video worker:  demux ▶ find ▶ measure every frame ▶ per frame: decode ▶ remove ▶ encode ▶ mux + original audio
               ◀─ step, progress, result blob ─
 ```
 
@@ -72,12 +72,20 @@ API: `removeLogo(rgba, width, height, options?) → { found, box, confidence, op
 
 ### 4.2 Video
 
-1. Sample 24 frames across the clip and detect once.
-2. **Normal logo:** reverse the blend directly on the Y, U and V planes, with a light outline cleanup.
-3. **Bright logo:** too little of the picture survives, so blend the reversed signal with the surroundings and the previous frames.
-4. Frames must be processed in display order. No future frames are needed.
+One video can hold several strengths: extending or joining clips stamps the logo again, so it can go from almost solid (6 stamps, 89% opacity) to the normal faint one (1 stamp, 30%). So every frame gets its own strength.
 
-API: `detectLogo(frames, options?)`, `createRemover(found, width, height, { samples }) → { process(frame), reset() }`
+1. **Find:** sample 24 frames across the clip and look for the outline. If the whole clip gives no answer, try each third.
+2. **Measure:** decode every frame, but copy only the logo area. Compare the brightness just inside and just outside the outline in 16 directions, and score 0 to 8 stamps. The cheapest path through all scores gives each frame its strength, so a frame that can't tell on its own (white logo on snow) follows its neighbours, and something passing behind the logo doesn't count as a change. The logo's exact white is fitted per clip.
+3. **Dissolves:** where two clips fade into each other, strengths in between are measured frame by frame.
+4. **Clean** each frame with its own strength. Up to 2.5 stamps the blend is reversed on the Y, U and V planes, with a light outline cleanup. Above that too little of the picture survives, so the reversed signal is combined with the surroundings and the previous frames. When the strength changes, the restored picture is carried over. Frames without a logo are not touched.
+5. **Second look:** after reversing, fine specks are calmed down to the level of the surroundings. It never made a test clip worse. Evening out light or dark patches was tried as well and dropped: it mistook real shadows for leftovers.
+6. **Check:** in every finished frame, a step in brightness that is the same all around the outline counts as a visible trace. If that is so in more than 5% of the frames, the page says that a faint trace may show.
+
+Frames must be processed in display order.
+
+API: `findLogo(samples)`, `new StrengthMeter(found, width, height)` with `add(frame)` and `solve()`, `createFrameRemover(...)` with `process(frame)` and `leftover()`
+
+Measured on 22 random videos made after the engine was finished (2 to 5 parts of 0 to 8 stamps, cuts and dissolves, three sizes, different compression): frames with a visible trace went from 58% with one strength per clip to 0.2%. On 43 clips with one steady strength, every frame was measured correctly and none came out worse.
 
 ### 4.3 Metadata
 
@@ -151,7 +159,8 @@ The repository holds only small generated fixtures. The larger sample set stays 
 - A logo in an unusual place is missed about 2 to 3% of the time. The picture is then left alone.
 - Fine detail under the bright logo is estimated, not recovered.
 - Video output is held in memory: about 430 MB for 3 minutes at 720p in Chrome.
-- One detection is used for the whole clip. If only some scenes have the logo, the others would be altered too.
+- A strength that lasts less than about half a second can be missed. From 6 stamps up, the count can be off by one, which rarely shows.
+- Measuring needs a second decode, which makes cleaning about 10% slower on a computer.
 
 ## 11. Before launch
 

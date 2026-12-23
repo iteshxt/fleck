@@ -63,7 +63,8 @@ What they need, in order:
 
 - Checks the device first (section 5.6).
 - Cleans the logo area of every frame, keeps the original sound, and keeps length, frame rate and size in pixels.
-- Handles both logo strengths we have seen: the normal faint one, and a rare bright one that needs rebuilding.
+- Measures how strong the logo is in every frame, so a video that goes from a solid logo to a faint one, or has scenes without one, is cleaned throughout.
+- Checks the finished frames, and says so if a faint trace may show.
 - If there is no logo: clears the metadata without re-encoding the video.
 - Saves as MP4, without metadata.
 
