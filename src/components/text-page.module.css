@@ -1,0 +1,9 @@
+.inner { width: var(--page); margin-inline: auto; }
+.band { padding: 168px 0 64px; background: var(--sand); --soft: var(--sand-text); }
+.band .inner { display: grid; gap: 20px; }
+.text { display: grid; gap: 18px; padding: 64px 0 120px; }
+.text > * { max-width: 68ch; }
+.text h2 { margin-top: 26px; font-size: 27px; letter-spacing: -0.025em; line-height: 1.2; }
+.text ul { display: grid; gap: 8px; padding-left: 22px; list-style: disc; }
+.text li::marker { color: var(--ember); }
+.text pre { max-width: 100%; margin: 0; padding: 20px; overflow-x: auto; border-radius: 14px; background: var(--sheet); font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
