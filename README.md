@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://usefleck.vercel.app">
+<a href="https://fleck-app.vercel.app">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="public/fleck-dark.svg">
     <img src="public/fleck.svg" alt="Fleck logo" width="96" height="96">
@@ -14,7 +14,7 @@
 A free tool that removes the visible Gemini logo from your images and videos, and clears the hidden file data.<br>
 It all happens on your own device. Nothing is uploaded, and there's nothing to sign up for.
 
-[**Open Fleck →**](https://usefleck.vercel.app)
+[**Open Fleck →**](https://fleck-app.vercel.app)
 &nbsp;·&nbsp; [How it works](#how-it-works)
 &nbsp;·&nbsp; [Features](#features)
 &nbsp;·&nbsp; [Privacy](#privacy)

@@ -6,7 +6,7 @@ Status: approved, 24 December 2026
 
 Fleck is a free, open-source web tool that removes the visible Gemini logo from images and videos and clears the hidden file data, entirely on the visitor's own device. Nothing is uploaded.
 
-- **Address:** `usefleck.vercel.app` (to be confirmed when the project is created)
+- **Address:** [fleck-app.vercel.app](https://fleck-app.vercel.app)
 - **Licence:** MIT
 - **Kind of project:** a hobby project by one developer. No ads, accounts, payments or tracking.
 
