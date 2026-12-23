@@ -1,0 +1,55 @@
+import { expect, test } from '@playwright/test';
+
+const PAGES = ['/', '/about', '/privacy', '/data', '/terms', '/licences'];
+
+for (const path of PAGES) {
+  test(`${path} opens without errors and fits the screen`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    await page.goto(path);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('unknown addresses get the not-found page', async ({ page }) => {
+  const response = await page.goto('/nope');
+  expect(response?.status()).toBe(404);
+  await expect(page.locator('h1')).toHaveText('Nothing here');
+});
+
+test('the header gathers into a pill on scroll', async ({ page }) => {
+  await page.goto('/');
+  const header = page.locator('header').first();
+  await expect(header).toHaveAttribute('data-gathered', 'false');
+  await page.evaluate(() => scrollTo(0, 500));
+  await expect(header).toHaveAttribute('data-gathered', 'true');
+});
+
+test('remembers light or dark', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Switch between light and dark' }).click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
+
+test('taking the white away works from the keyboard', async ({ page }) => {
+  await page.goto('/');
+  const dial = page.getByLabel(/White taken away/);
+  await dial.focus();
+  await dial.press('End');
+  await expect(page.getByText('Too much. Now it’s darker than the table.')).toBeVisible();
+});
+
+test('the price always goes back to zero', async ({ page }) => {
+  await page.goto('/');
+  const price = page.getByLabel('Name your price in dollars');
+  await price.focus();
+  await price.press('End');
+  await expect(page.getByText('Nice try. Still $0.')).toBeVisible();
+  await expect(price).toHaveValue('0');
+});
