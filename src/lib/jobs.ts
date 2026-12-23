@@ -196,11 +196,16 @@ class JobQueue {
       worker.onmessage = ({ data }: MessageEvent<Response>) => {
         if (data.id !== id) return;
         quiet = 0;
-        if (data.type === 'step') this.#patch(id, { step: data.step });
+        if (data.type === 'step') {
+          clock = null; // every step counts its own frames
+          this.#patch(id, { step: data.step, done: 0, total: 0, left: null });
+        }
         else if (data.type === 'progress') {
           const now = performance.now();
           clock ??= new TimeLeft(now);
-          this.#patch(id, { done: data.done, total: data.total, left: clock.update(data.done, data.total, now) });
+          const left = clock.update(data.done, data.total, now);
+          // Measuring is only the first part, so its own time left would mislead
+          this.#patch(id, { done: data.done, total: data.total, left: this.#get(id)?.step === 'measure' ? null : left });
         } else if (data.type === 'done') end({ status: 'done', outcome: data.outcome }, true);
         else end({ status: 'failed', problem: data.code }, data.code !== 'failed');
       };

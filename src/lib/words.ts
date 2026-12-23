@@ -21,6 +21,7 @@ export function sayStep(j: Job): string {
   if (j.kind === 'image') return j.step === 'save' ? 'Saving a clean copy' : j.step === 'remove' ? 'Finding and removing the logo' : 'Reading the picture';
   switch (j.step) {
     case 'find': return 'Looking for the logo';
+    case 'measure': return j.total ? `Measuring the logo in frame ${j.done} of ${j.total}` : 'Measuring the logo';
     case 'remove': return j.total ? `Cleaning frame ${j.done} of ${j.total}` : 'Getting ready to clean';
     case 'copy': return 'No logo found. Clearing the file data';
     case 'save': return 'Saving your video';
@@ -28,7 +29,12 @@ export function sayStep(j: Job): string {
   }
 }
 
+/** Share of frames with a visible trace that is worth mentioning. Clean videos measure below 0.01. */
+const TRACE = 0.05;
+
 export function sayResult(j: Job): string {
+  // Never claim more than the check of the finished frames allows
+  if (j.outcome?.found && (j.outcome.trace ?? 0) > TRACE) return 'Logo removed, but a faint trace may show in places. File data cleared';
   if (j.outcome?.found) return 'Logo removed, file data cleared';
   return `No logo found. File data cleared, ${j.kind === 'image' ? 'picture' : 'video'} unchanged`;
 }
@@ -38,6 +44,8 @@ export function howFar(j: Job): number {
   if (j.status === 'done') return 1;
   if (j.kind === 'image') return j.step === 'save' ? 0.85 : j.step === 'remove' ? 0.5 : j.step === 'read' ? 0.12 : 0;
   if (j.step === 'save') return 0.98;
-  if (j.total) return 0.08 + (0.88 * j.done) / j.total;
+  if (j.step === 'measure') return 0.06 + (0.16 * j.done) / (j.total || 1);
+  if (j.total) return 0.22 + (0.74 * j.done) / j.total;
+  if (j.step === 'remove') return 0.22;
   return j.step === 'find' ? 0.06 : j.step === 'read' ? 0.02 : 0;
 }
