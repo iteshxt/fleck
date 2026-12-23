@@ -1,9 +1,10 @@
-.section { padding: var(--section) var(--gutter); }
-.inner { display: grid; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr); gap: 32px var(--gap); }
-.list { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6svh, 64px) var(--gap); }
-.list div { position: relative; padding-left: 34px; }
-.list div::before { content: ''; position: absolute; left: 0; top: 0.42em; width: 18px; height: 18px; border-radius: 50%; background: var(--dot); }
-.list dt { font-size: clamp(21px, 1.5vw, 28px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
-.list dd { max-width: 60ch; margin-top: 8px; color: var(--soft); }
-@media (max-width: 1100px) { .inner { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 700px) { .list { grid-template-columns: minmax(0, 1fr); gap: 26px; } }
+/* Quiet on purpose: words on the page ground, no panel */
+.section { padding: var(--section) 0; }
+.inner { display: grid; gap: clamp(36px, 3.6vw, 64px); width: min(1040px, var(--page)); margin-inline: auto; }
+.inner h2 { text-align: center; }
+.list { display: grid; grid-template-columns: 1fr 1fr; gap: 44px clamp(40px, 6vw, 104px); }
+.list div { position: relative; padding-left: 36px; }
+.list div::before { content: ''; position: absolute; left: 0; top: 6px; width: 18px; height: 18px; border-radius: 50%; background: var(--dot); }
+.list dt { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.35; }
+.list dd { margin-top: 6px; color: var(--soft); }
+@media (max-width: 700px) { .list { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
