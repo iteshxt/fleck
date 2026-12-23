@@ -29,12 +29,20 @@ test('the header gathers into a pill on scroll', async ({ page }) => {
   await expect(header).toHaveAttribute('data-gathered', 'true');
 });
 
-test('remembers light or dark', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'light' });
+test('starts in light and remembers dark', async ({ page }) => {
+  const ground = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const toggle = page.getByRole('button', { name: 'Switch between light and dark' });
+  await page.emulateMedia({ colorScheme: 'dark' }); // the device's own setting must not decide
   await page.goto('/');
-  await page.getByRole('button', { name: 'Switch between light and dark' }).click();
+  expect(await ground()).toBe('rgb(243, 246, 247)');
+  await toggle.click();
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect(await ground()).toBe('rgb(20, 26, 31)');
+  await page.goto('/privacy');
+  expect(await ground()).toBe('rgb(20, 26, 31)');
+  await toggle.click();
+  await page.reload();
+  expect(await ground()).toBe('rgb(243, 246, 247)');
 });
 
 test('taking the white away works from the keyboard', async ({ page }) => {

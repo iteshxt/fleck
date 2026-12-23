@@ -103,7 +103,7 @@ Separate pages: About me, Privacy, Data collection, Terms, Licences. A plain "pa
 
 ### 5.8 Light and dark
 
-Follows the device setting, with a switch in the header. The choice is remembered on that device.
+Everyone starts in light, whatever the device is set to. A switch in the header changes to dark, and the choice is remembered on that device for the next visit.
 
 ## 6. Content rules
 
