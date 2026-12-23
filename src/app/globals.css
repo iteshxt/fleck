@@ -22,10 +22,12 @@
   --dusk: light-dark(#7b4a68, #c795b2);
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  /* The content grows with the window. Only very wide screens get extra space at the sides. */
-  --gutter: max(clamp(20px, 4.2vw, 80px), (100vw - 2240px) / 2);
-  --gap: clamp(32px, 5vw, 104px);
-  --section: clamp(92px, 13svh, 160px);
+  --page: min(max(1240px, 58vw), 100% - clamp(40px, 9vw, 200px));
+  --section: clamp(88px, 9vw, 152px);
+
+  /* The oversized mark behind the first screen */
+  --shade: light-dark(#e5ecf0, #1a2229);
+  --shade-speck: light-dark(#f9d9ca, #38271f);
 }
 :root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='dark'] { color-scheme: dark; }
@@ -36,19 +38,19 @@ body {
   margin: 0;
   background: var(--ground);
   color: var(--ink);
-  font: 400 clamp(17px, 0.45vw + 11.5px, 21px) / 1.55 var(--font), system-ui, sans-serif;
+  font: 400 17px/1.55 var(--font), system-ui, sans-serif;
   overflow-x: clip;
 }
 h1, h2, h3, p, ul, dl, dd { margin: 0; }
 ul { padding: 0; list-style: none; }
-h1, h2 { font-weight: 600; letter-spacing: -0.035em; line-height: 1.02; text-wrap: balance; }
-h1 { font-size: clamp(42px, 7vw, 132px); }
-h2 { font-size: clamp(34px, min(5vw, 10.5svh), 100px); }
+h1, h2 { font-weight: 600; letter-spacing: -0.035em; line-height: 1.06; text-wrap: balance; }
+h1 { font-size: clamp(38px, 3.5vw, 66px); }
+h2 { font-size: clamp(32px, 2.7vw, 50px); }
 a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--ember); outline-offset: 3px; }
 
-.lead { color: var(--soft); font-size: clamp(18px, 0.6vw + 12px, 25px); line-height: 1.5; max-width: 48ch; text-wrap: pretty; }
+.lead { color: var(--soft); font-size: 19px; line-height: 1.5; max-width: 54ch; text-wrap: pretty; }
 .small { color: var(--soft); font-size: 0.93em; }
 .text-button {
   background: none;
