@@ -7,7 +7,7 @@ import { ThemeSwitch } from './theme-switch';
 import styles from './header.module.css';
 
 /** Spans the page at the top and gathers into a pill once the page scrolls. */
-export function Header({ overPicture = false }: { overPicture?: boolean }) {
+export function Header() {
   const [gathered, setGathered] = useState(false);
   const [scattered, setScattered] = useState(false);
   const settle = useRef(0);
@@ -32,7 +32,7 @@ export function Header({ overPicture = false }: { overPicture?: boolean }) {
   }, []);
 
   return (
-    <header className={styles.header} data-gathered={gathered} data-over-picture={overPicture}>
+    <header className={styles.header} data-gathered={gathered}>
       <div className={styles.bar}>
         <Link
           href="/"
