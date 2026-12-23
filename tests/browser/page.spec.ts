@@ -67,3 +67,24 @@ test('the first screen fits the window exactly', async ({ page, isMobile }) => {
     expect(size.sideways).toBeLessThanOrEqual(0);
   }
 });
+
+test('the logo leads to the top of the start page', async ({ page }) => {
+  const logo = page.locator('header').first().getByRole('link', { name: /^Fleck/ });
+  const atTop = () => page.waitForFunction(() => scrollY === 0 && location.pathname === '/' && !location.hash);
+
+  await page.goto('/');
+  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  await logo.click();
+  await atTop();
+
+  await page.goto('/#price');
+  await page.waitForFunction(() => scrollY > 500);
+  await logo.click();
+  await atTop();
+
+  await page.goto('/privacy');
+  await page.evaluate(() => scrollTo({ top: 400, behavior: 'instant' }));
+  await logo.click();
+  await atTop();
+  await expect(page.locator('h1')).toHaveText('Take the Gemini logo off your pictures');
+});
