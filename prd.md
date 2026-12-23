@@ -1,0 +1,165 @@
+# Fleck: product requirements
+
+Status: approved, 24 December 2026
+
+## 1. What Fleck is
+
+Fleck is a free, open-source web tool that removes the visible Gemini logo from images and videos and clears the hidden file data, entirely on the visitor's own device. Nothing is uploaded.
+
+- **Address:** `usefleck.vercel.app` (to be confirmed when the project is created)
+- **Licence:** MIT
+- **Kind of project:** a hobby project by one developer. No ads, accounts, payments or tracking.
+
+## 2. Who it is for
+
+People who made an image or video in the Gemini app and want a clean copy to use in their own work. They may be on a laptop or a phone, and most will visit once, do one thing and leave.
+
+What they need, in order:
+
+1. Know within a few seconds what the page does and that their file stays with them.
+2. Drop in a file without signing up or choosing settings.
+3. See what is happening and how long it will take.
+4. Check the result against the original, then save it.
+
+## 3. Goals
+
+| Goal | How we know it is met |
+|---|---|
+| The logo is gone | On original Gemini downloads, no visible trace at normal size |
+| Nothing else changes | Lossless images: every pixel outside the logo box is identical |
+| No damage to other pictures | If no logo is found, the picture is left exactly as it was |
+| Files stay private | No request carries a file or file details off the device |
+| Waiting is never a mystery | Every job shows its current step and time; video also shows the frame count and time left |
+| It costs nothing to run | Static hosting only: no server functions, database or paid services |
+
+## 4. Not in scope
+
+- Invisible watermarks. The site talks only about the visible logo and file data, and never claims more than that.
+- Logos from other AI tools, stock-photo watermarks, or other people's work.
+- Google Flow and Veo downloads. They may work, but the first version is tested only with Gemini app files.
+- Accounts, history, cloud storage, an API, a browser extension or a desktop app.
+- Ads or payments. They would also break the terms of the free hosting plan.
+
+## 5. Features
+
+### 5.1 Adding files
+
+- A "Choose files" button, plus drag and drop anywhere in the top section, plus paste.
+- Images: PNG, JPEG, WebP. Up to 20 at once, 50 MB each.
+- Video: MP4 or MOV, one at a time, up to 3 minutes. On phones that can save video, up to 30 seconds to start with.
+- Extra files are refused with a plain reason: which file, and what to do instead.
+- A built-in sample picture lets people try it without a file of their own.
+
+### 5.2 Cleaning images
+
+- Finds the logo in the usual lower-right spot, and also when the image was resized, cropped or screenshotted.
+- Removes it by subtracting the exact layer of white.
+- Runs a second cleaning pass by itself when a compressed file leaves specks behind. Visitors are not told about passes; they just get a clean picture.
+- Saves in the same format as the original, without metadata. JPEG and WebP are re-encoded at quality 0.95; PNG stays lossless.
+- If there is no logo: only the metadata is cleared and the page says so.
+
+### 5.3 Cleaning videos
+
+- Checks the device first (section 5.6).
+- Cleans the logo area of every frame, keeps the original sound, and keeps length, frame rate and size in pixels.
+- Handles both logo strengths we have seen: the normal faint one, and a rare bright one that needs rebuilding.
+- If there is no logo: clears the metadata without re-encoding the video.
+- Saves as MP4, without metadata.
+
+### 5.4 Progress
+
+- Each file has its own row with the logo as its progress indicator: all specks at the start, a solid circle when done.
+- The row names the real current step, for example "Finding and removing the logo" or "Cleaning frame 126 of 240".
+- Images show time taken. Video shows time left, once enough frames are done to estimate it honestly.
+- A set of images shows how many are done and roughly how long is left.
+- Jobs can be cancelled. Leaving the page during a job asks for confirmation.
+- Progress always comes from real work. No invented delays and no fake steps.
+
+### 5.5 Results
+
+- The large picture on the page becomes the visitor's own, with "Hold to see the original".
+- "Download" for each file, and "Download all" as a zip for more than one image.
+- File names: `<original name>-fleck.<ext>`.
+- Finished files live in memory only and are gone when the page closes.
+
+### 5.6 Phones and older browsers
+
+- Images work on phones from day one.
+- For video, the page checks what the browser can really do instead of guessing from its name. If it can't, it says what is missing and what to do, for example: "This phone's browser can't save video. Open Fleck on a computer to clean videos. Images work here."
+- Firefox can clean videos but is slower, so it shows a short note.
+
+### 5.7 The page
+
+One main page, in this order: header, the tool with a large picture, how it works, video, what it won't do, price, footer.
+
+- The header spans the page at the top and gathers into a pill on scroll.
+- "How it works" lets visitors subtract the white themselves with a slider.
+- "What it won't do" states the practical limits plainly.
+- "Price" is a joke with one true point: a slider that always returns to $0.
+- The footer has a short note from Itesh, links, the note about Google, and the name very large and faint behind it.
+
+Separate pages: About me, Privacy, Data collection, Terms, Licences. A plain "page not found" page as well.
+
+### 5.8 Light and dark
+
+Follows the device setting, with a switch in the header. The choice is remembered on that device.
+
+## 6. Content rules
+
+- Every claim must be something we have measured or can show in the code. No made-up numbers, ratings, reviews or user counts.
+- Plain words and short sentences. No emoji, no sparkle icons, no hype.
+- Gemini and Google are named only to describe what the tool works on. "Not affiliated with Google" goes in the footer.
+- Terms and the footer ask people to use Fleck on things they made or have the right to edit.
+
+## 7. Privacy
+
+- Files are never uploaded.
+- No analytics, cookies or third-party scripts. Fonts are served from our own site.
+- The theme choice is the only thing saved in the browser.
+- The host, Vercel, handles ordinary web request data such as IP addresses. The Privacy page must say so.
+
+## 8. Quality bar for launch
+
+- Works on current Chrome, Edge, Firefox and Safari on a computer. Images also work on iPhone and Android.
+- Fully usable by keyboard and screen reader, meets WCAG 2.2 AA contrast, and respects reduced motion.
+- First view is quick on a phone: largest content within 2.5 seconds on a mid-range phone and 4G.
+- All checks in the test plan (`techspec.md`, section 9) pass.
+
+## 9. What we know, and what we don't
+
+**Measured in the prototype**
+
+- Images: logo found in 236 of 236 test images that have one, and 0 of 69 without one were changed.
+- Video: 108 of 108 clips with a logo found, and 0 of 30 without one.
+- All 16 real samples cleaned in Chrome and Firefox on one Linux laptop. A 10-second clip took about 3 seconds in Chrome and 8 to 16 in Firefox.
+- Cleaned videos are usually 3 to 4 times larger than the original.
+
+**Not proven yet**
+
+- Safari, Edge, Windows and Mac; video on real phones.
+- Native 1080p or 4K Gemini videos; the ones tested were enlarged.
+- A small image (1024px or less) made by Gemini itself; only shrunk copies were tested.
+
+## 10. Risks
+
+| Risk | What we do |
+|---|---|
+| Google changes the logo's shape, place or strength | The masks are data, made by a script from sample files, so they can be replaced quickly. When unsure, Fleck changes nothing |
+| Larger video files annoy people | Say so before the download. |
+| The free plan's bandwidth runs out | Pages are static and light; the video code loads only when a video is chosen |
+| People use it on work that isn't theirs | The scope is limited to Gemini's visible logo, and the terms are clear |
+
+## 11. Decisions
+
+1. No visitor statistics.
+2. Video has one setting, best quality.
+3. The headline is "Take the Gemini logo off your pictures".
+
+## 12. Release plan
+
+1. **Base:** project, colours, type, logo, header, footer, light and dark.
+2. **Images:** engine, progress, results, zip.
+3. **Video:** engine, progress, device checks.
+4. **Page:** the remaining sections and their animation.
+5. **Other pages:** About, Privacy, Data collection, Terms, Licences.
+6. **Hardening:** accessibility, speed, browsers and phones, then launch.

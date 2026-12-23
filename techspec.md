@@ -1,0 +1,158 @@
+# Fleck: technical specification
+
+Status: approved, 24 December 2026. Product rules are in `prd.md`, look and motion in `design.md`.
+
+## 1. Summary
+
+A static Next.js site. All image and video work runs in Web Workers in the visitor's browser. There is no server code, database or third-party request.
+
+```
+page (React)  ──file──▶  image worker:  decode ▶ find ▶ remove ▶ second pass if needed ▶ encode without metadata
+              ──file──▶  video worker:  demux ▶ sample 24 frames ▶ find ▶ per frame: decode ▶ remove ▶ encode ▶ mux + original audio
+              ◀─ step, progress, result blob ─
+```
+
+## 2. Stack
+
+| Part | Choice | Why |
+|---|---|---|
+| Framework | Next.js 16 (App Router), React 19, TypeScript strict | Requested. `output: 'export'` was tested with the video pipeline |
+| Styling | CSS Modules and CSS custom properties | The design is custom; no utility or component library needed |
+| Video container | Mediabunny 1.66 (MPL-2.0) | Reads and writes MP4, passes audio through untouched |
+| Video codec | WebCodecs, H.264 | Built into browsers, no WASM to download |
+| Zip | `fflate` (MIT), store only | Images are already compressed |
+| Fonts | Familjen Grotesk through `next/font` | Self-hosted at build time, so no request to Google |
+| Tests | Node's test runner, Playwright | Engines run in Node; full flows run in real browsers |
+| Hosting | Vercel Hobby, static output | Free for non-commercial use |
+
+Exact versions are pinned in the lockfile. The engines have no dependencies.
+
+## 3. Project layout
+
+```
+src/
+  app/                 layout, home page, about, privacy, data, terms, licences, not-found
+  components/          header, footer, mark, tool (drop area, job row, stage), sections
+  engine/
+    masks.ts           logo opacity masks (data)
+    image/             engine.ts, second-pass.ts
+    video/             detect, mask, restore, rebuild, edge, plane
+    metadata/          PNG, JPEG, WebP and MP4 cleaning
+  workers/             image.worker.ts, video.worker.ts, protocol.ts
+  lib/                 job queue, device checks, download, zip, time estimates
+tests/                 engine tests, generated fixtures, browser tests
+scripts/               mask calibration, fixture generator
+public/                hero picture (the lighthouse), living-room clip, icons
+```
+
+`engine/` never imports from React, the DOM or `workers/`. That keeps it testable in Node.
+
+## 4. How removal works
+
+Gemini blends a white shape over the picture: `seen = (1 − a) × original + a × white`. With the opacity `a` known for each pixel, the original is `(seen − a × white) / (1 − a)`.
+
+| | Image | Video |
+|---|---|---|
+| Logo size | 96px (48px on images shrunk to about 1024px) | 48px at 720p |
+| Distance from right and bottom | two thirds of the logo size | 96px |
+| Peak opacity | 0.502 | 0.3036, rarely about 0.836 |
+| White | 255 | 235 in limited-range Y, 128 in U and V |
+
+The masks come from real files: a pure black image, and a clip fading from black to white. `scripts/calibrate` regenerates them.
+
+### 4.1 Images
+
+1. Try the known position, then known layouts at other scales, then a wider search.
+2. Reverse the blend inside the logo box.
+3. If compression left an outline or a halo, even out the outline and run the second pass, which calms fine noise inside the box down to the level just outside it. Lossless originals skip this and stay exact.
+4. Never write outside the logo box. If the logo isn't found, return the input untouched.
+
+API: `removeLogo(rgba, width, height, options?) → { found, box, confidence, opacity, method, pixels }`
+
+### 4.2 Video
+
+1. Sample 24 frames across the clip and detect once.
+2. **Normal logo:** reverse the blend directly on the Y, U and V planes, with a light outline cleanup.
+3. **Bright logo:** too little of the picture survives, so blend the reversed signal with the surroundings and the previous frames.
+4. Frames must be processed in display order. No future frames are needed.
+
+API: `detectLogo(frames, options?)`, `createRemover(found, width, height, { samples }) → { process(frame), reset() }`
+
+### 4.3 Metadata
+
+- **Changed images:** the canvas writes a fresh file with pixels only.
+- **Unchanged images:** the chunk cleaner removes C2PA, EXIF, XMP, IPTC and text, and keeps the colour profile and orientation.
+- **Video:** a fresh MP4 with no `uuid`, `udta` or `meta` boxes, zeroed dates, and library and encoder names blanked.
+
+## 5. Video encoding
+
+- H.264, variable bitrate at 4 times the source, key frame at least every 5 seconds.
+- Force a key frame where the source packet is over 4 times the average size. Without it, Chrome smears the first frames after a cut.
+- Keep the source's colour tags. Copy audio packets as they are.
+- Frames arrive as I420 in Chrome and BGRX in Firefox. Convert to I420 with the video's own matrix. NV12 is handled but has never been seen in tests.
+- On Android, frames can arrive as RGB labelled full range. For a video without colour tags, treat it as limited-range BT.709 or the brightness shifts.
+- Keep only the lower-right part of the 24 sample frames. Detection gives the same result with a third to a half of the memory.
+- Restart the worker when it has been silent for 45 seconds.
+- Reuse one frame buffer. Close every `VideoFrame` as soon as it is copied.
+- Stop with a clear message when the file is incomplete.
+
+## 6. Workers and jobs
+
+- One worker for images and one for video, created on first use. Mediabunny loads only with the video worker.
+- Messages are typed in `protocol.ts`: `start`, `cancel`, then `step`, `progress`, `done` or `error`, each with a job id.
+- **Queue:** images run one at a time on phones and two at a time on computers. Video runs alone.
+- **Time left:** a moving average of recent frames, shown after at least 10 frames and half a second, and never jumping upwards by more than it must.
+- **Cancel** stops between frames and frees memory. **Errors** carry a code; the page owns the wording.
+- Object URLs are revoked when a job is removed or replaced.
+
+## 7. Device checks
+
+Run in the worker, by capability and never by browser name:
+
+1. `VideoDecoder` and `VideoEncoder` exist.
+2. The file's own codec can be decoded: `VideoDecoder.isConfigSupported`.
+3. H.264 can be encoded at the file's size: `VideoEncoder.isConfigSupported`.
+
+Outcomes: full support; images and metadata only, with the reason; or not supported at all. Because some Safari versions report support and then never produce a frame, a phone or Safari also has to pass a real 12-frame test encode at the video's size within 4 seconds. High profile is tried first, then Baseline, and the winner is used.
+
+| | Computer | Phone |
+|---|---|---|
+| Image | 50 MB, 40 megapixels | 50 MB, 24 megapixels |
+| Video | 3 minutes | 30 seconds, up to 1080p, 100 MB |
+
+The phone numbers are cautious starting points. No real phone has been tested yet.
+
+## 8. Site rules
+
+- `output: 'export'`: no server functions, middleware or image optimiser.
+- Security headers in `vercel.json`, including a content policy. The part that matters most is `connect-src 'self' blob:`, with `form-action 'none'` and images, media and workers limited to our own origin, `blob:` and `data:`. The browser then refuses to send data to anyone else, which backs up the "nothing is uploaded" claim.
+- Next's static pages contain small inline scripts that change with every build. A step after the build adds their hashes to the policy; if that proves fragile, allow inline scripts and keep the rest strict.
+- Theme is set before first paint by a tiny inline script.
+- Speed budget: first load under 200 KB of compressed JavaScript; images use modern formats and fixed sizes.
+- Mediabunny's licence notice is stripped by the Next bundle, so the Licences page lists it with a link to its source.
+
+## 9. Tests
+
+| Level | What it checks |
+|---|---|
+| Engine | Detection, no false positives, error against known originals, nothing changed outside the box |
+| Metadata | Output parsed again: no leftovers, same pixels, orientation and colour profile kept |
+| Browser | Full image and video runs in Chrome, Firefox and WebKit: frame count, timestamps, identical audio, no metadata |
+| Privacy | A full run makes no request beyond the site's own files |
+| Page | Keyboard use, screen reader names, contrast, reduced motion, 360px width |
+
+The repository holds only small generated fixtures. The larger sample set stays on the developer's machine and runs with the same commands when present.
+
+## 10. Known limits
+
+- Heavily compressed or tiny copies can keep a faint trace. Below about 14px the logo is not found.
+- A logo in an unusual place is missed about 2 to 3% of the time. The picture is then left alone.
+- Fine detail under the bright logo is estimated, not recovered.
+- Video output is held in memory: about 430 MB for 3 minutes at 720p in Chrome.
+- One detection is used for the whole clip. If only some scenes have the logo, the others would be altered too.
+
+## 11. Before launch
+
+- Move the engines from the prototype and keep their tests passing with the same results.
+- Test Safari, Edge, Windows and Mac, and real phones.
+- Adjust the phone limits from those tests.
