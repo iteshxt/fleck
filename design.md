@@ -12,7 +12,7 @@ Everything else stays quiet so this can be the thing people remember.
 
 ## 2. Colour
 
-The names come from volcanic stone and from the lighthouse picture in the hero.
+The names come from volcanic stone and the sea around it.
 
 ### Core
 
@@ -39,9 +39,13 @@ The names come from volcanic stone and from the lighthouse picture in the hero.
 
 Text on coloured sections: `#66502F` / `#CDB594` on Sand, `#A9CBD6` on Tide, `#3A1708` for secondary text on Ember, `#1D1009` for buttons and headings on Ember.
 
+### Behind the first screen
+
+The oversized logo uses its own pale pair: `#E5ECF0` and `#F9D9CA` on light, `#1A2229` and `#38271F` on dark.
+
 ### Rules
 
-- Sections are full-width fields of one colour. Going down the page: Ground, Sand, Tide, Ground, Ember, Basalt.
+- The page ground runs all the way down. Colour comes in objects on it: a Sand panel, one full-width Tide band, an Ember panel, then the Basalt footer.
 - One supporting colour per section, plus Ember. Never a gradient between them.
 - Ember is for one main action on a view, never for body text. For small orange text use `#B93A0A` on light and `#FF8A5E` on dark.
 - Colour never carries meaning alone. Done, warning and error always have words.
@@ -53,13 +57,13 @@ One family: **Familjen Grotesk**, 400 to 700, with a system sans-serif as fallba
 
 | Role | Size | Weight | Notes |
 |---|---|---|---|
-| Hero title | 40 to 150px | 600 | Two lines on a computer. Follows the column width and window height |
-| Section title | 34 to 100px | 600 | Line height 1.02, tracking −0.035em |
-| Lead | 18 to 25px | 400 | Up to 48 characters a line |
-| Body | 17 to 21px | 400 | Line height 1.55 |
-| Small | 0.93 of body | 400 | Nothing smaller than 15px |
-| Price | 120 to 460px | 600 | Tabular figures |
-| Footer name | 37% of the width | 700 | A step lighter than Basalt, behind the text, cut off by the page edge |
+| Hero title | 34 to 62px | 600 | One line on a computer, always narrower than the picture |
+| Section title | 32 to 50px | 600 | Line height 1.06, tracking −0.035em |
+| Lead | 17 to 19px | 400 | Two or three balanced lines |
+| Body | 17px | 400 | Line height 1.55 |
+| Small | 15 to 16px | 400 | Nothing smaller than 15px |
+| Price | 130 to 240px | 600 | Tabular figures, small raised dollar sign |
+| Footer name | 27% of the width | 700 | A step lighter than Basalt, behind the text, cut off by the page edge |
 
 Sentence case everywhere. Numbers that change use tabular figures so they don't jump.
 
@@ -84,36 +88,38 @@ Sentence case everywhere. Numbers that change use tabular figures so they don't 
 
 ## 5. Layout
 
-- Everything scales with the window. Side margins are 4.2% of the width, 20 to 80px. Content stops growing at 2240px.
-- On a computer, the first screen, "How it works" and "Video" are each one window tall. Nothing from the next section shows on the first screen.
-- Section spacing is 13% of the window height, 92 to 160px.
+The page is centred and calm. Each section has one object in the middle and enough ground around it to breathe. Text stays at reading size; the pictures do the talking.
+
+- Content is up to 1240px wide, or 58% of very wide windows. The first screen's picture and the header line up at 1000px.
+- The first screen is exactly one window tall. The picture takes the height the words leave.
+- Section spacing is 9% of the width, 88 to 152px.
+- **The dock:** controls sit in a bar that overlaps the lower edge of the picture they belong to. The tool and the video section share this shape.
+- Corners: 32px panels, 26px pictures, 20px docks, 12px buttons. Only the scrolled header is a pill.
+- Shadows only under the picture on the first screen, the docks and the header pill.
+- Below 860px, columns stack. Touch targets are at least 44px. Nothing scrolls sideways at 360px.
 - Check every change at 1920×961, 1536×730, 1366×625 and 390×844. These are real browser areas, not screen sizes.
-- Corners by role: 11px buttons, 14px rows, 18px drop area and panels, 22px pictures. Only the scrolled header is a pill.
-- No shadow anywhere except under the header pill.
-- Below 860px, columns stack and the picture sits under the tool.
-- Touch targets are at least 44px. Nothing scrolls sideways at 360px.
 
 ## 6. Parts of the page
 
-**Header.** Full width and transparent at the top. After 60px of scroll it gathers into a 640px pill with a blurred Sheet background. Links: How it works, Limits, Price, theme switch.
+**Header.** Its own row on the page ground, never over a picture, as wide as the picture below. After 60px of scroll it gathers into a 600px pill with a blurred Sheet background. Links: How it works, Limits, Price, theme switch.
 
-**Tool.** Title, one paragraph, drop area with the only orange button, file rows, sample link. The right side is a full-height picture, two thirds as wide as the window is tall, so the whole lighthouse shows. Once files are in, it becomes the visitor's own picture and takes half the width, the title steps back, and the list scrolls inside the window. "Hold to see the original" compares them, by pointer or keyboard.
+**First screen.** Title, two lines of text, then the workbench: a wide picture with the dock on its lower edge, holding the only orange button. Behind it all is the logo, larger than the picture and very pale. Its seam follows the work, so the whole screen fills up as files are cleaned. Files can be dropped anywhere on it. "Hold to see the original" compares the two, by pointer or keyboard.
 
-**Job row.** The logo as progress, file name, time, current step in words, then Download. A set of images adds one summary row with the count, time left and "Download all".
+**With files in.** Nothing jumps. The picture becomes the visitor's own. One file: its row replaces the dock's contents, with progress, step, time, Cancel, then Download. Several files: a list opens inside the frame beside the picture, and the dock shows the count, the time left and "Download all".
 
-**How it works.** A real close-up on Sand. The slider subtracts white live, and going too far turns the logo dark.
+**How it works.** A Sand panel: words and slider on the left, a real close-up running to the panel's edge on the right. The slider subtracts white live, and going too far turns the logo dark.
 
-**Video.** A short clip that is wiped clean halfway, and an example of the progress row, labelled as an example.
+**Video.** The one dark band. A short clip that is wiped clean halfway, with an example of the progress docked to it, labelled as an example.
 
-**What it won't do.** A few plain limits, each with a coloured dot.
+**What it won't do.** Four plain limits in two columns, each with a coloured dot. No panel.
 
-**Price.** Black on Ember. The slider can be dragged to $99 and rolls back to $0 with a new line each time.
+**Price.** An Ember panel like a till display: one big number with a slider under it. It can be dragged to $99 and rolls back to $0 with a new line each time.
 
-**Footer.** "Made by one person" with a short note from Itesh, three short lists of links and the Google note, with the giant faint name behind them. Under half a window tall.
+**Footer.** "Made by one person" with a short note from Itesh, three short lists of links and the Google note, with the giant faint name behind them. About a third of a window tall.
 
 **Scrollbar.** Ember on the page colour, in both themes.
 
-**Other pages.** Same header and footer, one column, up to 68 characters a line, Ground background with one supporting colour in the title band.
+**Other pages.** Same header and footer. Up to 960px wide, headings on the left with their text beside them, a thin line above each.
 
 ## 7. Motion
 

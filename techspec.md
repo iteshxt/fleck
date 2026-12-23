@@ -43,7 +43,7 @@ src/
 tests/unit/            engine, metadata, time and saving tests (Node)
 tests/browser/         full runs in Chrome (Playwright)
 scripts/               mask calibration, test clip, script policy
-public/                hero picture (the lighthouse), living-room clip, icons
+public/                sample picture (the cat), living-room clip, icons
 ```
 
 `engine/` never imports from React, the DOM or `workers/`. That keeps it testable in Node.
