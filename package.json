@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/write-headers.mjs",
+    "build": "next build && node scripts/add-script-policy.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --test 'tests/unit/**/*.test.ts'",
     "test:browser": "playwright test"
