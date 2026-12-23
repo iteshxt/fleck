@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Mark } from './mark';
 import { ThemeSwitch } from './theme-switch';
 import styles from './header.module.css';
@@ -31,12 +31,22 @@ export function Header() {
     };
   }, []);
 
+  // On the start page itself the link would do nothing, so go to the top and drop any #section from the address
+  const toTop = (e: MouseEvent) => {
+    if (location.pathname !== '/' || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    history.replaceState(history.state, '', '/');
+    scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  };
+
   return (
     <header className={styles.header} data-gathered={gathered}>
       <div className={styles.bar}>
         <Link
           href="/"
           className={styles.brand}
+          aria-label="Fleck, back to the top of the start page"
+          onClick={toTop}
           onPointerEnter={(e) => e.pointerType === 'mouse' && setScattered(true)}
           onPointerLeave={() => setScattered(false)}
         >
