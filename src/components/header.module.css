@@ -13,22 +13,22 @@
   align-items: center;
   justify-content: space-between;
   gap: 28px;
-  width: var(--page);
-  height: 80px;
+  width: calc(100% - 2 * var(--gutter));
+  height: 84px;
   border: 1px solid transparent;
   border-radius: 40px;
   transition: width 0.6s var(--ease), height 0.6s var(--ease), padding 0.6s var(--ease), background-color 0.4s, border-color 0.4s, box-shadow 0.4s;
 }
-.brand { display: flex; align-items: center; gap: 11px; font-size: 25px; font-weight: 600; letter-spacing: -0.04em; text-decoration: none; }
-.mark { display: block; width: 32px; height: 32px; transition: width 0.5s var(--ease), height 0.5s var(--ease); }
-.nav { display: flex; align-items: center; gap: 26px; font-size: 16px; transition: color 0.3s; }
+.brand { display: flex; align-items: center; gap: 11px; font-size: clamp(25px, 1.6vw, 31px); font-weight: 600; letter-spacing: -0.04em; text-decoration: none; }
+.mark { display: block; width: clamp(32px, 2vw, 40px); height: clamp(32px, 2vw, 40px); transition: width 0.5s var(--ease), height 0.5s var(--ease); }
+.nav { display: flex; align-items: center; gap: clamp(22px, 1.8vw, 36px); font-size: clamp(16px, 0.95vw, 18px); transition: color 0.3s; }
 .nav a { padding: 10px 0; text-decoration: none; }
 .nav a:hover { text-decoration: underline; }
 
 .header[data-gathered='true'] { padding-top: 14px; }
 .header[data-gathered='true'] .bar {
-  width: min(600px, 100% - 28px);
-  height: 58px;
+  width: min(640px, 100% - 28px);
+  height: 60px;
   padding: 0 10px 0 20px;
   background: color-mix(in srgb, var(--sheet) 88%, transparent);
   backdrop-filter: blur(14px);
