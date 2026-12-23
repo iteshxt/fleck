@@ -73,17 +73,24 @@ const ready = (el: HTMLImageElement | HTMLVideoElement) =>
         el.addEventListener('error', () => resolve(), { once: true });
       });
 
-export function Stage({ view, delay = 250 }: { view: View; delay?: number }) {
+interface Props {
+  view: View;
+  delay?: number;
+  /** Show the original for as long as this is true. */
+  holding: boolean;
+  /** Width divided by height, as soon as the file tells. */
+  onShape?: (shape: number) => void;
+}
+
+export function Stage({ view, delay = 250, holding, onShape }: Props) {
   const frame = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const original = useRef<HTMLImageElement & HTMLVideoElement>(null);
   const clean = useRef<HTMLImageElement & HTMLVideoElement>(null);
   const [revealed, setRevealed] = useState(false);
-  const [holding, setHolding] = useState(false);
 
   useEffect(() => {
     setRevealed(false);
-    setHolding(false);
     if (!view.clean) return;
     let stopped = false;
     let stop: (() => void) | undefined;
@@ -112,17 +119,15 @@ export function Stage({ view, delay = 250 }: { view: View; delay?: number }) {
     };
   }, [view, delay]);
 
-  const hold = (on: boolean) => {
-    setHolding(on);
-    if (view.kind !== 'video') return;
-    // Same moment in both, so the comparison is fair
-    const from = clean.current!;
+  // Same moment in both videos, so the comparison is fair
+  useEffect(() => {
+    if (view.kind !== 'video' || !clean.current) return;
+    const from = clean.current;
     const to = original.current!;
-    if (on) {
-      to.currentTime = from.currentTime;
-      if (!from.paused) void to.play().catch(() => {});
-    } else to.pause();
-  };
+    if (!holding) return to.pause();
+    to.currentTime = from.currentTime;
+    if (!from.paused) void to.play().catch(() => {});
+  }, [holding, view]);
 
   const showOriginal = holding || !revealed;
   return (
@@ -132,38 +137,15 @@ export function Stage({ view, delay = 250 }: { view: View; delay?: number }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {view.clean && <img key={`c${view.key}`} ref={clean} src={view.clean} alt={view.alt} className={styles.media} />}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img key={`o${view.key}`} ref={original} src={view.original} alt={view.clean ? '' : view.alt} fetchPriority="high" className={`${styles.media} ${styles.original}`} data-shown={showOriginal} data-instant={revealed} />
+          <img key={`o${view.key}`} ref={original} src={view.original} alt={view.clean ? '' : view.alt} fetchPriority="high" onLoad={(e) => onShape?.(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)} className={`${styles.media} ${styles.original}`} data-shown={showOriginal} data-instant={revealed} />
         </>
       ) : (
         <>
           {view.clean && <video key={`c${view.key}`} ref={clean} src={view.clean} aria-label={view.alt} className={styles.media} controls playsInline loop preload="auto" />}
-          <video key={`o${view.key}`} ref={original} src={view.original} aria-hidden="true" tabIndex={-1} className={`${styles.media} ${styles.original}`} data-shown={showOriginal} data-instant={revealed} muted playsInline loop preload="auto" />
+          <video key={`o${view.key}`} ref={original} src={view.original} aria-hidden="true" tabIndex={-1} className={`${styles.media} ${styles.original}`} data-shown={showOriginal} data-instant={revealed} muted playsInline loop preload="auto" onLoadedMetadata={(e) => onShape?.(e.currentTarget.videoWidth / e.currentTarget.videoHeight)} />
         </>
       )}
       <canvas ref={canvas} className={styles.specks} aria-hidden="true" />
-      {view.clean && view.box && (
-        <button
-          type="button"
-          className={styles.hold}
-          aria-pressed={holding}
-          onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture(e.pointerId);
-            hold(true);
-          }}
-          onPointerUp={() => hold(false)}
-          onPointerCancel={() => hold(false)}
-          onKeyDown={(e) => {
-            if ((e.key !== ' ' && e.key !== 'Enter') || e.repeat) return;
-            e.preventDefault();
-            hold(true);
-          }}
-          onKeyUp={() => hold(false)}
-          onBlur={() => holding && hold(false)}
-          onContextMenu={(e) => e.preventDefault()}
-        >
-          Hold to see the original
-        </button>
-      )}
     </div>
   );
 }
