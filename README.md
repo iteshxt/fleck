@@ -1,52 +1,122 @@
-<img src="public/fleck.svg" width="72" alt="">
+<div align="center">
+
+<a href="https://usefleck.vercel.app">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/fleck-dark.svg">
+    <img src="public/fleck.svg" alt="Fleck logo" width="96" height="96">
+  </picture>
+</a>
 
 # Fleck
 
-Fleck removes the visible Gemini logo from images and videos and clears hidden file data. Everything happens in your browser. Nothing is uploaded.
+### Take the Gemini logo off your pictures.
 
-It works on files you made in the Gemini app: PNG, JPEG, WebP, MP4 and MOV.
+A free tool that removes the visible Gemini logo from your images and videos, and clears the hidden file data.<br>
+It all happens on your own device. Nothing is uploaded, and there's nothing to sign up for.
+
+[**Open Fleck →**](https://usefleck.vercel.app)
+&nbsp;·&nbsp; [How it works](#how-it-works)
+&nbsp;·&nbsp; [Features](#features)
+&nbsp;·&nbsp; [Privacy](#privacy)
+
+![Next.js](https://img.shields.io/badge/Next.js_16-1d252c?style=flat-square&logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React_19-1d252c?style=flat-square&logo=react&logoColor=61dafb)
+![TypeScript](https://img.shields.io/badge/TypeScript-1d252c?style=flat-square&logo=typescript&logoColor=3178c6)
+![Uploads: none](https://img.shields.io/badge/uploads-none-33664f?style=flat-square)
+![Price: free](https://img.shields.io/badge/price-%240-f0561d?style=flat-square)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0f4256?style=flat-square)](LICENSE)
+
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/images/hero-dark.webp">
+  <img src=".github/images/hero.webp" alt="The Fleck start page: a lighthouse at sunset, with the Gemini logo breaking into specks" width="100%">
+</picture>
+
+</div>
+
+<br>
+
+## Why Fleck
+
+You made a picture you love with Gemini, and there's a small white star in the corner. Cropping it cuts into your picture. Painting over it leaves a smudge. Most online tools want you to upload your file to someone else's server first.
+
+Fleck opens your file in the browser, takes the logo off, and hands you a clean copy. Your picture never leaves your device.
 
 ## How it works
 
-The logo is a see-through layer of white, always blended in the same way:
+<img src=".github/images/how-it-works.webp" alt="Three steps: choose a picture, clean it, save it" width="100%">
 
-```
-seen = (1 - a) * original + a * white
-```
+1. **Choose.** Pick your files or drop them in. You see them first, and nothing starts until you say so.
+2. **Clean.** Press one button. You see the real step it's on and the time it takes.
+3. **Save.** Hold to compare with the original, then download.
 
-Once `a` is known for every pixel, the original can be worked out instead of guessed. The masks in `src/engine/masks.ts` hold those values, measured from real files. For video, the same sum runs on every frame, and the sound is copied as it is. If Fleck can't find the logo, it leaves the picture alone.
+### It subtracts. It doesn't guess.
 
-More detail is in [techspec.md](techspec.md), with the product and design notes in [prd.md](prd.md) and [design.md](design.md).
+Gemini's logo is a see-through layer of white. Fleck knows how strong that white is at every point, so it can take exactly that much away and bring back what was underneath.
 
-## Run it
+<img src=".github/images/before-after.webp" alt="Close-ups of dark water and a wooden table, before and after the logo was removed" width="100%">
 
-You need Node 24 or newer.
+<div align="center"><sub>Real Gemini images, zoomed in on the corner.</sub></div>
 
-```bash
-npm install
-npm run dev
-```
+## What you can clean
 
-`npm run build` writes a fully static site to `out/`. There is no server code.
+| | |
+| --- | --- |
+| **Images** | PNG, JPEG and WebP. Up to 20 at a time, saved in the same format, together in one zip if you like. |
+| **Videos** | MP4 and MOV, up to 3 minutes. Every frame is cleaned and the original sound is kept. |
+| **Hidden file data** | Details such as the app, dates and places are left out of the clean copy, even when there's no logo to remove. |
 
-## Test it
+<img src=".github/images/many-files.webp" alt="Three cleaned images in a list, with a button to download them all" width="100%">
 
-```bash
-npm test
-npm run build
-npm run test:browser
-```
+## Features
 
-The browser tests use the Chrome installed on your computer.
+- **Nothing is uploaded.** Your device does all the work.
+- **Honest progress.** The logo itself fills up as your file is cleaned, with the real step, the frame count and the time left.
+- **Careful by default.** If Fleck can't find the logo, it leaves your picture as it is and tells you.
+- **Hold to compare.** See the original and the clean version in the same spot.
+- **Resized or cropped is fine.** It also looks for the logo in pictures that were shrunk, cropped or screenshotted.
+- **Light and dark.** Starts in light and remembers your choice.
+- **Free.** We tried to charge you. The price slider keeps going back to $0.
+
+<img src=".github/images/video.webp" alt="A video being cleaned, showing frame 140 of 240 and the time left" width="100%">
+
+<div align="center">
+  <br>
+  <img src=".github/images/phone.webp" alt="Fleck at phone size, in light and dark" width="82%">
+</div>
 
 ## Good to know
 
-- Original downloads give the best result. Heavily compressed copies can keep a faint trace.
-- Cleaned videos are often 3 to 4 times larger, because they are saved at high quality.
-- Video needs a browser that can save H.264, such as current Chrome or Edge. Firefox works but is slower.
+- **Use the original download** when you have it. Copies saved by chat apps can keep a faint trace.
+- **Clean videos are bigger**, often 3 to 4 times, because they're saved at high quality.
+- **Video works best in Chrome on a computer.** Firefox works too, but takes longer. On a phone, Fleck checks what your device can do and tells you before you start.
+- **One logo only.** Fleck knows the visible Gemini logo and nothing else.
 
-## Licence
+## Privacy
 
-[MIT](LICENSE). Fleck uses [Mediabunny](https://github.com/Vanilagy/mediabunny) (MPL-2.0) for video files.
+There are no accounts, no analytics, no ads and no cookies. Your files stay in your browser's memory and are gone when you close the page. The site also tells your browser to refuse connections to anyone else, so your files have nowhere to go.
 
-Fleck is not affiliated with Google. Gemini is a trademark of Google LLC. Use it on pictures and videos you made or have the right to edit.
+> Use Fleck on pictures and videos you made, or have the right to edit.
+
+## Under the hood
+
+| Layer | Technology |
+| --- | --- |
+| Site | Next.js 16, React 19 and TypeScript, served as plain static pages |
+| Images | Fleck's own engine, measured from real Gemini files and working pixel by pixel |
+| Video | WebCodecs, built into the browser, with [Mediabunny](https://github.com/Vanilagy/mediabunny) for MP4 files |
+| Speed | Web Workers, so the page stays smooth while your files are cleaned |
+| Servers | None |
+
+For the curious: the [product notes](prd.md), the [technical design](techspec.md) and the [visual design](design.md).
+
+## Author
+
+Built by **Itesh Tomar**: [GitHub](https://github.com/iteshxt) · [Website](https://iteshxt.me) · [Email](mailto:mail.iteshxt@gmail.com)
+
+## License
+
+[MIT License](LICENSE).
+
+<sub>Fleck is not affiliated with Google. Gemini is a trademark of Google LLC.</sub>
