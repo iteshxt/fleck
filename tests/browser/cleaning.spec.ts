@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { unzipSync } from 'fflate';
 
-const LIGHTHOUSE = 'public/lighthouse.webp';
+const CAT = 'public/cat.webp';
 const CLIP = 'tests/browser/clip.mp4';
 const pick = (page: Page, files: string | string[] | { name: string; mimeType: string; buffer: Buffer }) => page.locator('input[type=file]').setInputFiles(files);
 const rows = (page: Page) => page.locator('li[data-status]');
@@ -19,11 +19,11 @@ test('cleans a picture and saves it in the same format', async ({ page }) => {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   await page.goto('/');
-  await pick(page, LIGHTHOUSE);
+  await pick(page, CAT);
   await expect(rows(page).first()).toHaveAttribute('data-status', 'done');
   await expect(rows(page).first()).toContainText('Logo removed, file data cleared');
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download' }).click()]);
-  expect(download.suggestedFilename()).toBe('lighthouse-fleck.webp');
+  expect(download.suggestedFilename()).toBe('cat-fleck.webp');
   expect(readFileSync(await download.path()).subarray(8, 12).toString()).toBe('WEBP');
   expect(errors).toEqual([]);
 });
@@ -36,7 +36,7 @@ test('says so when there is no logo', async ({ page }) => {
 });
 
 test('packs several pictures into a zip', async ({ page }) => {
-  const buffer = readFileSync(LIGHTHOUSE);
+  const buffer = readFileSync(CAT);
   await page.goto('/');
   await page.locator('input[type=file]').setInputFiles(['a', 'b', 'c'].map((n) => ({ name: `${n}.webp`, mimeType: 'image/webp', buffer })));
   await expect(page.getByText('3 of 3 images ready')).toBeVisible({ timeout: 30_000 });
@@ -102,7 +102,7 @@ test('tells people when the browser cannot save video', async ({ page }) => {
 test('sends nothing about the files anywhere', async ({ page, baseURL }) => {
   const seen = watchRequests(page);
   await page.goto('/');
-  await pick(page, { name: 'my-secret-picture.webp', mimeType: 'image/webp', buffer: readFileSync(LIGHTHOUSE) });
+  await pick(page, { name: 'my-secret-picture.webp', mimeType: 'image/webp', buffer: readFileSync(CAT) });
   await expect(rows(page).first()).toHaveAttribute('data-status', 'done');
   await pick(page, { name: 'my-secret-video.mp4', mimeType: 'video/mp4', buffer: readFileSync(CLIP) });
   await expect(rows(page).first()).toHaveAttribute('data-status', 'done', { timeout: 60_000 });
@@ -116,10 +116,10 @@ test('sends nothing about the files anywhere', async ({ page, baseURL }) => {
 
 test('keeps cleaning pictures without a connection', async ({ page, context }) => {
   await page.goto('/');
-  await pick(page, LIGHTHOUSE);
+  await pick(page, CAT);
   await expect(rows(page).first()).toHaveAttribute('data-status', 'done');
   await context.setOffline(true);
-  await pick(page, { name: 'offline.webp', mimeType: 'image/webp', buffer: readFileSync(LIGHTHOUSE) });
+  await pick(page, { name: 'offline.webp', mimeType: 'image/webp', buffer: readFileSync(CAT) });
   await expect(rows(page).first()).toContainText('offline.webp');
   await expect(rows(page).first()).toHaveAttribute('data-status', 'done');
 });
