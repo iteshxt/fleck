@@ -11,7 +11,7 @@ const SAVE = 300;
 const FRAMES = 240;
 
 type Run = { p: number; title: string; words: string };
-const REST: Run = { p: 0.5, title: 'Example: a 10-second clip', words: 'Timings from our laptop, in Chrome' };
+const REST: Run = { p: 0.5, title: 'Example: 10-second clip', words: 'Timed on our laptop' };
 
 function at(ms: number): Run {
   if (ms < FIND) return { p: 0.04, title: 'Looking for the logo', words: 'Checking 24 frames' };
@@ -52,18 +52,18 @@ export function VideoSection() {
   }, []);
 
   return (
-    <section className={styles.section}>
-      <div className={styles.inner}>
-        <div className={styles.head}>
-          <h2>Video works the same way, one frame at a time</h2>
-          <p className="lead">Fleck cleans the logo area of every frame and keeps the original sound. You see which frame it’s on and how long is left.</p>
-        </div>
+    <section id="video" className={styles.section}>
+      <div className={styles.head}>
+        <h2>Video works the same way, one frame at a time</h2>
+        <p className="lead">Fleck cleans the logo area of every frame and keeps the original sound. You see which frame it’s on and how long is left.</p>
+      </div>
+      <div className={styles.bench}>
         <video ref={clip} src="/room.mp4" poster="/room.jpg" width="1080" height="676" muted loop playsInline preload="none" aria-label="A slow pan across a dim living room. Partway through, the Gemini logo in the lower-right corner is wiped away." />
-        <div className={styles.run}>
+        <div className={styles.dock}>
           <Mark className={styles.mark} progress={run.p} />
           <strong>{run.title}</strong>
           <span>{run.words}</span>
-          <button type="button" className="text-button" disabled={playing} onClick={() => setPlaying(true)}>{run.p === 1 ? 'Play it again' : 'Play the progress'}</button>
+          <button type="button" className={styles.play} disabled={playing} onClick={() => setPlaying(true)}>{run.p === 1 ? 'Play again' : 'Play'}</button>
         </div>
       </div>
     </section>
