@@ -3,7 +3,8 @@ import { canSaveVideo, getLimits, isHandheld } from './limits.ts';
 import { TimeLeft } from './time-left.ts';
 
 export type Kind = 'image' | 'video';
-export type Status = 'waiting' | 'working' | 'done' | 'failed';
+/** ready: chosen and checked, nothing done yet. waiting: started, but others go first. */
+export type Status = 'ready' | 'waiting' | 'working' | 'done' | 'failed';
 export type Problem = ErrorCode | 'too-big-file' | 'too-long';
 
 export interface Job {
@@ -85,7 +86,7 @@ class JobQueue {
   }
   #get = (id: number) => this.#state.jobs.find((j) => j.id === id);
 
-  /** Replaces the current files with new ones. */
+  /** Replaces the current files with new ones. Nothing is cleaned until start(). */
   add(files: File[]) {
     if (!files.length) return;
     const limits = getLimits();
@@ -106,11 +107,31 @@ class JobQueue {
 
     this.clear();
     const jobs = taken.map(({ file, kind }): Job => ({
-      id: this.#nextId++, file, kind: kind!, status: 'waiting', step: null, done: 0, total: 0, startedAt: 0, took: 0, left: null, problem: null, outcome: null,
+      id: this.#nextId++, file, kind: kind!, status: 'ready', step: null, done: 0, total: 0, startedAt: 0, took: 0, left: null, problem: null, outcome: null,
     }));
     this.#set({ jobs, notice: notes.join(' ') || null });
-    const lanes = jobs[0]!.kind === 'image' && !isHandheld() ? 2 : 1;
+    // Say what can't be cleaned now, not after the visitor has pressed the button
+    const round = this.#round;
+    for (const job of jobs) {
+      void this.#check(job).then((problem) => {
+        if (problem && round === this.#round && this.#get(job.id)) this.#patch(job.id, { status: 'failed', problem });
+      });
+    }
+  }
+
+  /** Cleans every file that is ready. */
+  start() {
+    const ready = this.#state.jobs.filter((j) => j.status === 'ready');
+    if (!ready.length) return;
+    this.#set({ jobs: this.#state.jobs.map((j) => (j.status === 'ready' ? { ...j, status: 'waiting' } : j)), notice: null });
+    const lanes = ready[0]!.kind === 'image' && !isHandheld() ? 2 : 1;
     for (let i = 0; i < lanes; i++) void this.#lane(this.#round);
+  }
+
+  /** Takes one file off the list. */
+  remove(id: number) {
+    this.#stop.get(id)?.();
+    this.#set({ jobs: this.#state.jobs.filter((j) => j.id !== id) });
   }
 
   dismiss = () => this.#set({ notice: null });

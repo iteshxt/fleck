@@ -13,7 +13,10 @@ const PROBLEMS: Record<Problem, (j: Job, handheld: boolean) => string> = {
 };
 export const sayProblem = (j: Job, handheld: boolean) => PROBLEMS[j.problem ?? 'failed'](j, handheld);
 
+const saySize = (bytes: number) => (bytes < 1e6 ? `${Math.max(1, Math.round(bytes / 1e3))} KB` : `${(bytes / 1e6).toFixed(1)} MB`);
+
 export function sayStep(j: Job): string {
+  if (j.status === 'ready') return `${saySize(j.file.size)}, ready to clean`;
   if (j.status === 'waiting') return 'Waiting its turn';
   if (j.kind === 'image') return j.step === 'save' ? 'Saving a clean copy' : j.step === 'remove' ? 'Finding and removing the logo' : 'Reading the picture';
   switch (j.step) {
