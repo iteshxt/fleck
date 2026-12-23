@@ -43,7 +43,7 @@ src/
 tests/unit/            engine, metadata, time and saving tests (Node)
 tests/browser/         full runs in Chrome (Playwright)
 scripts/               mask calibration, test clip, script policy
-public/                sample picture (the cat), living-room clip, icons
+public/                sample picture (the lighthouse), living-room clip, icons
 ```
 
 `engine/` never imports from React, the DOM or `workers/`. That keeps it testable in Node.
@@ -101,6 +101,7 @@ API: `detectLogo(frames, options?)`, `createRemover(found, width, height, { samp
 
 - One worker for images and one for video, created on first use. Mediabunny loads only with the video worker.
 - Messages are typed in `protocol.ts`: a request with the job id and file, then `step`, `progress`, `done` or `error`.
+- **States:** ready, waiting, working, done or failed. Size, length and device checks run while a file is ready, before the visitor starts.
 - **Queue:** images run one at a time on phones and two at a time on computers. Video runs alone.
 - **Time left:** a moving average of recent frames, shown after at least 10 frames and half a second, and never jumping upwards by more than it must.
 - **Cancel** ends the worker, which frees its memory at once. **Errors** carry a code; the page owns the wording (`lib/words.ts`).

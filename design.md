@@ -103,9 +103,15 @@ The page is centred and calm. Each section has one object in the middle and enou
 
 **Header.** Its own row on the page ground, never over a picture, as wide as the picture below. After 60px of scroll it gathers into a 600px pill with a blurred Sheet background. Links: How it works, Limits, Price, theme switch.
 
-**First screen.** Title, two lines of text, then the workbench: a wide picture with the dock on its lower edge, holding the only orange button. Behind it all is the logo, larger than the picture and very pale. Its seam follows the work, so the whole screen fills up as files are cleaned. Files can be dropped anywhere on it. "Hold to see the original" compares the two, by pointer or keyboard.
+**First screen.** Title, two lines of text, then the workbench: a wide picture of a lighthouse at sunset, with the dock on its lower edge holding the only orange button. Behind it all is the logo, larger than the picture and very pale. Files can be dropped anywhere on it.
 
-**With files in.** Nothing jumps. The picture becomes the visitor's own. One file: its row replaces the dock's contents, with progress, step, time, Cancel, then Download. Several files: a list opens inside the frame beside the picture, and the dock shows the count, the time left and "Download all".
+**With files in.** Choosing files never starts the work.
+
+1. **Ready:** the frame takes the shape of the visitor's picture and the dock moves below it. The dock shows the name, the size and "Clean it". Several files open a list beside the picture, where each can be viewed or removed, and the button says "Clean all 3".
+2. **Working:** progress, current step, time and Cancel, in the same place.
+3. **Done:** Download, or "Download all". "Hold to see the original" sits under the dock.
+
+Nothing may cover the visitor's own picture, above all not the lower-right corner. In short windows and on phones, the introduction makes room for the picture once files are in.
 
 **How it works.** A Sand panel: words and slider on the left, a real close-up running to the panel's edge on the right. The slider subtracts white live, and going too far turns the logo dark.
 
@@ -127,6 +133,7 @@ The page is centred and calm. Each section has one object in the middle and enou
 - Easing `cubic-bezier(.2, .8, .2, 1)`. Small responses 150 to 250ms, header 600ms, specks up to 2.2 seconds.
 - Animate only transform and opacity, canvas or SVG attributes on the small mark. Aim for 60 frames a second on a mid-range phone.
 - Never delay a finished result for an animation.
+- **The large logo behind the first screen never sits still.** Each bubble floats on its own small path, and every 14 seconds they all drift out and gather again. While files are being cleaned, the solid part grows with the real progress. It runs at 30 frames a second when idle and stops when it is off screen.
 - With reduced motion, everything jumps to its end state, the clip shows controls and does not autoplay, and specks don't fly.
 
 To polish while building: the header's change of shape, the specks when several files finish close together, and the seam on slow videos.

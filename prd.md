@@ -48,6 +48,7 @@ What they need, in order:
 - Images: PNG, JPEG, WebP. Up to 20 at once, 50 MB each.
 - Video: MP4 or MOV, one at a time, up to 3 minutes. On phones that can save video, up to 30 seconds to start with.
 - Extra files are refused with a plain reason: which file, and what to do instead.
+- Choosing files does not start anything. Visitors see their files first, can take some out, and press "Clean" when ready. Files that can't be cleaned say so at this point.
 - A built-in sample picture lets people try it without a file of their own.
 
 ### 5.2 Cleaning images
