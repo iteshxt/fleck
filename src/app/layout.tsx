@@ -26,7 +26,7 @@ const theme = `try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={font.variable} suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" className={font.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: theme }} />
       </head>
