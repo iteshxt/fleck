@@ -1,9 +1,17 @@
-.inner { width: var(--page); margin-inline: auto; }
-.band { padding: 168px 0 64px; background: var(--sand); --soft: var(--sand-text); }
-.band .inner { display: grid; gap: 20px; }
-.text { display: grid; gap: 18px; padding: 64px 0 120px; }
-.text > * { max-width: 68ch; }
-.text h2 { margin-top: 26px; font-size: 27px; letter-spacing: -0.025em; line-height: 1.2; }
+.band { padding: clamp(140px, 22svh, 230px) var(--gutter) clamp(44px, 7svh, 80px); background: var(--sand); --soft: var(--sand-text); }
+.band .inner { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px var(--gap); align-items: end; }
+.band h1 { font-size: clamp(42px, min(7vw, 15svh), 124px); }
+.text { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); gap: 16px var(--gap); padding: var(--section) var(--gutter); }
+/* Headings on the left, their text beside them */
+.text > * { grid-column: 2; max-width: 72ch; }
+.text > h2 { grid-column: 1; font-size: clamp(24px, 2vw, 38px); letter-spacing: -0.025em; line-height: 1.2; }
+.text > h2, .text > h2 + * { margin-top: clamp(28px, 5svh, 52px); }
+.text > h2:first-child, .text > h2:first-child + * { margin-top: 0; }
 .text ul { display: grid; gap: 8px; padding-left: 22px; list-style: disc; }
 .text li::marker { color: var(--ember); }
-.text pre { max-width: 100%; margin: 0; padding: 20px; overflow-x: auto; border-radius: 14px; background: var(--sheet); font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+.text pre { max-width: 100%; margin-bottom: 0; padding: 22px; overflow-x: auto; border-radius: 14px; background: var(--sheet); font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+@media (max-width: 860px) {
+  .band .inner, .text { grid-template-columns: minmax(0, 1fr); }
+  .text > * { grid-column: 1; }
+  .text > h2 + *, .text > h2:first-child + * { margin-top: 0; }
+}

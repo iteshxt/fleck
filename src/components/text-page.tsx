@@ -14,7 +14,7 @@ export function TextPage({ title, intro, updated, children }: { title: string; i
             <p className="lead">{intro}</p>
           </div>
         </div>
-        <div className={`${styles.inner} ${styles.text}`}>
+        <div className={styles.text}>
           {children}
           {updated && <p className="small">Last changed on {updated}.</p>}
         </div>
