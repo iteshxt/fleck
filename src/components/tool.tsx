@@ -5,13 +5,15 @@ import { queue, type Job } from '@/lib/jobs';
 import { isHandheld } from '@/lib/limits';
 import { cleanName, saveBlob, zipFiles } from '@/lib/save';
 import { sayTimeLeft } from '@/lib/time-left';
+import { howFar } from '@/lib/words';
 import { JobRow } from './job-row';
+import { Mark } from './mark';
 import { Stage, type View } from './stage';
 import styles from './tool.module.css';
 
 const SAMPLE: View = {
-  key: 'sample', kind: 'image', original: '/lighthouse.webp', clean: '/lighthouse-clean.webp', width: 1008, height: 1792,
-  box: { x: 901.3, y: 1685.3, width: 64, height: 64 }, fill: true, alt: 'A lighthouse on a cliff at sunset',
+  key: 'sample', kind: 'image', original: '/cat.webp', clean: '/cat-clean.webp', width: 1344, height: 756,
+  box: { x: 1264, y: 676, width: 48, height: 48 }, fill: true, alt: 'A drawing of an orange cat riding a green bicycle through a French town',
 };
 
 /** One line about a set of images: how many are done and roughly how long is left. */
@@ -125,7 +127,7 @@ export function Tool() {
   const trySample = async () => {
     const blob = await (await fetch(SAMPLE.original)).blob();
     setPicked(null);
-    queue.add([new File([blob], 'lighthouse.webp', { type: 'image/webp' })]);
+    queue.add([new File([blob], 'cat.webp', { type: 'image/webp' })]);
   };
   const saveAll = async () => {
     setZipping(true);
@@ -149,38 +151,57 @@ export function Tool() {
     },
   };
 
+  const working = jobs.length > 0;
+  const many = jobs.length > 1;
+  const progress = working ? jobs.reduce((sum, j) => sum + (j.status === 'failed' ? 1 : howFar(j)), 0) / jobs.length : 0.5;
+  const row = (j: Job) => <JobRow key={j.id} job={j} handheld={handheld} shown={j.id === shown?.id} onShow={() => setPicked(j.id)} onCancel={() => queue.cancel(j.id)} />;
+  const choose = () => input.current?.click();
+
   return (
-    <div className={styles.hero} data-over={over} data-working={jobs.length > 0} {...drag}>
-      <div className={styles.tool}>
+    <section className={styles.hero} data-over={over} data-working={working} data-many={many} {...drag}>
+      <Mark className={styles.backdrop} dots={120} progress={progress} />
+      <div className={styles.words}>
         <h1>Take the Gemini logo off your pictures</h1>
-        {jobs.length === 0 && <p className="lead">Fleck removes the visible logo from images and videos you made with Gemini, and clears the hidden file data too. It all happens on your device. Nothing is uploaded.</p>}
-        <div className={styles.drop}>
-          <button type="button" className={styles.pick} onClick={() => input.current?.click()}>Choose files</button>
-          <p><span className={styles.mouse}>Or drop them anywhere up here. </span>Up to 20 images, or one video.</p>
-          <input ref={input} type="file" hidden multiple accept="image/png,image/jpeg,image/webp,video/mp4,video/quicktime" onChange={(e) => {
-            add(e.target.files);
-            e.target.value = '';
-          }} />
+        <p className="lead">For images and videos you made with Gemini. Fleck removes the visible logo and clears the hidden file data, right on your device. Nothing is uploaded.</p>
+      </div>
+
+      <div className={styles.bench}>
+        <div ref={stage} className={styles.frame}>
+          <Stage view={view} delay={view === SAMPLE ? 1500 : 250} />
+          {many && <ul className={styles.list}>{jobs.map(row)}</ul>}
+          <p className={styles.drophere} aria-hidden="true">Let go to clean</p>
         </div>
+        <div className={styles.dock}>
+          {!working && (
+            <>
+              <button type="button" className={styles.pick} onClick={choose}>Choose files</button>
+              <p><span className={styles.mouse}>or drop them here. </span>Up to 20 images, or one video.</p>
+            </>
+          )}
+          {working && !many && <ul className={styles.single}>{jobs.map(row)}</ul>}
+          {many && (
+            <>
+              <p className={styles.set}>{saySet(jobs)}</p>
+              {!busy && ready.length > 1 && <button type="button" className={styles.pick} disabled={zipping} onClick={saveAll}>{zipping ? 'Packing the zip' : 'Download all'}</button>}
+            </>
+          )}
+        </div>
+        <input ref={input} type="file" hidden multiple accept="image/png,image/jpeg,image/webp,video/mp4,video/quicktime" onChange={(e) => {
+          add(e.target.files);
+          e.target.value = '';
+        }} />
+      </div>
+
+      <div className={styles.below}>
         {notice && <p className={styles.notice} role="status">{notice}</p>}
-        {jobs.length > 0 && (
-          <div className={styles.files}>
-            {jobs.length > 1 && (
-              <div className={styles.set}>
-                <span>{saySet(jobs)}</span>
-                {!busy && ready.length > 1 && <button type="button" className={styles.all} disabled={zipping} onClick={saveAll}>{zipping ? 'Packing the zip' : 'Download all'}</button>}
-              </div>
-            )}
-            <ul className={styles.list}>
-              {jobs.map((j) => <JobRow key={j.id} job={j} handheld={handheld} shown={j.id === shown?.id} onShow={() => setPicked(j.id)} onCancel={() => queue.cancel(j.id)} />)}
-            </ul>
-            {video && handheld && <p className="small">Keep this page open until it’s done.</p>}
-          </div>
+        {video && handheld && <p className="small">Keep this page open until it’s done.</p>}
+        {working ? (
+          <button type="button" className="text-button" onClick={choose}>Choose other files</button>
+        ) : (
+          <p className="small">Nothing to hand? <button type="button" className="text-button" onClick={trySample}>Clean the cat picture</button></p>
         )}
         <p className="hidden-text" role="status">{busy ? 'Cleaning your files' : ready.length ? `${ready.length} ${ready.length === 1 ? 'file is' : 'files are'} ready to download` : ''}</p>
-        {jobs.length === 0 && <p className="small">Nothing to hand? <button type="button" className="text-button" onClick={trySample}>Clean the lighthouse picture</button></p>}
       </div>
-      <div ref={stage}><Stage view={view} delay={view === SAMPLE ? 1500 : 250} /></div>
-    </div>
+    </section>
   );
 }
