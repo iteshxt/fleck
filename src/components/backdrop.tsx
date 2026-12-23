@@ -109,11 +109,9 @@ export function Backdrop({ progress, scattered, className }: Props) {
       wake();
     });
     const theme = new MutationObserver(recolour);
-    const scheme = matchMedia('(prefers-color-scheme: dark)');
     size.observe(el);
     seen.observe(el);
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    scheme.addEventListener('change', recolour);
     still.addEventListener('change', wake);
     document.addEventListener('visibilitychange', wake);
     el.addEventListener('change', wake);
@@ -123,7 +121,6 @@ export function Backdrop({ progress, scattered, className }: Props) {
       size.disconnect();
       seen.disconnect();
       theme.disconnect();
-      scheme.removeEventListener('change', recolour);
       still.removeEventListener('change', wake);
       document.removeEventListener('visibilitychange', wake);
       el.removeEventListener('change', wake);

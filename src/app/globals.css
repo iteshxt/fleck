@@ -1,5 +1,6 @@
 :root {
-  color-scheme: light dark;
+  /* Light unless the visitor has switched to dark, whatever the device prefers */
+  color-scheme: light;
 
   --ground: light-dark(#f3f6f7, #141a1f);
   --sheet: light-dark(#ffffff, #1d252c);
@@ -29,7 +30,6 @@
   --shade: light-dark(#e5ecf0, #1a2229);
   --shade-speck: light-dark(#f9d9ca, #38271f);
 }
-:root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='dark'] { color-scheme: dark; }
 
 * { box-sizing: border-box; min-width: 0; }

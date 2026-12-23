@@ -15,14 +15,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f3f6f7' },
-    { media: '(prefers-color-scheme: dark)', color: '#141a1f' },
-  ],
+  themeColor: '#f3f6f7',
 };
 
-// Runs before first paint, so a saved theme never flashes the other one
-const theme = `try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`;
+// Everyone starts in light. Runs before first paint, so a saved dark theme never flashes light first.
+const theme = `try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
