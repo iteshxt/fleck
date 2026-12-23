@@ -127,6 +127,8 @@ Nothing may cover the visitor's own picture, above all not the lower-right corne
 
 **Other pages.** Same header and footer. Up to 960px wide, headings on the left with their text beside them, a thin line above each.
 
+**About me.** A letter in the first person: one column, no headings or cards, projects as links inside the sentences, and a signature. The large logo floats beside it on wide windows.
+
 ## 7. Motion
 
 - Motion shows what changed: work moving on, a logo leaving, the header changing shape. No fade-up on every section.
