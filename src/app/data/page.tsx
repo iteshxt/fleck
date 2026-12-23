@@ -1,0 +1,25 @@
+import type { Metadata } from 'next';
+import { TextPage } from '@/components/text-page';
+import { SITE } from '@/lib/site';
+
+export const metadata: Metadata = { title: 'Data collection', description: 'Everything Fleck stores and sends, in one short list.', alternates: { canonical: '/data' } };
+
+export default function Data() {
+  return (
+    <TextPage title="Data collection" intro="The short version: I collect nothing." updated="24 December 2026">
+      <h2>What Fleck sends</h2>
+      <p>Your browser asks this site for its own pages, code, fonts and example pictures. Nothing about your files goes out: not the files, their names, their sizes or the results.</p>
+      <h2>What Fleck keeps in your browser</h2>
+      <ul>
+        <li><strong>Light or dark:</strong> if you use the switch, your choice is saved in your browser so it’s there next time. Clearing this site’s data removes it.</li>
+        <li><strong>Your files:</strong> held in memory while the page is open, and gone when you close it.</li>
+      </ul>
+      <h2>What Fleck removes from your files</h2>
+      <p>Pictures and videos can carry hidden details, such as the app that made them, dates, places and content credentials. Fleck leaves these out of the clean copy. Your original file isn’t changed.</p>
+      <h2>What the host receives</h2>
+      <p>Vercel, which hosts the site, handles ordinary connection details such as IP addresses to deliver the pages. I don’t use them to work out who visits.</p>
+      <h2>Check it yourself</h2>
+      <p>Open your browser’s developer tools, choose the network tab and clean a file. You can also turn your internet off once the page has loaded and an image has been cleaned: images keep working. The <a href={SITE.repo}>source code</a> is open too.</p>
+    </TextPage>
+  );
+}
