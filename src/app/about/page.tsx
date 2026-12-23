@@ -5,7 +5,7 @@ import { Header } from '@/components/header';
 import { SITE } from '@/lib/site';
 import styles from './about.module.css';
 
-export const metadata: Metadata = { title: 'About me', description: 'Fleck is made by Itesh Tomar, a developer from Delhi.', alternates: { canonical: '/about' } };
+export const metadata: Metadata = { title: 'About me', description: 'Fleck is made by Itesh Tomar, a developer who builds AI tools and the products around them.', alternates: { canonical: '/about' } };
 
 export default function About() {
   return (
@@ -16,7 +16,7 @@ export default function About() {
         <article className={styles.letter}>
           <h1>I’m Itesh. <br />I made Fleck.</h1>
           <p className={styles.first}>
-            I’m a developer from Delhi, in the last year of a computer science degree. Most of my time goes into AI: training small models, building agents, and then building the part around them that people actually use.
+            I’m a developer in the last year of a computer science degree. Most of my time goes into AI: training small models, building agents, and then building the part around them that people actually use.
           </p>
           <p>
             Fleck started as a small annoyance. I was making pictures with Gemini, and every one came with a little star in the corner. The tools I found for removing it wanted my files on their servers first. I didn’t like that, so I made one that never asks for them.
