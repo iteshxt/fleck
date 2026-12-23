@@ -137,7 +137,7 @@ Everyone starts in light, whatever the device is set to. A switch in the header 
 
 **Not proven yet**
 
-- Safari, Edge, Windows and Mac; video on real phones.
+- Safari, Edge, Windows and Mac. One real phone has cleaned an image and a short video on the live site (16 seconds, against 3 to 4 on a laptop); other phones are untested.
 - Native 1080p or 4K Gemini videos; the ones tested were enlarged.
 - A small image (1024px or less) made by Gemini itself; only shrunk copies were tested.
 

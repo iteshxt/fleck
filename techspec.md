@@ -122,7 +122,7 @@ Outcomes: full support; images and metadata only, with the reason; or not suppor
 | Image | 50 MB, 40 megapixels | 50 MB, 24 megapixels |
 | Video | 3 minutes | 30 seconds, up to 1080p, 100 MB |
 
-The phone numbers are cautious starting points. No real phone has been tested yet.
+The phone numbers are cautious starting points. One real phone has passed with an image and a short video, about four times slower than a laptop.
 
 ## 8. Site rules
 
@@ -156,5 +156,5 @@ The repository holds only small generated fixtures. The larger sample set stays 
 ## 11. Before launch
 
 - Move the engines from the prototype and keep their tests passing with the same results.
-- Test Safari, Edge, Windows and Mac, and real phones.
+- Test Safari, Edge, Windows and Mac, and more phones.
 - Adjust the phone limits from those tests.
