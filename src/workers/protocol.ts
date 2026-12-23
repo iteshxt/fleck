@@ -8,7 +8,7 @@ export type ErrorCode =
   | 'stalled'
   | 'failed';
 
-export type Step = 'read' | 'find' | 'remove' | 'copy' | 'save';
+export type Step = 'read' | 'find' | 'measure' | 'remove' | 'copy' | 'save';
 
 export interface Request {
   id: number;
@@ -23,6 +23,8 @@ export interface Outcome {
   box: { x: number; y: number; width: number; height: number } | null;
   width: number;
   height: number;
+  /** Share of the frames, 0..1, where the shape of the logo can still be made out. Video only. */
+  trace?: number;
 }
 export type Response =
   | { id: number; type: 'step'; step: Step }

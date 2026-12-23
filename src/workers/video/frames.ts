@@ -1,4 +1,5 @@
 import type { VideoSample } from 'mediabunny';
+import type { Rect } from '../../engine/video/mask.ts';
 import type { YuvFrame } from '../../engine/video/index.ts';
 import { JobError } from '../protocol.ts';
 import { i420Layout, isRgb, rgbToI420 } from './rgb.ts';
@@ -37,8 +38,9 @@ function toI420(raw: Uint8Array, from: PlaneLayout[], format: string, width: num
 /**
  * Turns decoded frames into I420 planes. Chrome hands out I420, Safari NV12, Firefox and Android RGB.
  * The buffers are reused, so finish with one frame before reading the next. Closes the sample.
+ * With `area` (even-aligned) only that part is copied, which is much quicker.
  */
-export function createFrameReader(source: VideoColorSpaceInit) {
+export function createFrameReader(source: VideoColorSpaceInit, area?: Rect) {
   const tagged = !!(source.primaries || source.transfer || source.matrix);
   let raw = new Uint8Array(0);
   let planes = new Uint8Array(0);
@@ -50,16 +52,18 @@ export function createFrameReader(source: VideoColorSpaceInit) {
 
   return async (sample: VideoSample): Promise<ReadFrame> => {
     let format: string = sample.format ?? 'none';
-    const { width, height } = sample.visibleRect;
+    const whole = sample.visibleRect;
+    const { width, height } = area ? { width: area.w, height: area.h } : whole;
+    const rect = area && { rect: { x: whole.left + area.x, y: whole.top + area.y, width, height } };
     const given = sample.colorSpace.toJSON();
     let from: PlaneLayout[] | undefined;
     try {
       if (format === 'I420' || format === 'NV12' || isRgb(format)) {
-        from = await sample.copyTo(buffer(sample.allocationSize())).catch(() => undefined);
+        from = await sample.copyTo(buffer(sample.allocationSize(rect)), rect).catch(() => undefined);
       }
       if (!from) {
         // Frames that stay on the graphics chip report no format; ask for RGB, and go through a canvas as a last resort
-        const rgb = { format: 'RGBX', colorSpace: 'srgb' } as VideoFrameCopyToOptions;
+        const rgb = { ...rect, format: 'RGBX', colorSpace: 'srgb' } as VideoFrameCopyToOptions;
         try {
           if (sample.allocationSize(rgb) === width * height * 4) {
             from = await sample.copyTo(buffer(width * height * 4), rgb);
@@ -73,7 +77,7 @@ export function createFrameReader(source: VideoColorSpaceInit) {
         ctx ??= new OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true });
         if (!ctx) throw new JobError('no-video', 'No way to read frames');
         const frame = sample.toVideoFrame();
-        ctx.drawImage(frame, 0, 0, width, height);
+        ctx.drawImage(frame, -(area?.x ?? 0), -(area?.y ?? 0), whole.width, whole.height);
         frame.close();
         raw = new Uint8Array(ctx.getImageData(0, 0, width, height).data.buffer);
         from = [{ offset: 0, stride: width * 4 }];

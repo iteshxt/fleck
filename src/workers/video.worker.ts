@@ -3,8 +3,9 @@ import {
   Output, QTFF, Quality, VideoSample, VideoSampleSink, VideoSampleSource, type InputVideoTrack, type VideoTrackMetadata,
 } from 'mediabunny';
 import { blankEncoderSei, finishMp4, type ColourCodes } from '../engine/metadata/metadata.ts';
-import { createRemover, detectLogo, type LogoFound, type YuvFrame } from '../engine/video/index.ts';
-import { JobError, serve } from './protocol.ts';
+import { createFrameRemover, findLogo, StrengthMeter, type FrameRemover, type YuvFrame } from '../engine/video/index.ts';
+import { cutOut } from '../engine/video/strength.ts';
+import { JobError, serve, type Report } from './protocol.ts';
 import { findCodec } from './video/encoder.ts';
 import { createFrameReader, cropSample } from './video/frames.ts';
 
@@ -20,8 +21,12 @@ const colourCodes = (c: VideoColorSpaceInit): ColourCodes => [PRIMARIES[c.primar
 const micro = (seconds: number) => Math.round(seconds * 1e6);
 const toBytes = (d: AllowSharedBufferSource) => (ArrayBuffer.isView(d) ? new Uint8Array(d.buffer, d.byteOffset, d.byteLength) : new Uint8Array(d));
 
-/** Looks at frames spread over the whole clip. */
-async function findLogo(video: InputVideoTrack, colour: VideoColorSpaceInit): Promise<{ found: LogoFound; samples: YuvFrame[] } | null> {
+/**
+ * Finds the logo in frames spread over the whole clip, then measures how strong it is in every single frame: videos that
+ * were extended or joined can go from an almost solid logo to a faint one.
+ */
+async function studyLogo(video: InputVideoTrack, colour: VideoColorSpaceInit, frames: number, report: Report) {
+  report.step('find');
   const read = createFrameReader(colour);
   const start = await video.getFirstTimestamp();
   const length = await video.computeDuration();
@@ -29,8 +34,22 @@ async function findLogo(video: InputVideoTrack, colour: VideoColorSpaceInit): Pr
   const samples: YuvFrame[] = [];
   for await (const s of new VideoSampleSink(video).samplesAtTimestamps(times)) if (s) samples.push(cropSample((await read(s)).frame));
   if (!samples.length) throw new JobError('unreadable', 'The decoder returned no frames');
-  const found = detectLogo(samples, { fullRange: colour.fullRange === true });
-  return found.found ? { found, samples } : null;
+  const found = findLogo(samples, { fullRange: colour.fullRange === true });
+  if (!found.found) return null;
+
+  report.step('measure');
+  const { width, height } = samples[0]!;
+  const meter = new StrengthMeter(found, width, height);
+  const readArea = createFrameReader(colour, meter.area);
+  const whole = { x: 0, y: 0, w: meter.area.w, h: meter.area.h };
+  let done = 0;
+  for await (const s of new VideoSampleSink(video).samples()) {
+    meter.addCut(cutOut((await readArea(s)).frame, whole));
+    report.progress(++done, frames);
+  }
+  const strengths = meter.solve();
+  if (!strengths.some((n) => n > 0)) return null;
+  return { box: found.placement, remover: createFrameRemover(found, width, height, meter, strengths, samples) };
 }
 
 serve(async ({ file }, report) => {
@@ -49,8 +68,7 @@ serve(async ({ file }, report) => {
   if (promised !== null && (await video.computeDuration()) < promised - 0.5) throw new JobError('incomplete');
   if (typeof VideoDecoder === 'undefined' || !(await video.canDecode())) throw new JobError('no-video', 'Cannot decode');
 
-  report.step('find');
-  const logo = await findLogo(video, colour);
+  const logo = await studyLogo(video, colour, packets.packetCount, report);
 
   const target = new BufferTarget();
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target });
@@ -61,7 +79,8 @@ serve(async ({ file }, report) => {
   let frames = 0;
   let savedSize = '';
   let copyVideo: () => Promise<void>;
-  if (!logo) {
+  const remover: FrameRemover | undefined = logo?.remover;
+  if (!remover) {
     // Nothing to repair: clear the metadata and leave the picture as it is
     const source = new EncodedVideoPacketSource((await video.getCodec())!);
     output.addVideoTrack(source, track);
@@ -98,7 +117,6 @@ serve(async ({ file }, report) => {
         if (p.type === 'key' || p.byteLength > large) cuts.add(micro(p.timestamp));
       }
       const read = createFrameReader(colour);
-      const remover = createRemover(logo.found, width, height, { samples: logo.samples });
       for await (const sample of new VideoSampleSink(video).samples()) {
         const { timestamp, duration } = sample;
         const { frame, data, layout, colorSpace } = await read(sample);
@@ -139,12 +157,13 @@ serve(async ({ file }, report) => {
   }
   const buffer = target.buffer!;
   finishMp4(new Uint8Array(buffer), logo ? colourCodes(colour) : undefined);
-  const at = logo?.found.placement;
+  const at = logo?.box;
   return {
     blob: new Blob([buffer], { type: 'video/mp4' }),
     found: !!logo,
     box: at ? { x: at.x, y: at.y, width: at.size, height: at.size } : null,
     width,
     height,
+    trace: remover?.leftover(),
   };
 });
