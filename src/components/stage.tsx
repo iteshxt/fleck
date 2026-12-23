@@ -145,7 +145,6 @@ export function Stage({ view, delay = 250 }: { view: View; delay?: number }) {
         <button
           type="button"
           className={styles.hold}
-          data-video={view.kind === 'video'}
           aria-pressed={holding}
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
