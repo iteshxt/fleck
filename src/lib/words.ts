@@ -1,0 +1,40 @@
+import type { Job, Problem } from './jobs.ts';
+
+const PROBLEMS: Record<Problem, (j: Job, handheld: boolean) => string> = {
+  unreadable: (j) => (j.kind === 'image' ? 'This file could not be opened. Try the original PNG or JPEG.' : 'This video could not be opened. Try the original MP4 from Gemini.'),
+  incomplete: () => 'This video is cut off, so the download may not have finished. Download it again and retry.',
+  'too-large': () => 'This picture has more pixels than this device can handle. Try a computer.',
+  'too-big-file': (j) => (j.kind === 'image' ? 'This file is over 50 MB. Try a smaller copy.' : 'This video file is too big for this device.'),
+  'too-long': (_, handheld) => (handheld ? 'On phones, videos can be up to 30 seconds. Open Fleck on a computer for longer ones.' : 'Videos can be up to 3 minutes. Trim it and try again.'),
+  'no-video': (_, handheld) => (handheld ? 'This phone’s browser can’t save this video. Open Fleck on a computer to clean videos. Images work here.' : 'This browser can’t save this video. Try a current version of Chrome or Edge. Images work here.'),
+  cancelled: () => 'Cancelled.',
+  stalled: () => 'Your browser stopped responding. Try again, or try Chrome or Edge.',
+  failed: () => 'Something went wrong with this file. Try again, or try another browser.',
+};
+export const sayProblem = (j: Job, handheld: boolean) => PROBLEMS[j.problem ?? 'failed'](j, handheld);
+
+export function sayStep(j: Job): string {
+  if (j.status === 'waiting') return 'Waiting its turn';
+  if (j.kind === 'image') return j.step === 'save' ? 'Saving a clean copy' : j.step === 'remove' ? 'Finding and removing the logo' : 'Reading the picture';
+  switch (j.step) {
+    case 'find': return 'Looking for the logo';
+    case 'remove': return j.total ? `Cleaning frame ${j.done} of ${j.total}` : 'Getting ready to clean';
+    case 'copy': return 'No logo found. Clearing the file data';
+    case 'save': return 'Saving your video';
+    default: return 'Reading the video';
+  }
+}
+
+export function sayResult(j: Job): string {
+  if (j.outcome?.found) return 'Logo removed, file data cleared';
+  return `No logo found. File data cleared, ${j.kind === 'image' ? 'picture' : 'video'} unchanged`;
+}
+
+/** How far along a job is, 0..1, from the step it is really on. */
+export function howFar(j: Job): number {
+  if (j.status === 'done') return 1;
+  if (j.kind === 'image') return j.step === 'save' ? 0.85 : j.step === 'remove' ? 0.5 : j.step === 'read' ? 0.12 : 0;
+  if (j.step === 'save') return 0.98;
+  if (j.total) return 0.08 + (0.88 * j.done) / j.total;
+  return j.step === 'find' ? 0.06 : j.step === 'read' ? 0.02 : 0;
+}
