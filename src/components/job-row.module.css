@@ -1,31 +1,27 @@
 .row {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) auto;
-  gap: 2px 18px;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 0 14px;
   align-items: center;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: var(--sheet);
+  padding: 11px 10px;
 }
-.mark { grid-row: 1 / 3; width: 52px; height: 52px; transition: color 0.4s; }
-.name { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.time { color: var(--soft); font-variant-numeric: tabular-nums; }
-.words { grid-column: 2 / 4; color: var(--soft); font-size: 0.93em; font-variant-numeric: tabular-nums; line-height: 1.4; }
-.left { float: right; }
-.actions { grid-column: 2 / 4; display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
-.save { min-height: 44px; margin: 6px 0; padding: 8px 18px; border: 1px solid var(--ink); border-radius: 10px; background: none; font-weight: 600; }
-.save:hover { background: var(--ink); color: var(--sheet); }
+.mark { grid-row: 1 / 3; width: 44px; height: 44px; transition: color 0.4s; }
+.name { overflow: hidden; font-weight: 600; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.time { color: var(--soft); font-size: 15px; font-variant-numeric: tabular-nums; }
+.words { grid-column: 2 / 4; color: var(--soft); font-size: 15px; font-variant-numeric: tabular-nums; line-height: 1.4; }
+.left::before { content: '. '; }
+.actions { grid-column: 2 / 4; display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; font-size: 16px; }
+.save { min-height: 40px; margin: 6px 0 2px; padding: 6px 16px; border: 0; border-radius: 10px; background: var(--ink); color: var(--ground); font-weight: 600; }
+.save:hover { filter: brightness(1.25); }
 .row[data-found='true'] .mark, .row[data-found='true'] .words { color: var(--lichen); }
 .row[data-status='failed'] .words { color: var(--ember-text); }
 
-/* Enough width for one line per file: the buttons move beside the name */
-@container (min-width: 640px) {
-  .row { grid-template-columns: 52px minmax(0, 1fr) auto auto; }
+/* One line when there is room, as in the dock */
+@container (min-width: 500px) {
+  .row { grid-template-columns: 44px minmax(0, 1fr) auto auto; padding: 9px 6px; }
   .name { grid-row: 1; grid-column: 2; }
   .words { grid-row: 2; grid-column: 2; }
-  .left { float: none; }
-  .left::before { content: '. '; }
   .time { grid-row: 1 / 3; grid-column: 3; }
-  .actions { grid-row: 1 / 3; grid-column: 4; flex-direction: row-reverse; flex-wrap: nowrap; padding-left: 8px; }
-  .save { margin: 0; }
+  .actions { grid-row: 1 / 3; grid-column: 4; flex-direction: row-reverse; flex-wrap: nowrap; padding-left: 6px; }
+  .save { min-height: 46px; margin: 0; }
 }
