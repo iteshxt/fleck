@@ -53,3 +53,18 @@ test('the price always goes back to zero', async ({ page }) => {
   await expect(page.getByText('Nice try. Still $0.')).toBeVisible();
   await expect(price).toHaveValue('0');
 });
+
+test('the first screen fits the window exactly', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'On phones the picture follows below');
+  for (const [width, height] of [[1920, 961], [1536, 730], [1366, 625], [2560, 1300]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const size = await page.evaluate(() => {
+      const hero = document.querySelector('main')!.firstElementChild!;
+      const tool = hero.firstElementChild!;
+      return { hero: Math.round(hero.getBoundingClientRect().height), cut: tool.scrollHeight - tool.clientHeight, sideways: document.documentElement.scrollWidth - innerWidth };
+    });
+    expect(size, `${width}x${height}`).toEqual({ hero: height, cut: 0, sideways: expect.any(Number) });
+    expect(size.sideways).toBeLessThanOrEqual(0);
+  }
+});
