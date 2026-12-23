@@ -303,6 +303,21 @@ export class Rebuild {
     return this.layers[i]!.cur;
   }
 
+  /** Start from a finished picture of the same area, made by another remover. */
+  resume(clean: Float32Array[], trust: Float32Array[] | null): void {
+    this.layers.forEach((l, i) => {
+      l.cur.set(clean[i]!);
+      if (trust) l.trust.set(trust[i]!);
+      else l.trust.fill(1);
+    });
+    this.have = true;
+    this.mx = this.my = 0;
+  }
+
+  trust(): Float32Array[] {
+    return this.layers.map((l) => l.trust);
+  }
+
   reset(): void {
     this.have = false;
     this.mx = this.my = 0;

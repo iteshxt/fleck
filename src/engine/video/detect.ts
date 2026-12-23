@@ -280,10 +280,32 @@ export function detectLogo(frames: YuvFrame[], options: DetectOptions = {}): Det
   a = median(per.filter((v) => Math.abs(v - a) < 0.15));
   const agreement = per.filter((v) => Math.abs(v - a) < Math.max(0.08, 0.15 * a)).length / per.length;
   if (a < 0.12) return { found: false, score: best.score, reason: "outline found but no white overlay" };
-  if (agreement < 0.5) return { found: false, score: best.score, reason: "opacity differs between frames" };
+  if (agreement < 0.5) {
+    // Several strengths in one clip (it was extended, or joined from others) still are whole numbers of stamps
+    const whole = per.filter((v) => v > 0.2 && Math.abs(v - opacityFromStamps(Math.round(stampsFromOpacity(Math.min(v, 0.97))))) < 0.05);
+    if (best.score < 0.6 || whole.length < 0.6 * per.length) return { found: false, score: best.score, reason: "opacity differs between frames" };
+    a = median(whole);
+  }
   let stamps = stampsFromOpacity(Math.min(a, 0.97));
   const n = Math.max(1, Math.round(stamps));
   // Known strengths are whole numbers of stamps. Snap when the measurement allows it.
   if (Math.abs(opacityFromStamps(n) - a) < (n === 1 ? 0.07 : 0.035)) stamps = n;
   return { found: true, placement: p, opacity: stamps === 1 ? STAMP : opacityFromStamps(stamps), stamps, white, score: best.score, agreement };
+}
+
+/**
+ * Like detectLogo, but also finds a logo that is only in part of the clip. Give it frames in display order, spread over
+ * the whole clip. Measure the strength of every frame afterwards: some may have no logo at all.
+ */
+export function findLogo(frames: YuvFrame[], options: DetectOptions = {}): Detection {
+  const all = detectLogo(frames, options);
+  if (all.found || frames.length < 16) return all;
+  const third = Math.floor(frames.length / 3);
+  let best: Detection = all;
+  for (let i = 0; i < 3; i++) {
+    // Fewer frames prove less, so ask for a clearer outline
+    const part = detectLogo(frames.slice(i * third, (i + 1) * third), { ...options, minScore: 0.55, minScoreElsewhere: 0.75 });
+    if (part.found && (!best.found || part.score > best.score)) best = part;
+  }
+  return best;
 }
