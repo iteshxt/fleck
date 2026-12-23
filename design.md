@@ -53,13 +53,13 @@ One family: **Familjen Grotesk**, 400 to 700, with a system sans-serif as fallba
 
 | Role | Size | Weight | Notes |
 |---|---|---|---|
-| Hero title | 42 to 76px | 600 | Line height 1.02, tracking −0.035em |
-| Section title | 34 to 58px | 600 | Same |
-| Lead | 19px | 400 | Up to 46 characters a line |
-| Body | 17px | 400 | Line height 1.55 |
-| Small | 15 to 16px | 400 | Nothing smaller than 15px |
-| Price | 110 to 250px | 600 | Tabular figures |
-| Footer name | 40% of the width | 700 | Basalt a step lighter, cut off by the page edge |
+| Hero title | 40 to 150px | 600 | Two lines on a computer. Follows the column width and window height |
+| Section title | 34 to 100px | 600 | Line height 1.02, tracking −0.035em |
+| Lead | 18 to 25px | 400 | Up to 48 characters a line |
+| Body | 17 to 21px | 400 | Line height 1.55 |
+| Small | 0.93 of body | 400 | Nothing smaller than 15px |
+| Price | 120 to 460px | 600 | Tabular figures |
+| Footer name | 37% of the width | 700 | A step lighter than Basalt, behind the text, cut off by the page edge |
 
 Sentence case everywhere. Numbers that change use tabular figures so they don't jump.
 
@@ -84,18 +84,20 @@ Sentence case everywhere. Numbers that change use tabular figures so they don't 
 
 ## 5. Layout
 
-- Content width up to 1240px, with 20px side margins.
-- Section spacing 80 to 140px, growing with the window.
+- Everything scales with the window. Side margins are 4.2% of the width, 20 to 80px. Content stops growing at 2240px.
+- On a computer, the first screen, "How it works" and "Video" are each one window tall. Nothing from the next section shows on the first screen.
+- Section spacing is 13% of the window height, 92 to 160px.
+- Check every change at 1920×961, 1536×730, 1366×625 and 390×844. These are real browser areas, not screen sizes.
 - Corners by role: 11px buttons, 14px rows, 18px drop area and panels, 22px pictures. Only the scrolled header is a pill.
 - No shadow anywhere except under the header pill.
-- One breakpoint at 860px. Below it, columns stack, and the picture sits under the tool.
+- Below 860px, columns stack and the picture sits under the tool.
 - Touch targets are at least 44px. Nothing scrolls sideways at 360px.
 
 ## 6. Parts of the page
 
-**Header.** Full width and transparent at the top. After 60px of scroll it gathers into a 600px pill with a blurred Sheet background. Links: How it works, Limits, Price, theme switch.
+**Header.** Full width and transparent at the top. After 60px of scroll it gathers into a 640px pill with a blurred Sheet background. Links: How it works, Limits, Price, theme switch.
 
-**Tool.** Title, one paragraph, drop area with the only orange button, file rows, sample link. The right side is a full-height picture that becomes the visitor's own. "Hold to see the original" compares them, by pointer or keyboard.
+**Tool.** Title, one paragraph, drop area with the only orange button, file rows, sample link. The right side is a full-height picture, two thirds as wide as the window is tall, so the whole lighthouse shows. Once files are in, it becomes the visitor's own picture and takes half the width, the title steps back, and the list scrolls inside the window. "Hold to see the original" compares them, by pointer or keyboard.
 
 **Job row.** The logo as progress, file name, time, current step in words, then Download. A set of images adds one summary row with the count, time left and "Download all".
 
@@ -107,7 +109,9 @@ Sentence case everywhere. Numbers that change use tabular figures so they don't 
 
 **Price.** Black on Ember. The slider can be dragged to $99 and rolls back to $0 with a new line each time.
 
-**Footer.** "Made by one person" with a short note from Itesh, three short lists of links, the Google note, and the giant faint name.
+**Footer.** "Made by one person" with a short note from Itesh, three short lists of links and the Google note, with the giant faint name behind them. Under half a window tall.
+
+**Scrollbar.** Ember on the page colour, in both themes.
 
 **Other pages.** Same header and footer, one column, up to 68 characters a line, Ground background with one supporting colour in the title band.
 
