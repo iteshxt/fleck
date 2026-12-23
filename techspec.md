@@ -38,10 +38,11 @@ src/
     image/             engine.ts, second-pass.ts
     video/             detect, mask, restore, rebuild, edge, plane
     metadata/          PNG, JPEG, WebP and MP4 cleaning
-  workers/             image.worker.ts, video.worker.ts, protocol.ts
-  lib/                 job queue, device checks, download, zip, time estimates
-tests/                 engine tests, generated fixtures, browser tests
-scripts/               mask calibration, fixture generator
+  workers/             image.worker.ts, video.worker.ts, protocol.ts, video/ (frames, encoder, colour)
+  lib/                 job queue, limits, wording, download, zip, time left, logo shape
+tests/unit/            engine, metadata, time and saving tests (Node)
+tests/browser/         full runs in Chrome (Playwright)
+scripts/               mask calibration, test clip, script policy
 public/                hero picture (the lighthouse), living-room clip, icons
 ```
 
@@ -99,10 +100,10 @@ API: `detectLogo(frames, options?)`, `createRemover(found, width, height, { samp
 ## 6. Workers and jobs
 
 - One worker for images and one for video, created on first use. Mediabunny loads only with the video worker.
-- Messages are typed in `protocol.ts`: `start`, `cancel`, then `step`, `progress`, `done` or `error`, each with a job id.
+- Messages are typed in `protocol.ts`: a request with the job id and file, then `step`, `progress`, `done` or `error`.
 - **Queue:** images run one at a time on phones and two at a time on computers. Video runs alone.
 - **Time left:** a moving average of recent frames, shown after at least 10 frames and half a second, and never jumping upwards by more than it must.
-- **Cancel** stops between frames and frees memory. **Errors** carry a code; the page owns the wording.
+- **Cancel** ends the worker, which frees its memory at once. **Errors** carry a code; the page owns the wording (`lib/words.ts`).
 - Object URLs are revoked when a job is removed or replaced.
 
 ## 7. Device checks
@@ -125,8 +126,8 @@ The phone numbers are cautious starting points. No real phone has been tested ye
 ## 8. Site rules
 
 - `output: 'export'`: no server functions, middleware or image optimiser.
-- Security headers in `vercel.json`, including a content policy. The part that matters most is `connect-src 'self' blob:`, with `form-action 'none'` and images, media and workers limited to our own origin, `blob:` and `data:`. The browser then refuses to send data to anyone else, which backs up the "nothing is uploaded" claim.
-- Next's static pages contain small inline scripts that change with every build. A step after the build adds their hashes to the policy; if that proves fragile, allow inline scripts and keep the rest strict.
+- Security headers come from `vercel.json`. The part that matters most is `connect-src 'self' blob:`: the browser refuses to send data to anyone else, which backs up the "nothing is uploaded" claim. It is a header, so it covers the workers too.
+- Next's static pages contain small inline scripts that change with every build. `scripts/add-script-policy.mjs` runs after the build and gives each page a policy that allows exactly its own scripts.
 - Theme is set before first paint by a tiny inline script.
 - Speed budget: first load under 200 KB of compressed JavaScript; images use modern formats and fixed sizes.
 - Mediabunny's licence notice is stripped by the Next bundle, so the Licences page lists it with a link to its source.
