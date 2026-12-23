@@ -44,11 +44,11 @@ export function PriceSection() {
 
   return (
     <section id="price" className={styles.section}>
-      <div className={styles.inner}>
-        <div className={styles.amount}>${price}</div>
-        <div>
-          <h2>We tried to charge you</h2>
-          <p className={`lead ${styles.lead}`}>Go on, name your price.</p>
+      <div className={styles.panel}>
+        <h2>We tried to charge you</h2>
+        <div className={styles.amount} aria-hidden="true"><small>$</small>{price}</div>
+        <div className={styles.slider}>
+          <p>Go on, name your price.</p>
           <input ref={input} type="range" min="0" max="99" value={price} aria-label="Name your price in dollars" aria-valuetext={`$${price}`} onChange={(e) => offer(+e.target.value)} onPointerUp={rollBack} onKeyUp={rollBack} onBlur={rollBack} />
           <p className={styles.words} role="status">{words}</p>
         </div>
