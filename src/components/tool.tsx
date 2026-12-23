@@ -1,19 +1,20 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type DragEvent } from 'react';
 import { queue, type Job } from '@/lib/jobs';
 import { isHandheld } from '@/lib/limits';
 import { cleanName, saveBlob, zipFiles } from '@/lib/save';
 import { sayTimeLeft } from '@/lib/time-left';
 import { howFar } from '@/lib/words';
+import { Backdrop } from './backdrop';
+import { HoldButton } from './hold-button';
 import { JobRow } from './job-row';
-import { Mark } from './mark';
 import { Stage, type View } from './stage';
 import styles from './tool.module.css';
 
 const SAMPLE: View = {
-  key: 'sample', kind: 'image', original: '/cat.webp', clean: '/cat-clean.webp', width: 1344, height: 756,
-  box: { x: 1264, y: 676, width: 48, height: 48 }, fill: true, alt: 'A drawing of an orange cat riding a green bicycle through a French town',
+  key: 'sample', kind: 'image', original: '/lighthouse.webp', clean: '/lighthouse-clean.webp', width: 1344, height: 756,
+  box: { x: 1264, y: 676, width: 48, height: 48 }, fill: true, alt: 'A lighthouse on a cliff under an orange evening sky',
 };
 
 /** One line about a set of images: how many are done and roughly how long is left. */
@@ -36,16 +37,17 @@ export function Tool() {
   const [original, setOriginal] = useState<{ id: number; url: string } | null>(null);
   const [clean, setClean] = useState<{ id: number; url: string } | null>(null);
   const [zipping, setZipping] = useState(false);
+  const [holding, setHolding] = useState(false);
+  const [shape, setShape] = useState(16 / 9);
   const input = useRef<HTMLInputElement>(null);
   const stage = useRef<HTMLDivElement>(null);
 
   const busy = jobs.some((j) => j.status === 'waiting' || j.status === 'working');
   const ready = jobs.filter((j) => j.outcome);
   const video = jobs.some((j) => j.kind === 'video' && j.status === 'working');
-  const shown = jobs.find((j) => j.id === picked && j.outcome) ?? ready[0];
-  const outcome = shown?.outcome ?? null;
-  // The large picture: a finished file, else the one being worked on
-  const subject = shown ?? jobs.find((j) => j.status === 'working');
+  // The large picture: the file the visitor picked, else the first one that is all right
+  const subject = jobs.find((j) => j.id === picked) ?? jobs.find((j) => j.status !== 'failed');
+  const outcome = subject?.outcome ?? null;
 
   useEffect(() => setHandheld(isHandheld()), []);
 
@@ -60,22 +62,22 @@ export function Tool() {
   }, [subject?.id]);
 
   useEffect(() => {
-    if (!shown || !outcome) return;
+    if (!subject || !outcome) return;
     const url = URL.createObjectURL(outcome.blob);
-    setClean({ id: shown.id, url });
+    setClean({ id: subject.id, url });
     if (innerWidth <= 860) stage.current?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     return () => {
       URL.revokeObjectURL(url);
       setClean(null);
     };
-  }, [shown?.id, outcome]);
+  }, [subject?.id, outcome]);
 
   const view = useMemo<View>(() => {
     if (!subject || original?.id !== subject.id) return SAMPLE;
     const done = clean?.id === subject.id ? outcome : null;
     return {
       key: String(subject.id), kind: subject.kind, original: original.url, clean: done && clean!.url, width: done?.width ?? 1, height: done?.height ?? 1, box: done?.box ?? null,
-      alt: `${subject.file.name}, ${done ? 'cleaned' : 'being cleaned'}`,
+      alt: `${subject.file.name}, ${done ? 'cleaned' : 'your original'}`,
     };
   }, [subject?.id, original, clean, outcome]);
 
@@ -127,7 +129,8 @@ export function Tool() {
   const trySample = async () => {
     const blob = await (await fetch(SAMPLE.original)).blob();
     setPicked(null);
-    queue.add([new File([blob], 'cat.webp', { type: 'image/webp' })]);
+    queue.add([new File([blob], 'lighthouse.webp', { type: 'image/webp' })]);
+    queue.start();
   };
   const saveAll = async () => {
     setZipping(true);
@@ -151,15 +154,24 @@ export function Tool() {
     },
   };
 
-  const working = jobs.length > 0;
+  const loaded = jobs.length > 0;
   const many = jobs.length > 1;
-  const progress = working ? jobs.reduce((sum, j) => sum + (j.status === 'failed' ? 1 : howFar(j)), 0) / jobs.length : 0.5;
-  const row = (j: Job) => <JobRow key={j.id} job={j} handheld={handheld} shown={j.id === shown?.id} onShow={() => setPicked(j.id)} onCancel={() => queue.cancel(j.id)} />;
+  const waiting = jobs.filter((j) => j.status === 'ready');
+  const started = jobs.some((j) => j.status !== 'ready' && j.problem === null);
+  const progress = started ? jobs.reduce((sum, j) => sum + (j.status === 'failed' ? 1 : howFar(j)), 0) / jobs.length : loaded ? 0.12 : 0.5;
+  const row = (j: Job) => (
+    <JobRow
+      key={j.id} job={j} handheld={handheld} shown={j.id === subject?.id}
+      onShow={() => setPicked(j.id)} onCancel={() => queue.cancel(j.id)} onRemove={many ? () => queue.remove(j.id) : undefined}
+    />
+  );
   const choose = () => input.current?.click();
+  const start = () => queue.start();
+  const comparing = view.clean && view.box;
 
   return (
-    <section className={styles.hero} data-over={over} data-working={working} data-many={many} {...drag}>
-      <Mark className={styles.backdrop} dots={120} progress={progress} />
+    <section className={styles.hero} data-over={over} data-loaded={loaded} data-many={many} style={{ '--shape': shape } as CSSProperties} {...drag}>
+      <Backdrop className={styles.backdrop} progress={progress} scattered={over} />
       <div className={styles.words}>
         <h1>Take the Gemini logo off your pictures</h1>
         <p className="lead">For images and videos you made with Gemini. Fleck removes the visible logo and clears the hidden file data, right on your device. Nothing is uploaded.</p>
@@ -167,22 +179,29 @@ export function Tool() {
 
       <div className={styles.bench}>
         <div ref={stage} className={styles.frame}>
-          <Stage view={view} delay={view === SAMPLE ? 1500 : 250} />
+          <Stage view={view} delay={view === SAMPLE ? 1500 : 250} holding={holding} onShape={loaded ? setShape : undefined} />
           {many && <ul className={styles.list}>{jobs.map(row)}</ul>}
-          <p className={styles.drophere} aria-hidden="true">Let go to clean</p>
+          {!loaded && <HoldButton className={styles.hold} holding={holding} onHold={setHolding} />}
+          <p className={styles.drophere} aria-hidden="true">Let go to add</p>
         </div>
         <div className={styles.dock}>
-          {!working && (
+          {!loaded && (
             <>
               <button type="button" className={styles.pick} onClick={choose}>Choose files</button>
               <p><span className={styles.mouse}>or drop them here. </span>Up to 20 images, or one video.</p>
             </>
           )}
-          {working && !many && <ul className={styles.single}>{jobs.map(row)}</ul>}
+          {loaded && !many && (
+            <>
+              <ul className={styles.single}>{jobs.map(row)}</ul>
+              {waiting.length > 0 && <button type="button" className={styles.pick} onClick={start} autoFocus>Clean it</button>}
+            </>
+          )}
           {many && (
             <>
-              <p className={styles.set}>{saySet(jobs)}</p>
-              {!busy && ready.length > 1 && <button type="button" className={styles.pick} disabled={zipping} onClick={saveAll}>{zipping ? 'Packing the zip' : 'Download all'}</button>}
+              <p className={styles.set}>{started ? saySet(jobs) : `${waiting.length} ${waiting.length === 1 ? 'image' : 'images'} ready to clean`}</p>
+              {waiting.length > 0 && <button type="button" className={styles.pick} onClick={start} autoFocus>{waiting.length === 1 ? 'Clean it' : `Clean all ${waiting.length}`}</button>}
+              {!waiting.length && !busy && ready.length > 1 && <button type="button" className={styles.pick} disabled={zipping} onClick={saveAll}>{zipping ? 'Packing the zip' : 'Download all'}</button>}
             </>
           )}
         </div>
@@ -195,12 +214,15 @@ export function Tool() {
       <div className={styles.below}>
         {notice && <p className={styles.notice} role="status">{notice}</p>}
         {video && handheld && <p className="small">Keep this page open until it’s done.</p>}
-        {working ? (
-          <button type="button" className="text-button" onClick={choose}>Choose other files</button>
+        {loaded ? (
+          <p className={styles.choices}>
+            {comparing && <HoldButton className="text-button" holding={holding} onHold={setHolding} />}
+            <button type="button" className="text-button" onClick={choose}>Choose other files</button>
+          </p>
         ) : (
-          <p className="small">Nothing to hand? <button type="button" className="text-button" onClick={trySample}>Clean the cat picture</button></p>
+          <p className="small">Nothing to hand? <button type="button" className="text-button" onClick={trySample}>Clean the lighthouse picture</button></p>
         )}
-        <p className="hidden-text" role="status">{busy ? 'Cleaning your files' : ready.length ? `${ready.length} ${ready.length === 1 ? 'file is' : 'files are'} ready to download` : ''}</p>
+        <p className="hidden-text" role="status">{busy ? 'Cleaning your files' : ready.length ? `${ready.length} ${ready.length === 1 ? 'file is' : 'files are'} ready to download` : waiting.length ? `${waiting.length} ${waiting.length === 1 ? 'file' : 'files'} chosen. Press the clean button to start.` : ''}</p>
       </div>
     </section>
   );

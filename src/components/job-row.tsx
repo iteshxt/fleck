@@ -15,6 +15,8 @@ interface Props {
   shown: boolean;
   onShow: () => void;
   onCancel: () => void;
+  /** Only given when there are other files left. */
+  onRemove?: () => void;
 }
 
 /** Ticks while the job runs, so the time never looks frozen. */
@@ -32,7 +34,7 @@ function useElapsed(job: Job): string {
   return job.status === 'done' ? sayDuration(job.took) : '';
 }
 
-export function JobRow({ job, handheld, shown, onShow, onCancel }: Props) {
+export function JobRow({ job, handheld, shown, onShow, onCancel, onRemove }: Props) {
   const elapsed = useElapsed(job);
   const { outcome } = job;
   const file = outcome && new File([outcome.blob], cleanName(job.file.name, outcome.blob.type), { type: outcome.blob.type });
@@ -49,12 +51,13 @@ export function JobRow({ job, handheld, shown, onShow, onCancel }: Props) {
         {words}
         {job.status === 'working' && job.left !== null && <span className={styles.left}>{sayTimeLeft(job.left)}</span>}
       </span>
-      {(active || file) && (
+      {(active || file || !shown || onRemove) && (
         <span className={styles.actions}>
           {file && <button type="button" className={styles.save} onClick={() => saveBlob(file, file.name)}>Download</button>}
           {shareable && <button type="button" className="text-button" onClick={() => void navigator.share({ files: [file] }).catch(() => {})}>Share</button>}
-          {file && !shown && <button type="button" className="text-button" onClick={onShow}>View</button>}
+          {!shown && job.status !== 'failed' && <button type="button" className="text-button" onClick={onShow}>View</button>}
           {active && <button type="button" className="text-button" onClick={onCancel}>Cancel</button>}
+          {job.status === 'ready' && onRemove && <button type="button" className="text-button" onClick={onRemove}>Remove</button>}
         </span>
       )}
     </li>
