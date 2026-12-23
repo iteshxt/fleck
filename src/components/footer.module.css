@@ -1,20 +1,23 @@
-.footer { overflow: hidden; padding-top: 90px; background: var(--basalt); color: #a3b1bc; }
-.inner { width: var(--page); margin-inline: auto; }
-.columns { display: grid; grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 0.7fr)); gap: 40px; }
-.note { display: grid; align-content: start; gap: 12px; max-width: 38ch; }
-.note h2 { color: #eef2f4; font-size: 26px; letter-spacing: -0.03em; line-height: 1.15; }
-.columns h3 { margin-bottom: 8px; color: #eef2f4; font-size: 17px; font-weight: 600; }
-.columns li a { display: inline-block; padding: 7px 0; text-decoration: none; }
+/* The name sits behind the text, not below it, so the footer stays short */
+.footer { position: relative; isolation: isolate; overflow: hidden; padding: clamp(56px, 8svh, 88px) var(--gutter) clamp(28px, 4svh, 44px); background: var(--basalt); color: #a9b6c0; }
+.columns { display: grid; grid-template-columns: minmax(0, 1.9fr) repeat(3, minmax(0, 0.7fr)); gap: 36px var(--gap); }
+.note { display: grid; align-content: start; gap: 12px; max-width: 44ch; }
+.note h2 { color: #eef2f4; font-size: clamp(26px, 1.9vw, 36px); letter-spacing: -0.03em; line-height: 1.15; }
+.columns h3 { margin-bottom: 6px; color: #eef2f4; font-size: 1em; font-weight: 600; }
+.columns li a { display: inline-block; padding: 6px 0; text-decoration: none; }
 .columns li a:hover { color: #eef2f4; text-decoration: underline; }
-.fine { max-width: 74ch; margin-top: 56px; font-size: 15px; }
+.fine { margin-top: clamp(36px, 7svh, 72px); font-size: max(15px, 0.86em); text-wrap: pretty; }
 .giant {
-  margin: 56px 0 -6.5vw;
-  color: #26313a;
-  font-size: 40vw;
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: -0.17em;
+  transform: translateX(-50%);
+  color: #25303a;
+  font-size: min(37vw, 720px);
   font-weight: 700;
   letter-spacing: -0.07em;
-  line-height: 0.72;
-  text-align: center;
+  line-height: 0.8;
   white-space: nowrap;
   user-select: none;
 }

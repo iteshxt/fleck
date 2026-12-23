@@ -5,7 +5,7 @@ import styles from './footer.module.css';
 export function Footer() {
   return (
     <footer className={styles.footer}>
-      <div className={styles.inner}>
+      <div>
         <div className={styles.columns}>
           <div className={styles.note}>
             <h2>Made by one person</h2>
