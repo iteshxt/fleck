@@ -1,25 +1,26 @@
-.section { padding: clamp(80px, 10vw, 140px) 0; background: var(--tide); color: #eef2f4; --soft: var(--tide-text); --ember: var(--sulphur); }
-.inner { display: grid; gap: 40px; width: var(--page); margin-inline: auto; }
-.head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 64px; align-items: end; }
-.inner video { display: block; width: 100%; height: auto; border-radius: 22px; background: #0d1216; }
+.section { display: grid; align-content: center; min-height: 100svh; padding: var(--section) var(--gutter); background: var(--tide); color: #eef2f4; --soft: var(--tide-text); --ember: var(--sulphur); }
+.inner { display: grid; grid-template-columns: minmax(0, 1fr) min(55vw, 104svh); gap: 28px var(--gap); align-items: stretch; }
+.head { display: grid; align-content: start; gap: clamp(18px, 3svh, 34px); }
+.head h2 { font-size: clamp(34px, min(3.7vw, 8.4svh), 76px); }
+.inner video { grid-column: 2; grid-row: 1 / 3; align-self: center; display: block; width: 100%; height: auto; border-radius: 22px; background: #0d1216; }
 .run {
+  align-self: end;
   display: grid;
-  grid-template-columns: 84px minmax(0, 1fr) auto;
-  gap: 4px 24px;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px clamp(16px, 1.5vw, 28px);
   align-items: center;
-  padding: 22px 26px;
+  padding: clamp(18px, 1.6vw, 30px);
   border-radius: 18px;
   background: var(--tide-lift);
   font-variant-numeric: tabular-nums;
 }
-.mark { grid-row: 1 / 3; width: 84px; height: 84px; }
-.run strong { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
+.mark { grid-row: 1 / 4; width: clamp(64px, 5.6vw, 108px); height: clamp(64px, 5.6vw, 108px); }
+.run strong { font-size: clamp(20px, 1.4vw, 27px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
 .run span { color: var(--tide-text); }
-.run button { grid-row: 1 / 3; grid-column: 3; }
+.run button { justify-self: start; }
 .run button:disabled { visibility: hidden; }
-@media (max-width: 860px) {
-  .head { grid-template-columns: minmax(0, 1fr); }
-  .run { grid-template-columns: 60px minmax(0, 1fr); padding: 18px; }
-  .mark { width: 60px; height: 60px; }
-  .run button { grid-row: auto; grid-column: 2; justify-self: start; }
+@media (max-width: 1000px) {
+  .section { min-height: 0; }
+  .inner { grid-template-columns: minmax(0, 1fr); }
+  .inner video { grid-column: 1; grid-row: auto; }
 }

@@ -67,7 +67,7 @@ export function HowItWorks() {
           <canvas ref={canvas} width={CROP} height={CROP} role="img" aria-label="Close-up of a wooden table with the Gemini logo over it. The logo fades as white is taken away." />
         </div>
         <div className={styles.text}>
-          <h2>It subtracts. It doesn’t guess.</h2>
+          <h2>It subtracts. <br />It doesn’t guess.</h2>
           <p className="lead">Gemini’s logo is a see-through layer of white, with the same shape and strength in every original image we tested. Take away exactly that much white and the wood underneath comes back. On an original download, nothing gets painted in.</p>
           <div className={styles.dial}>
             <label htmlFor="amount">White taken away: <output htmlFor="amount">{amount}%</output></label>
