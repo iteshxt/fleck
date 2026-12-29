@@ -1,50 +1,39 @@
-.print { mask-image: linear-gradient(#000 calc(100% - 150px), transparent); position: absolute; z-index: -1; inset: 0; animation: appear 0.4s; pointer-events: none; }
+/* Fleck's pale shade with a grid in the page colour: a cutting mat, but quiet */
+.mat { position: relative; isolation: isolate; border-radius: 32px; background: var(--shade); }
+.print { position: absolute; z-index: -1; inset: 0; overflow: hidden; border-radius: inherit; animation: appear 0.4s; pointer-events: none; }
 @keyframes appear { from { opacity: 0; } }
-.print path { fill: none; stroke: var(--print-ink); }
-.fine { opacity: 0.07; }
-.bold { opacity: 0.17; }
-.ticks { opacity: 0.8; }
-.print text { fill: var(--print-ink); font: 500 15px/1 var(--narrow), sans-serif; font-variant-numeric: tabular-nums; }
+.print path { fill: none; }
+.grid { stroke: var(--ground); stroke-width: 1.5; }
+.ticks { stroke: var(--soft); opacity: 0.6; }
+.ends { stroke: var(--ember); stroke-width: 3; stroke-linecap: round; transition: d 0.25s var(--ease); }
+.print text { fill: var(--soft); font-size: 15px; font-variant-numeric: tabular-nums; }
 
-.stage { position: relative; min-height: 0; }
-.sheet { position: absolute; box-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 18px -10px rgb(0 0 0 / 0.55); transition: width 0.25s var(--ease), height 0.25s var(--ease), left 0.25s var(--ease), top 0.25s var(--ease); }
+/* Room for the rulers, and at the bottom for the bar that overlaps the mat */
+.stage { position: absolute; inset: 58px var(--side, 96px) 66px; }
+.sheet { position: absolute; border-radius: 12px; box-shadow: 0 30px 50px -34px rgb(20 26 31 / 0.7), 0 2px 6px rgb(20 26 31 / 0.12); transition: width 0.25s var(--ease), height 0.25s var(--ease), left 0.25s var(--ease), top 0.25s var(--ease); }
 .sheet[data-pulled='true'] { transition: none; }
-.sheet img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
-.look { position: absolute; inset: 0; cursor: zoom-in; touch-action: pan-y; }
+.sheet img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+.look { position: absolute; inset: 0; border-radius: inherit; cursor: zoom-in; touch-action: pan-y; }
 
-/* Outside a smaller picture it lies on the mat, inside a larger one it needs a dark edge to be seen */
-.original { position: absolute; top: 0; left: 0; border: 1px dashed color-mix(in srgb, var(--print-ink) 75%, transparent); pointer-events: none; }
-.original[data-inside='true'] { display: grid; align-content: end; justify-content: end; padding: 3px 8px; border: 1.5px dashed #fff; color: #fff; font: 500 16px/1.2 var(--narrow), sans-serif; text-shadow: 0 0 3px #000, 0 1px 2px #000; white-space: nowrap; filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.9)); }
+/* Around a smaller picture it lies on the mat. On a larger one it needs a dark edge to be seen */
+.original { position: absolute; top: 0; left: 0; border: 1.5px dashed color-mix(in srgb, var(--soft) 60%, transparent); border-radius: 12px; pointer-events: none; }
+.original[data-inside='true'] { display: grid; align-content: end; justify-content: end; padding: 4px 10px; border-color: #fff; border-radius: 12px 0 0; color: #fff; font-size: 15px; font-weight: 500; text-shadow: 0 0 3px #000, 0 1px 2px #000; white-space: nowrap; filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.9)); }
 
-.size {
-  position: absolute;
-  top: calc(100% + 9px);
-  right: 34px;
-  padding: 1px 8px 2px;
-  background: var(--mat);
-  color: var(--print-ink);
-  font: 500 18px/1.3 var(--narrow), sans-serif;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-/* A 44px target around a cut mark */
-.corner { position: absolute; right: -24px; bottom: -24px; width: 48px; height: 48px; padding: 0; border: 0; background: none; cursor: nwse-resize; touch-action: none; }
-.corner::before { content: ''; position: absolute; inset: 11px; background: var(--cutter); clip-path: polygon(100% 0, 100% 100%, 0 100%); filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.4)); transition: transform 0.2s var(--ease); }
-.corner:hover::before, .sheet[data-pulled='true'] .corner::before { transform: scale(1.25); }
+/* The logo is the corner to pull: solid towards the picture, specks towards the outside */
+.corner { position: absolute; right: -26px; bottom: -26px; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: nwse-resize; touch-action: none; }
+.corner::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: var(--sheet); box-shadow: 0 0 0 1px var(--line), 0 5px 12px -3px rgb(20 26 31 / 0.35); transition: transform 0.25s var(--ease); }
+.corner svg { position: relative; width: 28px; height: 28px; color: var(--ink); transform: rotate(45deg); transition: transform 0.25s var(--ease); }
+.corner:hover::before, .sheet[data-pulled='true'] .corner::before { transform: scale(1.12); }
+.corner:hover svg, .sheet[data-pulled='true'] .corner svg { transform: rotate(45deg) scale(1.12); }
 
-.loupe {
-  position: absolute;
-  z-index: 3;
-  margin: -95px 0 0 -95px;
-  border: 5px solid var(--steel);
-  border-radius: 50%;
-  background-color: var(--mat);
-  background-repeat: no-repeat;
-  background-origin: border-box;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4), 0 14px 26px -8px rgb(0 0 0 / 0.6);
-  pointer-events: none;
-}
-@media (pointer: coarse) {
-  /* Above the finger, not under it */
-  .loupe { margin-top: -215px; }
+.size { position: absolute; z-index: 2; right: 34px; bottom: 14px; padding: 5px 13px; border-radius: 10px; background: var(--ink); color: var(--ground); font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.sheet[data-pulled='true'] .size, .corner:focus-visible + .size { opacity: 1; }
+
+.loupe { position: absolute; z-index: 3; margin: -95px 0 0 -95px; border: 5px solid var(--sheet); border-radius: 50%; background-color: var(--shade); background-repeat: no-repeat; background-origin: border-box; box-shadow: 0 0 0 1px var(--line), 0 16px 30px -10px rgb(20 26 31 / 0.6); pointer-events: none; }
+/* Above the finger, not under it */
+@media (pointer: coarse) { .loupe { margin-top: -215px; } }
+@media (max-width: 860px) {
+  .mat { border-radius: 26px; }
+  .stage { inset: 48px 30px 62px 60px; }
+  .print text { font-size: 14px; }
 }

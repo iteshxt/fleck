@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import type { Item } from '@/lib/bench';
 import { LONGEST, rulerStep, type Size } from '@/lib/fit';
+import { Mark } from '../mark';
 import styles from './mat.module.css';
 
 const LOUPE = 190;
@@ -10,10 +11,9 @@ const useBrowserLayout = typeof window === 'undefined' ? useEffect : useLayoutEf
 
 interface Place { left: number; top: number; width: number; height: number; full: Size }
 
-/** Printed lines and numbers. Zero is the picture's upper left corner, and one unit is one pixel of the picture. */
-function Print({ place, scale, extent }: { place: Place; scale: number; extent: Size }) {
+/** Grid, numbers and a mark on each ruler where the picture ends. Zero is the picture's upper left corner, and one unit is one pixel of the picture. */
+function Print({ place, scale, extent, target }: { place: Place; scale: number; extent: Size; target: Size }) {
   const step = rulerStep(scale, 58);
-  const fine = (step * scale) / 5;
   const { left, top, full } = place;
   const lines = (from: number, length: number, every: number, across: boolean) => {
     let d = '';
@@ -26,20 +26,19 @@ function Print({ place, scale, extent }: { place: Place; scale: number; extent: 
   const numbers = (most: number) => Array.from({ length: Math.floor(most / step) + 1 }, (_, i) => i * step);
   const ticks = (most: number, across: boolean) => {
     let d = '';
-    for (let k = 0; (k * step) / 5 <= most; k++) {
-      const long = k % 5 ? 5 : 10;
-      const at = Math.round((across ? left : top) + k * fine) + 0.5;
-      d += across ? `M${at} ${top - 6}v${-long}` : `M${left - 6} ${at}h${-long}`;
+    for (let k = 0; k * step <= most; k++) {
+      const at = Math.round((across ? left : top) + k * step * scale) + 0.5;
+      d += across ? `M${at} ${top - 8}v-7` : `M${left - 8} ${at}h-7`;
     }
     return d;
   };
   return (
     <svg className={styles.print} width={full.width} height={full.height} aria-hidden="true">
-      <path className={styles.fine} d={lines(left, full.width, fine, true) + lines(top, full.height, fine, false)} />
-      <path className={styles.bold} d={lines(left, full.width, step * scale, true) + lines(top, full.height, step * scale, false)} />
+      <path className={styles.grid} d={lines(left, full.width, step * scale, true) + lines(top, full.height, step * scale, false)} />
       <path className={styles.ticks} d={ticks(extent.width, true) + ticks(extent.height, false)} />
-      {numbers(extent.width).map((n) => <text key={`x${n}`} x={left + n * scale} y={top - 22} textAnchor="middle">{n}</text>)}
-      {numbers(extent.height).map((n) => n > 0 && <text key={`y${n}`} x={left - 21} y={top + n * scale + 5} textAnchor="end">{n}</text>)}
+      {numbers(extent.width).map((n) => <text key={`x${n}`} x={left + n * scale} y={top - 23} textAnchor="middle">{n}</text>)}
+      {numbers(extent.height).map((n) => n > 0 && <text key={`y${n}`} x={left - 22} y={top + n * scale + 5} textAnchor="end">{n}</text>)}
+      <path className={styles.ends} d={`M${left + target.width * scale} ${top - 7}v-9M${left - 7} ${top + target.height * scale}h-9`} />
     </svg>
   );
 }
@@ -51,7 +50,6 @@ interface Props {
   free: boolean;
   background: string | null;
   busy: boolean;
-  className: string;
   /** How many times its own size the picture may get */
   most: number;
   onResize: (size: Size) => void;
@@ -61,7 +59,7 @@ interface Props {
 const STRETCH = 2.2;
 
 /** The picture on the mat, as large as it will be, with its lower right corner to pull at. */
-export function Mat({ item, target, free, background, busy, className, most, onResize }: Props) {
+export function Mat({ item, target, free, background, busy, most, onResize }: Props) {
   const stage = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<Place | null>(null);
   const [pull, setPull] = useState<{ x: number; y: number; scale: number; extent: Size } | null>(null);
@@ -70,15 +68,15 @@ export function Mat({ item, target, free, background, busy, className, most, onR
 
   const measure = useCallback(() => {
     const el = stage.current;
-    const section = el?.closest('section');
-    if (!el || !section) return;
-    setBox({ left: el.offsetLeft, top: el.offsetTop, width: el.clientWidth, height: el.clientHeight, full: { width: section.clientWidth, height: section.clientHeight } });
+    const panel = el?.parentElement;
+    if (!el || !panel) return;
+    setBox({ left: el.offsetLeft, top: el.offsetTop, width: el.clientWidth, height: el.clientHeight, full: { width: panel.clientWidth, height: panel.clientHeight } });
   }, []);
   useBrowserLayout(() => {
     measure();
     const watch = new ResizeObserver(measure);
     watch.observe(stage.current!);
-    watch.observe(stage.current!.closest('section')!);
+    watch.observe(stage.current!.parentElement!);
     return () => watch.disconnect();
   }, [measure]);
 
@@ -141,9 +139,9 @@ export function Mat({ item, target, free, background, busy, className, most, onR
   // One picture pixel per screen pixel, or larger when the picture on the mat is already that size
   const real = item.result ? Math.max(1, scale * 2) : 1;
   return (
-    <>
-      {place && extent && own && <Print place={place} scale={scale} extent={extent} />}
-      <div ref={stage} className={`${styles.stage} ${className}`}>
+    <div className={styles.mat}>
+      {place && extent && own && <Print place={place} scale={scale} extent={extent} target={target} />}
+      <div ref={stage} className={styles.stage}>
         {place && box && own && (
           <div
             className={styles.sheet}
@@ -156,12 +154,15 @@ export function Mat({ item, target, free, background, busy, className, most, onR
             <div className={styles.look} onPointerMove={look} onPointerDown={look} onPointerLeave={() => setLoupe(null)} onPointerCancel={() => setLoupe(null)} />
             {/* The original's size, to compare with: around a smaller picture, or drawn on a larger one */}
             <span className={styles.original} data-inside={larger} style={{ width: own.width * scale, height: own.height * scale }} aria-hidden="true">{larger && times > 1.15 && 'Original size'}</span>
-            <span className={styles.size} aria-hidden="true">{target.width} × {target.height}{times > 1.005 && !free && `, ${times.toFixed(times < 10 ? 1 : 0).replace('.0', '')}×`}</span>
             <button
               type="button" role="slider" className={styles.corner}
               aria-label="Size of the picture" aria-valuemin={16} aria-valuemax={Math.round(own.width * most)} aria-valuenow={target.width} aria-valuetext={`${target.width} by ${target.height} pixels`}
               onPointerDown={start} onPointerMove={move} onPointerUp={() => setPull(null)} onPointerCancel={() => setPull(null)} onLostPointerCapture={() => setPull(null)} onKeyDown={keys}
-            />
+            >
+              <Mark dots={22} />
+            </button>
+            {/* Only while the size is being changed; at rest the sentence says it */}
+            <span className={styles.size} aria-hidden="true">{target.width} × {target.height}{times > 1.005 && !free && `, ${times.toFixed(times < 10 ? 1 : 0).replace('.0', '')}×`}</span>
             {loupe && item.result && (
               <div
                 className={styles.loupe} aria-hidden="true"
@@ -176,6 +177,6 @@ export function Mat({ item, target, free, background, busy, className, most, onR
           </div>
         )}
       </div>
-    </>
+    </div>
   );
 }

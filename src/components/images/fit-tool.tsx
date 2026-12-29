@@ -2,20 +2,21 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type DragEvent } from 'react';
 import { bench, type Item, type Problem } from '@/lib/bench';
-import { fromRule, LONGEST, mostTimes, sayBytes, targetSize, toRule, type Format } from '@/lib/fit';
-import { getLimits } from '@/lib/limits';
+import { fromRule, LONGEST, mostTimes, sayBytes, targetSize, toRule, type Format, type Shape } from '@/lib/fit';
+import { getLimits, isHandheld } from '@/lib/limits';
 import { fitName, saveBlob, zipFiles } from '@/lib/save';
 import { Mat } from './mat';
 import { NumberField } from './number-field';
-import { PercentMenu } from './percent-menu';
-import { SteelRule } from './steel-rule';
+import { Word } from './word';
 import styles from './fit-tool.module.css';
 
-const FORMATS: [Format, string][] = [['jpeg', 'JPG'], ['png', 'PNG'], ['webp', 'WebP']];
+const FORMATS: [Format, string, string][] = [['jpeg', 'JPG', 'For photos'], ['png', 'PNG', 'For graphics'], ['webp', 'WebP', 'For the web']];
 const NAMES: Record<Format, string> = { jpeg: 'JPG', png: 'PNG', webp: 'WebP' };
+const PERCENTS = [25, 50, 100, 200, 400];
+const WEIGHTS = [100_000, 200_000, 500_000, 1_000_000];
+/** Steps of the file size slider. After the last one comes a stop for any size. */
 const RULE = 300;
-/** The slider's last stop: any size */
-const ANY = 350;
+const ANY = 330;
 const PROBLEMS: Record<Problem, string> = {
   unreadable: 'This file could not be opened. Try a JPG, PNG or WebP.',
   'too-large': 'This picture is too large for this device. Try fewer pixels.',
@@ -24,35 +25,53 @@ const PROBLEMS: Record<Problem, string> = {
 };
 
 /** Long names lose their middle, because names from one camera or tool often start the same. */
-const short = (name: string) => (name.length > 22 ? `${name.slice(0, 8)}…${name.slice(-10)}` : name);
+const short = (name: string) => (name.length > 26 ? `${name.slice(0, 10)}…${name.slice(-12)}` : name);
+const tidy = (n: number) => Math.round(n * 10) / 10;
 
+/** What happened to the picture, when that isn't plain from the sentence. */
 function sayResult(item: Item, format: Format, most: number | null): string {
   if (item.problem) return PROBLEMS[item.problem];
   const r = item.result;
   if (!r) return 'Measuring';
-  const size = `${sayBytes(r.blob.size)}, was ${sayBytes(item.file.size)}.`;
-  if (r.shrunk) return `${size} Made smaller, to ${r.width} × ${r.height}, to stay under ${sayBytes(most!)}.${format === 'png' ? ' A JPG or WebP can keep more pixels.' : ''}`;
+  if (item.sample) return `A sample picture, now ${sayBytes(r.blob.size)} instead of ${sayBytes(item.file.size)}. ${isHandheld() ? 'Try the words above, or choose your own.' : 'Drop your own anywhere on this page.'}`;
+  const size = `${short(item.file.name)} was ${sayBytes(item.file.size)}.`;
+  if (r.shrunk) return `${size} It had to shrink to ${r.width} × ${r.height} to stay under ${sayBytes(most!)}.${format === 'png' ? ' A JPG or WebP can keep more pixels.' : ''}`;
   if (r.quality !== null && r.quality < 0.6) return `${size} That’s tight, so check the details.`;
   const times = Math.max(r.width / item.own!.width, r.height / item.own!.height);
   if (times > 2.05) return `${size} Past 2× it gets softer, because the file holds no more detail.`;
-  if (times > 1) return size;
-  if (r.blob.size > item.file.size * 1.05) return `${size} Larger than before, because of the format.`;
+  if (times <= 1 && r.blob.size > item.file.size * 1.05) return `${size} ${item.file.type === `image/${format}` ? 'Saving it again made it larger.' : 'It got larger because of the format.'}`;
   return size;
+}
+
+/** The size in words that are true for every picture in a set. */
+function sayShape(shape: Shape): string {
+  switch (shape.kind) {
+    case 'percent': return shape.value === 100 ? 'their own size' : `${tidy(shape.value)}% of their size`;
+    case 'width': return `${shape.px} pixels wide`;
+    case 'height': return `${shape.px} pixels high`;
+    case 'exact': return `${shape.width} × ${shape.height}`;
+  }
 }
 
 export function FitTool() {
   const { items, active, settings, webp, working, enlarging, packing, notice } = useSyncExternalStore(bench.subscribe, bench.getSnapshot, bench.getServerSnapshot);
   const [over, setOver] = useState(false);
-  const [free, setFree] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const item = items.find((i) => i.id === active);
   const own = item?.own ?? null;
-  const target = own && targetSize(own, settings.shape);
+  const { format, most, shape } = settings;
+  const free = shape.kind === 'exact';
+  const target = own && targetSize(own, shape);
   const times = own ? mostTimes(own, getLimits().pixels) : 1;
   const sample = !items.length || Boolean(items[0]!.sample);
   const good = items.filter((i) => i.own || !i.problem);
   const many = items.length > 1;
-  const { format, most } = settings;
+  const lost = Boolean(item?.problem) && !own;
+
+  // While a change is worked out, the last answer stays, so the words don't jump
+  const last = useRef({ id: 0, text: '', size: '' });
+  if (item && last.current.id !== item.id) last.current = { id: item.id, text: '', size: '' };
+  if (item && (item.result || item.problem) && !working) last.current = { id: item.id, text: sayResult(item, format, most).replace(/(\d) (?=[KM]?B)/g, '$1\u00a0'), size: item.result ? sayBytes(item.result.blob.size) : '' };
 
   // Something to try straight away, and again when the last picture is taken off
   useEffect(() => {
@@ -99,109 +118,152 @@ export function FitTool() {
     if (!px || !target) return;
     bench.change({ shape: free ? { kind: 'exact', ...target, [side]: px } : { kind: side, px: Math.min(px, Math.floor(own![side] * times)) } });
   };
-  const toggleShape = (keep: boolean) => {
-    setFree(!keep);
-    if (keep && target) bench.change({ shape: { kind: 'width', px: target.width } });
-  };
-  const percent = settings.shape.kind === 'percent' ? settings.shape.value : own && target && !free ? Math.round((target.width / own.width) * 1000) / 10 : null;
+  const setPercent = (value: number) => bench.change({ shape: { kind: 'percent', value: Math.min(value, Math.floor(times * 100)) } });
+
+  const percent = own && target && !free ? (shape.kind === 'percent' ? shape.value : tidy((target.width / own.width) * 100)) : null;
   const shown = item?.result?.shrunk ? item.result : target;
+  const label = packing !== null ? `Making ${Math.min(packing + 1, items.length)} of ${items.length}`
+    : many ? `Download all ${good.length}`
+    : enlarging !== null ? `Enlarging ${Math.round(enlarging * 100)}%`
+    : last.current.size && !working ? `Download, ${last.current.size}` : 'Download';
 
   return (
-    <section className={styles.tool} data-over={over} data-sample={sample} {...drag}>
+    <section className={styles.tool} data-over={over} data-sample={sample} data-many={many} {...drag}>
       <div className={styles.words}>
         <h1>Resize, upscale and convert images</h1>
-        <p>Pull the yellow corner to make a picture smaller or larger, pick a format, or set a file size to stay under. Your images never leave your device.</p>
+        <p className="lead">Pull the corner, or change the words in the bar. Your images never leave your device.</p>
       </div>
 
-      {item && shown ? (
-        <Mat
-          className={styles.place!} item={item} target={shown} free={free} most={times} busy={working} background={item.clear && format === 'jpeg' ? settings.background : null}
-          onResize={(size) => bench.change({ shape: free ? { kind: 'exact', ...size } : { kind: 'width', px: size.width } })}
-        />
-      ) : (
-        <div className={`${styles.place} ${styles.empty}`}>{item?.problem && <p>{PROBLEMS[item.problem]}</p>}</div>
-      )}
+      <div className={styles.bench}>
+        {many && (
+          <ul className={styles.set} aria-label="Images">
+            {items.map((i) => (
+              <li key={i.id} data-problem={Boolean(i.problem)}>
+                <button type="button" title={i.file.name} aria-label={`Show ${i.file.name}`} aria-current={i.id === active} onClick={() => bench.show(i.id)}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {i.own ? <img src={i.url} alt="" decoding="async" draggable={false} /> : i.problem ? '!' : ''}
+                </button>
+                <button type="button" className={styles.off} aria-label={`Remove ${i.file.name}`} onClick={() => bench.remove(i.id)}>
+                  <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="m2 2 8 8M10 2l-8 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {item && shown ? (
+          <Mat
+            item={item} target={shown} free={free} most={times} busy={working} background={item.clear && format === 'jpeg' ? settings.background : null}
+            onResize={(size) => bench.change({ shape: free ? { kind: 'exact', ...size } : { kind: 'width', px: size.width } })}
+          />
+        ) : (
+          <div className={styles.empty} />
+        )}
 
-      <div className={styles.desk}>
-        <ul className={styles.tabs} aria-label="Images">
-          {items.map((i) => (
-            <li key={i.id} data-active={i.id === active}>
-              <button type="button" title={i.sample ? undefined : i.file.name} aria-current={i.id === active} onClick={() => bench.show(i.id)}>{i.sample ? 'Sample picture' : short(i.file.name)}</button>
-              {!i.sample && <button type="button" className={styles.off} aria-label={`Take ${i.file.name} off the mat`} onClick={() => bench.remove(i.id)}>×</button>}
-            </li>
-          ))}
-          {!sample && <li><button type="button" onClick={choose}>Add images</button></li>}
-        </ul>
-
-        <div className={styles.paper}>
-          <fieldset className={styles.format}>
-            <legend>Format</legend>
-            <div className={styles.cells}>
-              {FORMATS.map(([value, name]) => (
-                <label key={value}>
-                  <input type="radio" name="format" value={value} checked={format === value} disabled={value === 'webp' && !webp} onChange={() => bench.change({ format: value })} />
-                  <span>{name}</span>
-                </label>
-              ))}
+        <div className={styles.dock}>
+          {lost ? (
+            <p>{PROBLEMS[item!.problem!]}</p>
+          ) : (
+            <div>
+              {!many ? 'Make it ' : shape.kind === 'percent' && shape.value === 100 ? 'Keep them at ' : 'Make them '}
+              <Word name="Size" text={many ? sayShape(shape) : target ? `${target.width} × ${target.height}` : '…'} disabled={!target}>
+                {(close) => (
+                  <>
+                    <div className={styles.fields}>
+                      <NumberField label="Width in pixels" value={target?.width ?? null} most={LONGEST} onChange={(n) => setSide('width', n)} onDone={close} />
+                      <span aria-hidden="true">×</span>
+                      <NumberField label="Height in pixels" value={target?.height ?? null} most={LONGEST} onChange={(n) => setSide('height', n)} onDone={close} />
+                      <span>or</span>
+                      <NumberField label="Percent of the original" value={percent === null ? null : Math.round(percent)} most={Math.floor(times * 100)} onChange={(n) => n && setPercent(n)} onDone={close} />
+                      <span>%</span>
+                    </div>
+                    <input
+                      type="range" min={-2} max={2} step={0.01} aria-label="Size compared with the original" aria-valuetext={percent === null ? 'Cropped' : `${Math.round(percent)}%`}
+                      value={own && target ? Math.log2(target.width / own.width) : 0}
+                      onChange={(e) => {
+                        const v = Number(e.target.value);
+                        // The original size is easy to hit
+                        setPercent(Math.abs(v) < 0.06 ? 100 : tidy(2 ** v * 100));
+                      }}
+                    />
+                    <div className={styles.stops}>
+                      {PERCENTS.map((p) => <button key={p} type="button" aria-pressed={percent === p} disabled={p > times * 100} onClick={() => setPercent(p)}>{p === 100 ? 'Original' : `${p}%`}</button>)}
+                    </div>
+                    <label className={styles.keep}>
+                      <input type="checkbox" checked={!free} onChange={(e) => target && bench.change({ shape: e.target.checked ? { kind: 'width', px: target.width } : { kind: 'exact', ...target } })} />
+                      <span>Keep the shape{free && <small> Off: the picture is cropped to fit, never stretched.</small>}</span>
+                    </label>
+                  </>
+                )}
+              </Word>
+              {many ? ', as ' : ', as a '}
+              <Word name="Format" text={NAMES[format]}>
+                {(close) => (
+                  <>
+                    <div className={styles.options}>
+                      {FORMATS.map(([value, name, use]) => (
+                        <button key={value} type="button" aria-pressed={format === value} disabled={value === 'webp' && !webp} onClick={() => {
+                          bench.change({ format: value });
+                          // A see-through picture still needs a colour behind it
+                          if (value !== 'jpeg' || !item?.clear) close();
+                        }}>{name}<small>{value === 'webp' && !webp ? 'Not in this browser' : use}</small></button>
+                      ))}
+                    </div>
+                    {item?.clear && format === 'jpeg' && (
+                      <label className={styles.keep}>
+                        <input type="color" value={settings.background} onChange={(e) => bench.change({ background: e.target.value })} />
+                        <span>Colour behind the clear parts<small> A JPG can’t be see-through.</small></span>
+                      </label>
+                    )}
+                  </>
+                )}
+              </Word>
+              {most === null ? ', at ' : ', under '}
+              <Word name="File size" text={most === null ? 'any file size' : sayBytes(most).replace('.0', '')}>
+                {(close) => (
+                  <>
+                    <div className={styles.fields}>
+                      <span>Stay under</span>
+                      <NumberField label="Largest file size in KB" value={most === null ? null : Math.round(most / 1000)} most={100_000} placeholder="any" onChange={(n) => bench.change({ most: n ? n * 1000 : null })} onDone={close} />
+                      <span>KB</span>
+                    </div>
+                    <input
+                      type="range" min={0} max={ANY} aria-label="Largest file size" aria-valuetext={most === null ? 'Any size' : `Under ${sayBytes(most)}`}
+                      value={most === null ? ANY : Math.round(toRule(most) * RULE)}
+                      onChange={(e) => bench.change({ most: Number(e.target.value) > RULE ? null : fromRule(Number(e.target.value) / RULE) })}
+                    />
+                    <div className={styles.stops}>
+                      {WEIGHTS.map((w) => <button key={w} type="button" aria-pressed={most === w} onClick={() => bench.change({ most: w })}>{sayBytes(w).replace('.0', '')}</button>)}
+                      <button type="button" aria-pressed={most === null} onClick={() => bench.change({ most: null })}>Any</button>
+                    </div>
+                  </>
+                )}
+              </Word>
+              {many && most !== null ? ' each.' : '.'}
             </div>
-            {item?.clear && format === 'jpeg' ? (
-              <label className={styles.fill}><input type="color" value={settings.background} onChange={(e) => bench.change({ background: e.target.value })} /> behind clear parts</label>
-            ) : (
-              <p>{!webp ? 'This browser can’t save WebP' : { jpeg: 'For photos', png: 'For graphics', webp: 'Small, for the web' }[format]}</p>
-            )}
-          </fieldset>
-
-          <fieldset className={styles.pixels}>
-            <legend>Pixels</legend>
-            <div className={styles.sides}>
-              <NumberField label="Width in pixels" value={target?.width ?? null} most={LONGEST} onChange={(n) => setSide('width', n)} />
-              <span aria-hidden="true">×</span>
-              <NumberField label="Height in pixels" value={target?.height ?? null} most={LONGEST} onChange={(n) => setSide('height', n)} />
-              <PercentMenu value={percent} most={Math.floor(times * 100)} onChange={(value) => {
-                setFree(false);
-                bench.change({ shape: { kind: 'percent', value } });
-              }} />
-            </div>
-            <label className={styles.keep}><input type="checkbox" checked={!free} onChange={(e) => toggleShape(e.target.checked)} /> Keep the shape</label>
-          </fieldset>
-
-          <fieldset className={styles.weight}>
-            <legend>File size</legend>
-            <div className={styles.limit}>
-              <span>Under</span>
-              <NumberField label="Largest file size in KB" value={most === null ? null : Math.round(most / 1000)} most={100_000} placeholder="any" onChange={(n) => bench.change({ most: n ? n * 1000 : null })} />
-              <span>KB</span>
-            </div>
-            <SteelRule open>
-              {item?.result && <span className={styles.now} style={{ left: `calc(16px + (100% - 32px) * ${(toRule(item.result.blob.size) * RULE) / ANY})` }} aria-hidden="true" />}
-              <input
-                type="range" min={0} max={ANY} aria-label="Largest file size" aria-valuetext={most === null ? 'No limit' : `Under ${sayBytes(most)}`}
-                value={most === null ? ANY : Math.round(toRule(most) * RULE)}
-                onChange={(e) => bench.change({ most: Number(e.target.value) > RULE ? null : fromRule(Number(e.target.value) / RULE) })}
-              />
-            </SteelRule>
-          </fieldset>
-
-          <div className={styles.action}>
-            {sample ? (
-              <button type="button" className={styles.go} onClick={choose}>Choose images</button>
-            ) : (
-              <button type="button" className={styles.go} onClick={save} disabled={!good.length || packing !== null || (!many && (working || !item?.result))}>
-                {packing !== null ? `Making ${Math.min(packing + 1, items.length)} of ${items.length}` : many ? `Download all ${good.length}` : `Download ${NAMES[format]}`}
-              </button>
-            )}
-          </div>
-          <p className={styles.result} role="status" data-problem={Boolean(item?.problem)}>
-            {notice ?? (item && (!working || item.problem) ? sayResult(item, format, most) : enlarging === null ? 'Measuring' : 'Enlarging')}
-            {enlarging !== null && !notice && <span aria-hidden="true"> {Math.round(enlarging * 100)}%</span>}
-          </p>
+          )}
+          {sample ? (
+            <button type="button" className={styles.go} onClick={choose}>Choose images</button>
+          ) : lost && !many ? (
+            <button type="button" className={styles.go} onClick={choose}>Choose another</button>
+          ) : (
+            <button type="button" className={styles.go} onClick={save} disabled={!good.length || packing !== null || (!many && (working || !item?.result))}>{label}</button>
+          )}
         </div>
+      </div>
+
+      <div className={styles.below}>
+        <p className={notice ? styles.notice : undefined} role="status">{notice ?? (lost ? short(item!.file.name) : last.current.text || 'Measuring')}</p>
+        {!sample && (
+          <p className={styles.choices}>
+            <button type="button" className="text-button" onClick={choose}>Add images</button>
+            <button type="button" className="text-button" onClick={() => bench.clear()}>Start over</button>
+          </p>
+        )}
       </div>
       <input ref={input} type="file" hidden multiple accept="image/*" onChange={(e) => {
         bench.add([...(e.target.files ?? [])]);
         e.target.value = '';
       }} />
-      <p className={styles.drophere} aria-hidden="true">Let go to lay it on the mat</p>
     </section>
   );
 }

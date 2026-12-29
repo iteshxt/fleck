@@ -122,13 +122,15 @@ export const bench = {
   add(files: File[], sample = false) {
     const pictures = files.filter((f) => f.type.startsWith('image/') || /\.(hei[cf]|avif)$/i.test(f.name));
     if (!pictures.length) {
-      if (files.length) set({ notice: 'Only images fit on this mat. Try a JPG, PNG or WebP.' });
+      if (files.length) set({ notice: 'That isn’t an image. Try a JPG, PNG or WebP.' });
       return;
     }
     if (sample && state.items.length) return;
     const limits = getLimits();
-    const kept = state.items.filter((i) => !i.sample);
-    state.items.filter((i) => i.sample).forEach(forget);
+    // The sample goes, and so does anything that could not be opened
+    const stays = (i: Item) => !i.sample && (i.own !== null || !i.problem);
+    const kept = state.items.filter(stays);
+    state.items.filter((i) => !stays(i)).forEach(forget);
     const room = Math.max(0, limits.images - kept.length);
     const added = pictures.slice(0, room).map((file): Item => {
       const url = URL.createObjectURL(file);
@@ -152,6 +154,14 @@ export const bench = {
   show(id: number) {
     set({ active: id, packing: null, notice: null });
     make(0);
+  },
+
+  /** Back to the sample, with the settings as they were at first. */
+  clear() {
+    outdate();
+    state.items.forEach(forget);
+    touched = false;
+    set({ ...START, webp: state.webp });
   },
 
   remove(id: number) {

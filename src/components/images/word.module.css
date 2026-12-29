@@ -1,0 +1,43 @@
+.word { position: relative; }
+.word > button {
+  padding: 2px 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ember-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: inherit;
+  text-decoration: underline 2px var(--ember);
+  text-underline-offset: 5px;
+  white-space: nowrap;
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+.word > button:hover:enabled, .word > button[aria-expanded='true'] { background: color-mix(in srgb, var(--ember) 14%, transparent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--ember) 14%, transparent); }
+.word > button:disabled { color: inherit; text-decoration: none; cursor: default; }
+
+/* Opens upwards, because the sentence is at the bottom of the window */
+.card {
+  position: absolute;
+  z-index: 8;
+  bottom: calc(100% + 26px);
+  left: 50%;
+  width: 430px;
+  margin-left: -215px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line), 0 26px 50px -18px rgb(20 26 31 / 0.5);
+  font-size: 17px;
+  letter-spacing: 0;
+  scroll-margin: 90px 0 20px;
+  animation: rise 0.2s var(--ease);
+}
+.card:focus { outline: none; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@media (max-width: 860px) {
+  /* As wide as the bar */
+  .word { position: static; }
+  .card { bottom: calc(100% + 10px); left: 0; right: 0; width: auto; margin: 0; padding: 18px 16px; }
+}
