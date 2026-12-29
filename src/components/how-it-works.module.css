@@ -12,6 +12,9 @@
   border-radius: 32px;
   background: var(--sand);
 }
+.inner[data-tone='plum'] { --soft: light-dark(#6d5364, #c9a9bb); background: light-dark(#eadde5, #30242d); }
+.inner[data-tone] .lens { background: light-dark(#dfc39f, #2a2119); }
+.inner[data-tone='plum'] .lens { background: light-dark(#d9c6d2, #251b22); }
 .inner :focus-visible { outline-color: var(--ink); }
 .text { display: grid; align-content: center; gap: 22px; padding: clamp(28px, 5vw, 80px); }
 .text p { font-size: 18px; }

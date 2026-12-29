@@ -24,7 +24,7 @@ const pick = async (page: Page, format: 'JPG' | 'PNG' | 'WebP') => {
   await page.getByRole('dialog', { name: 'Format' }).getByRole('button', { name: new RegExp(`^${format}`) }).click();
 };
 const said = (page: Page, size: string) => expect(word(page, 'Size')).toHaveText(size);
-const result = (page: Page) => page.locator('p[role=status]');
+const result = (page: Page) => page.locator('p[role=status]').first();
 const download = async (page: Page, button: RegExp) => {
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: button }).click()]);
   return { name: file.suggestedFilename(), bytes: await readFile(await file.path()) };
@@ -47,7 +47,8 @@ test('turns a PNG into a JPG under 200 KB, without asking the network', async ({
   await page.setInputFiles(input, await picture(page, 'holiday.png', 'image/png', 1600, 1200));
   await said(page, '1600 × 1200');
   const asked: string[] = [];
-  page.on('request', (r) => !r.url().startsWith('blob:') && asked.push(r.url()));
+  // The page's own examples further down may still be loading
+  page.on('request', (r) => !/^blob:|\/limit-\d+\.jpg$/.test(r.url()) && asked.push(r.url()));
   await pick(page, 'JPG');
   await word(page, 'File size').click();
   await page.getByLabel('Largest file size in KB').fill('200');
