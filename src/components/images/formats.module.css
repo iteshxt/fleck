@@ -1,0 +1,16 @@
+.formats { width: min(1000px, 100% - 40px); margin-inline: auto; padding-block: clamp(80px, 8vw, 130px); }
+.formats h2 { font-size: clamp(28px, 2.3vw, 42px); letter-spacing: -0.02em; text-align: center; }
+.intro { margin-top: 10px; color: var(--soft); font-size: 18px; text-align: center; }
+.measure { position: relative; margin-top: 44px; padding-top: 66px; }
+.measure > p { position: absolute; top: 0; height: 66px; padding-left: 10px; border-left: 2px solid var(--cutter); font-size: 17px; line-height: 1.25; white-space: nowrap; }
+.measure > p b { display: block; font-weight: 600; }
+.measure > p span { font-variant-numeric: tabular-nums; }
+/* WebP and JPG lie close together, so WebP's words go to the left of its line */
+.measure > p:first-child { padding: 0 10px 0 0; border: 0; border-right: 2px solid var(--cutter); transform: translateX(-100%); text-align: right; }
+.list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 48px; margin-top: 44px; }
+.list dt { font-size: 19px; font-weight: 600; }
+.list dd { margin-top: 4px; color: var(--soft); font-size: 17px; line-height: 1.5; text-wrap: pretty; }
+.fine { margin-top: 44px; color: var(--soft); font-size: 16px; text-align: center; text-wrap: balance; }
+@media (max-width: 860px) {
+  .list { grid-template-columns: 1fr; margin-top: 32px; }
+}

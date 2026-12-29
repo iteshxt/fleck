@@ -1,0 +1,161 @@
+'use client';
+
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import type { Item } from '@/lib/bench';
+import { rulerStep, type Size } from '@/lib/fit';
+import styles from './mat.module.css';
+
+const LOUPE = 190;
+const useBrowserLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+interface Place { left: number; top: number; width: number; height: number; full: Size }
+
+/** Printed lines and numbers. Zero is the picture's upper left corner, and one unit is one pixel of the picture. */
+function Print({ place, scale, extent }: { place: Place; scale: number; extent: Size }) {
+  const step = rulerStep(scale, 58);
+  const fine = (step * scale) / 5;
+  const { left, top, full } = place;
+  const lines = (from: number, length: number, every: number, across: boolean) => {
+    let d = '';
+    for (let k = Math.ceil(-from / every); from + k * every < length; k++) {
+      const at = Math.round(from + k * every) + 0.5;
+      d += across ? `M${at} 0V${full.height}` : `M0 ${at}H${full.width}`;
+    }
+    return d;
+  };
+  const numbers = (most: number) => Array.from({ length: Math.floor(most / step) + 1 }, (_, i) => i * step);
+  const ticks = (most: number, across: boolean) => {
+    let d = '';
+    for (let k = 0; (k * step) / 5 <= most; k++) {
+      const long = k % 5 ? 5 : 10;
+      const at = Math.round((across ? left : top) + k * fine) + 0.5;
+      d += across ? `M${at} ${top - 6}v${-long}` : `M${left - 6} ${at}h${-long}`;
+    }
+    return d;
+  };
+  return (
+    <svg className={styles.print} width={full.width} height={full.height} aria-hidden="true">
+      <path className={styles.fine} d={lines(left, full.width, fine, true) + lines(top, full.height, fine, false)} />
+      <path className={styles.bold} d={lines(left, full.width, step * scale, true) + lines(top, full.height, step * scale, false)} />
+      <path className={styles.ticks} d={ticks(extent.width, true) + ticks(extent.height, false)} />
+      {numbers(extent.width).map((n) => <text key={`x${n}`} x={left + n * scale} y={top - 22} textAnchor="middle">{n}</text>)}
+      {numbers(extent.height).map((n) => n > 0 && <text key={`y${n}`} x={left - 21} y={top + n * scale + 5} textAnchor="end">{n}</text>)}
+      <rect className={styles.original} x={left + 0.5} y={top + 0.5} width={extent.width * scale} height={extent.height * scale} />
+    </svg>
+  );
+}
+
+interface Props {
+  item: Item;
+  /** Size to show the picture at */
+  target: Size;
+  free: boolean;
+  background: string | null;
+  busy: boolean;
+  className: string;
+  onResize: (size: Size) => void;
+}
+
+/** The picture on the mat, as large as it will be, with its lower right corner to pull at. */
+export function Mat({ item, target, free, background, busy, className, onResize }: Props) {
+  const stage = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState<Place | null>(null);
+  const [pull, setPull] = useState<{ x: number; y: number; scale: number; extent: Size } | null>(null);
+  const [loupe, setLoupe] = useState<{ x: number; y: number } | null>(null);
+  const own = item.own;
+
+  const measure = useCallback(() => {
+    const el = stage.current;
+    const section = el?.closest('section');
+    if (!el || !section) return;
+    setBox({ left: el.offsetLeft, top: el.offsetTop, width: el.clientWidth, height: el.clientHeight, full: { width: section.clientWidth, height: section.clientHeight } });
+  }, []);
+  useBrowserLayout(() => {
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(stage.current!);
+    watch.observe(stage.current!.closest('section')!);
+    return () => watch.disconnect();
+  }, [measure]);
+
+  // The mat keeps its scale while the corner is pulled, otherwise the corner would run from the pointer
+  const extent = pull?.extent ?? (own ? { width: Math.max(own.width, target.width), height: Math.max(own.height, target.height) } : null);
+  const scale = pull?.scale ?? (box && extent ? Math.min(box.width / extent.width, box.height / extent.height, 3) : 1);
+  const place = box && box.width > 0 && box.height > 0 && extent && { ...box, left: Math.round(box.left + (box.width - extent.width * scale) / 2), top: Math.round(box.top + (box.height - extent.height * scale) / 2) };
+
+  const start = (e: PointerEvent<HTMLButtonElement>) => {
+    if (!extent || e.button) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    e.currentTarget.focus({ focusVisible: false } as FocusOptions);
+    setLoupe(null);
+    setPull({ x: e.clientX - target.width * scale, y: e.clientY - target.height * scale, scale, extent });
+  };
+  const move = (e: PointerEvent) => {
+    if (!pull) return;
+    let width = (e.clientX - pull.x) / pull.scale;
+    let height = (e.clientY - pull.y) / pull.scale;
+    if (!free) {
+      // Follow the diagonal, so moving either way changes the size
+      const slope = target.height / target.width;
+      width = (width + height * slope) / (1 + slope * slope);
+      const most = Math.min(pull.extent.width, pull.extent.height / slope);
+      width = Math.max(16, Math.min(most, width));
+      height = width * slope;
+    }
+    onResize({ width: Math.round(Math.max(16, Math.min(pull.extent.width, width))), height: Math.round(Math.max(16, Math.min(pull.extent.height, height))) });
+  };
+  const keys = (e: KeyboardEvent) => {
+    const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key];
+    if (!by || !own) return;
+    e.preventDefault();
+    const k = Math.max(1, Math.round(own.width / 100)) * by;
+    const width = Math.max(16, target.width + k);
+    onResize({ width, height: free ? target.height : Math.round((width * target.height) / target.width) });
+  };
+  const look = (e: PointerEvent<HTMLDivElement>) => {
+    if (pull || !item.result) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    setLoupe({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height });
+  };
+
+  const shown = { width: target.width * scale, height: target.height * scale };
+  // One picture pixel per screen pixel, or larger when the picture on the mat is already that size
+  const real = item.result ? Math.max(1, scale * 2) : 1;
+  return (
+    <>
+      {place && extent && own && <Print place={place} scale={scale} extent={extent} />}
+      <div ref={stage} className={`${styles.stage} ${className}`}>
+        {place && box && own && (
+          <div
+            className={styles.sheet}
+            data-pulled={pull !== null}
+            data-busy={busy}
+            style={{ left: place.left - box.left, top: place.top - box.top, width: shown.width, height: shown.height, background: background ?? undefined } as CSSProperties}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={item.preview} alt={`${item.file.name} at ${target.width} by ${target.height} pixels`} draggable={false} />
+            <div className={styles.look} onPointerMove={look} onPointerDown={look} onPointerLeave={() => setLoupe(null)} onPointerCancel={() => setLoupe(null)} />
+            <span className={styles.size} aria-hidden="true">{target.width} × {target.height}</span>
+            <button
+              type="button" role="slider" className={styles.corner}
+              aria-label="Size of the picture" aria-valuemin={16} aria-valuemax={extent.width} aria-valuenow={target.width} aria-valuetext={`${target.width} by ${target.height} pixels`}
+              onPointerDown={start} onPointerMove={move} onPointerUp={() => setPull(null)} onPointerCancel={() => setPull(null)} onLostPointerCapture={() => setPull(null)} onKeyDown={keys}
+            />
+            {loupe && item.result && (
+              <div
+                className={styles.loupe} aria-hidden="true"
+                style={{
+                  left: loupe.x * shown.width, top: loupe.y * shown.height, width: LOUPE, height: LOUPE,
+                  backgroundImage: `url(${item.preview})`,
+                  backgroundSize: `${item.result.width * real}px ${item.result.height * real}px`,
+                  backgroundPosition: `${LOUPE / 2 - loupe.x * item.result.width * real}px ${LOUPE / 2 - loupe.y * item.result.height * real}px`,
+                }}
+              />
+            )}
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
