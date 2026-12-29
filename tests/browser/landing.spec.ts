@@ -27,7 +27,6 @@ test('takes a picture to the logo remover, cleans it, and on to the image tool',
   await page.getByRole('button', { name: 'Take the logo off' }).click();
   await expect(page).toHaveURL(/\/logo-remover$/);
   await expect(page.locator('li[data-status]')).toContainText('lighthouse.webp');
-  await page.getByRole('button', { name: 'Clean it' }).click();
   await expect(page.locator('li[data-status]')).toHaveAttribute('data-status', 'done');
   await page.getByRole('button', { name: 'Resize or convert it' }).click();
   await expect(page).toHaveURL(/\/images$/);
@@ -132,6 +131,5 @@ test('the example has a logo only for the logo remover', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Try it with the lighthouse' }).click();
   await page.getByRole('button', { name: 'Take the logo off' }).click();
-  await page.getByRole('button', { name: 'Clean it' }).click();
   await expect(page.locator('li[data-status]')).toContainText('Logo removed');
 });

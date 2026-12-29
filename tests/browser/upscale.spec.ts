@@ -2,6 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 
 const pick = (page: Page, file: string | { name: string; mimeType: string; buffer: Buffer }) => page.locator('input[type=file]').first().setInputFiles(file);
+/** Nothing happens before this is pressed. */
+const begin = (page: Page) => page.getByRole('button', { name: 'Upscale it' }).click();
 const ready = (page: Page) => expect(page.getByRole('button', { name: 'Download' })).toBeVisible({ timeout: 45_000 });
 const download = async (page: Page) => {
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download' }).click()]);
@@ -52,6 +54,7 @@ test('enlarges the guinea pig as the example shows, without asking anyone else',
 test('keeps clear parts clear, at the size that was chosen', async ({ page }) => {
   await page.goto('/ai-upscaler');
   await pick(page, { name: 'sticker.png', mimeType: 'image/png', buffer: await drawn(page, 60, 40) });
+  await begin(page);
   await ready(page);
   await page.getByRole('button', { name: /^Size/ }).click();
   await page.getByRole('button', { name: /^2 times/ }).click();
@@ -93,6 +96,8 @@ test('the line and the view can be moved', async ({ page }) => {
 test('can be stopped and started again', async ({ page }) => {
   await page.goto('/ai-upscaler');
   await pick(page, 'public/lighthouse-clean.webp');
+  await expect(page.getByText(/^1344 × 756 becomes (5376 × 3024|2688 × 1512)$/)).toBeVisible();
+  await begin(page);
   await expect(page.getByText(/Drawing the detail/)).toBeVisible({ timeout: 30_000 });
   await page.getByRole('button', { name: 'Stop' }).click();
   await expect(page.getByText('Stopped.')).toBeVisible();
@@ -101,6 +106,7 @@ test('can be stopped and started again', async ({ page }) => {
   // Another picture takes its place
   await page.getByRole('button', { name: 'Stop' }).click();
   await pick(page, { name: 'small.png', mimeType: 'image/png', buffer: await drawn(page, 40, 40) });
+  await begin(page);
   await ready(page);
   await expect(page.getByText('40 × 40 becomes 160 × 160')).toBeVisible();
 });

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type RefObject } from 'react';
+import { hush, type Phase } from '@/lib/quiet';
 import type { Outline } from '@/workers/cutout.worker';
 
 const CELL = 15;
@@ -32,19 +33,22 @@ interface Props {
   outline: Outline | null;
   /** The element the outline fills */
   frame: RefObject<HTMLElement | null>;
-  busy: boolean;
+  phase: Phase;
   className?: string;
 }
 
-/** Lines that move outwards from whatever was cut out, like ripples around it. */
-export function Contours({ outline, frame, busy, className }: Props) {
+/**
+ * Lines around the picture, like ripples. While the background is removed warm waves run outwards through them, and in
+ * the end they take the shape of what was cut out and come to rest.
+ */
+export function Contours({ outline, frame, phase, className }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const live = useRef({ outline, busy });
+  const live = useRef({ outline, phase });
 
   useEffect(() => {
-    live.current = { outline, busy };
+    live.current = { outline, phase };
     canvas.current?.dispatchEvent(new Event('change'));
-  }, [outline, busy]);
+  }, [outline, phase]);
 
   useEffect(() => {
     const el = canvas.current!;
@@ -52,6 +56,7 @@ export function Contours({ outline, frame, busy, className }: Props) {
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     let field: Float32Array | null = null;
     let [cols, rows, ratio, id, last, flow, speed, timer] = [0, 0, 1, 0, 0, 0, 1, 0];
+    let [warm, rest] = [0, 0];
     let onScreen = true;
 
     const shape = () => {
@@ -79,7 +84,8 @@ export function Contours({ outline, frame, busy, className }: Props) {
       if (!field) return;
       const f = field;
       const far = Math.hypot(w, h) * 0.62;
-      ctx.strokeStyle = getComputedStyle(el).color;
+      const { color: plain, borderTopColor: ember } = getComputedStyle(el);
+      const beat = last / 1000;
       ctx.lineJoin = 'round';
       for (let level = (flow % GAP) + 6; level < far; level += GAP) {
         const at = level / CELL;
@@ -111,18 +117,30 @@ export function Contours({ outline, frame, busy, className }: Props) {
           }
         }
         const t = level / far;
-        ctx.globalAlpha = Math.min(1, level / 26) * (1 - t) ** 0.7;
-        ctx.lineWidth = 2.4 - t * 1.2;
+        ctx.strokeStyle = plain;
+        ctx.globalAlpha = Math.min(1, level / 26);
+        ctx.lineWidth = 2.2 - t * 0.6;
+        ctx.stroke();
+        // Waves while it works. Afterwards a little of their colour stays
+        const glow = Math.max(warm * Math.max(0, Math.cos((level - beat * 260) / 120)) ** 5, rest * (0.32 + 0.12 * Math.sin(beat * 0.9 - level / 90)));
+        if (glow < 0.02) continue;
+        ctx.strokeStyle = ember;
+        ctx.globalAlpha = Math.min(1, glow);
+        ctx.lineWidth = 2.6;
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
+      hush(ctx, w, h);
     };
     const step = (now: number) => {
       id = onScreen && !document.hidden && !still.matches ? requestAnimationFrame(step) : 0;
       if (now - last < 40) return;
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
-      speed += ((live.current.busy ? 5 : 1) - speed) * 0.08;
+      const { phase } = live.current;
+      speed += ((phase === 'working' ? 4 : phase === 'done' ? 0.35 : 1) - speed) * 0.08;
+      warm += ((phase === 'working' ? 1 : 0) - warm) * 0.08;
+      rest += ((phase === 'done' ? 1 : 0) - rest) * 0.05;
       flow = (flow + dt * 7 * speed) % (GAP * 1000);
       draw();
     };

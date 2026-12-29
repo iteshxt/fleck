@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type DragEvent } from 'react';
+import { focusQuietly } from '@/lib/focus';
 import { handOver } from '@/lib/hand-over';
 import { cleanName, saveBlob } from '@/lib/save';
 import { sayTimeLeft } from '@/lib/time-left';
@@ -58,7 +59,7 @@ export function UpscaleTool() {
     },
   };
   const choose = () => input.current?.click();
-  const trySample = async () => upscale.add([new File([await (await fetch('/creation-small.jpg')).blob()], 'guinea-pig.jpg', { type: 'image/jpeg' })]);
+  const trySample = async () => upscale.add([new File([await (await fetch('/creation-small.jpg')).blob()], 'guinea-pig.jpg', { type: 'image/jpeg' })], true);
   const finished = async () => {
     const blob = await saveUpscaled(s);
     return new File([blob], cleanName(file!.name, blob.type), { type: blob.type });
@@ -80,9 +81,25 @@ export function UpscaleTool() {
     router.push('/images');
   });
 
+  // The same choice before and after
+  const sizes = (
+    <Word name="Size" text={`${s.times} times larger`}>
+      {(close) => (
+        <div className={styles.options}>
+          {([2, 4] as const).map((t) => (
+            <button key={t} type="button" aria-pressed={s.times === t} disabled={t > s.most} onClick={() => {
+              upscale.setTimes(t);
+              close();
+            }}>{t} times<small>{t > s.most ? 'Too large for this device' : size(s, t)}</small></button>
+          ))}
+        </div>
+      )}
+    </Word>
+  );
+
   return (
     <section className={styles.tool} data-over={over} data-loaded={Boolean(file)} style={{ '--shape': s.width ? s.width / s.height : 16 / 9 } as CSSProperties} {...drag}>
-      <Pixels className={styles.pixels} frame={frame} progress={big ? 1 : step === 'drawing' ? s.done : 0} />
+      <Pixels className={styles.pixels} frame={frame} phase={big ? 'done' : step ? 'working' : 'waiting'} progress={big ? 1 : step === 'drawing' ? s.done : 0} />
       <div className={styles.words}>
         <h1>Make small pictures large</h1>
         <p className="lead">AI draws the detail that is missing. It all happens on your device.</p>
@@ -118,6 +135,13 @@ export function UpscaleTool() {
               <p className={styles.say}>{sayProblem(s)}</p>
               {problem === 'stopped' || problem === 'failed' || problem === 'no-model' ? <button type="button" className={styles.go} onClick={upscale.again}>Start again</button> : <button type="button" className={styles.go} onClick={choose}>Choose another</button>}
             </>
+          ) : !s.width ? (
+            <p className={styles.say}>Opening the picture</p>
+          ) : s.waiting ? (
+            <>
+              <div className={styles.say}>{'Make it '}{sizes}.</div>
+              <button type="button" className={styles.go} onClick={upscale.begin} ref={focusQuietly}>Upscale it</button>
+            </>
           ) : !big ? (
             <>
               <p className={styles.say} role="status">{step === 'drawing' ? `Drawing the detail: ${Math.round(s.done * 100)}%` : s.done > 0 && s.done < 1 ? `Loading the model: ${Math.round(s.done * 100)}%` : 'Getting ready'}</p>
@@ -128,18 +152,7 @@ export function UpscaleTool() {
             <>
               <div className={styles.say}>
                 {'Make it '}
-                <Word name="Size" text={`${s.times} times larger`}>
-                  {(close) => (
-                    <div className={styles.options}>
-                      {([2, 4] as const).map((t) => (
-                        <button key={t} type="button" aria-pressed={s.times === t} disabled={t > s.most} onClick={() => {
-                          upscale.setTimes(t);
-                          close();
-                        }}>{t} times<small>{t > s.most ? 'Too large for this device' : size(s, t)}</small></button>
-                      ))}
-                    </div>
-                  )}
-                </Word>
+                {sizes}
                 {', as a '}
                 <Word name="Format" text={s.format === 'image/png' ? 'PNG' : 'JPG'}>
                   {(close) => (
@@ -169,7 +182,7 @@ export function UpscaleTool() {
           <p>{s.left !== null ? `${sayTimeLeft(s.left)}. ` : ''}{s.by === 'processor' && 'This browser can’t use the graphics chip for it, so it takes longer.'}</p>
         ) : (
           <p className={styles.choices}>
-            {big && <span>{size(s, 1)} becomes {size(s, s.times)}</span>}
+            {(big || s.waiting) && <span>{size(s, 1)} becomes {size(s, s.times)}</span>}
             {big && <button type="button" className="text-button" disabled={saving} onClick={resize}>Resize or convert it</button>}
             {!step && <button type="button" className="text-button" onClick={choose}>Choose another picture</button>}
           </p>

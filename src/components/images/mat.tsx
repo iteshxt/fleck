@@ -2,28 +2,31 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import type { Item } from '@/lib/bench';
-import { detent, LONGEST, moveEdges, partFor, rulerStep, type Area, type Edge, type Size } from '@/lib/fit';
+import { detent, LONGEST, moveEdges, partFor, rulerStep, type Area, type Edge, type Format, type Size } from '@/lib/fit';
+import type { Phase } from '@/lib/quiet';
 import { tick } from '@/lib/tick';
 import { Mark } from '../mark';
 import { PREVIEWS } from '@/lib/previews';
 import { SoftImage } from '../soft-image';
+import { GridField } from './grid-field';
 import styles from './mat.module.css';
 
 const LOUPE = 190;
 const useBrowserLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-interface Place { left: number; top: number; width: number; height: number; full: Size; /** Where the page starts, seen from the picture's area */ from: { x: number; y: number } }
+interface Place { left: number; top: number; width: number; height: number; full: Size; /** The first screen, where the grid can move */ screen: number; /** Where the page starts, seen from the picture's area */ from: { x: number; y: number } }
 
 /** The grid, which is as large as the page, the numbers, and a mark on each ruler where the picture ends.
  *  Zero is the picture's upper left corner, and one unit is one pixel of the picture. */
-function Print({ place, scale, extent, target }: { place: Place; scale: number; extent: Size; target: Size }) {
+function Print({ place, scale, extent, target, phase, progress, format }: { place: Place; scale: number; extent: Size; target: Size; phase: Phase; progress: number | null; format: Format }) {
   const step = rulerStep(scale, 58);
-  const { left, top, full, from } = place;
+  const { left, top, full, from, screen } = place;
   const lines = (from: number, length: number, every: number, across: boolean) => {
     let d = '';
     for (let k = Math.ceil(-from / every); from + k * every < length; k++) {
       const at = Math.round(from + k * every) + 0.5;
-      d += across ? `M${at} 0V${full.height}` : `M0 ${at}H${full.width}`;
+      if (across) d += `M${at} ${screen}V${full.height}`;
+      else if (at >= screen) d += `M0 ${at}H${full.width}`;
     }
     return d;
   };
@@ -37,6 +40,13 @@ function Print({ place, scale, extent, target }: { place: Place; scale: number; 
     return d;
   };
   return (
+    <>
+    <div className={styles.field} style={{ left: -from.x, top: -from.y }} aria-hidden="true">
+      <GridField
+        className={styles.moving} left={left} top={top} gap={step * scale} width={full.width} height={screen} phase={phase} progress={progress} format={format}
+        box={{ left, top, right: left + extent.width * scale, bottom: top + extent.height * scale }}
+      />
+    </div>
     <svg className={styles.print} style={{ left: -from.x, top: -from.y }} width={full.width} height={full.height} aria-hidden="true">
       <path className={styles.grid} d={lines(left, full.width, step * scale, true) + lines(top, full.height, step * scale, false)} />
       <path className={styles.ticks} d={ticks(extent.width, true) + ticks(extent.height, false)} />
@@ -44,6 +54,7 @@ function Print({ place, scale, extent, target }: { place: Place; scale: number; 
       {numbers(extent.height).map((n) => n > 0 && <text key={`y${n}`} x={left - 22} y={top + n * scale + 5} textAnchor="end">{n}</text>)}
       <path className={styles.ends} d={`M${left + target.width * scale} ${top - 7}v-9M${left - 7} ${top + target.height * scale}h-9`} />
     </svg>
+    </>
   );
 }
 
@@ -56,6 +67,10 @@ interface Props {
   busy: boolean;
   /** How many times its own size the picture may get */
   most: number;
+  /** For the grid behind it */
+  phase: Phase;
+  progress: number | null;
+  format: Format;
   onResize: (size: Size) => void;
   /** Null when edges can't be pulled, because every picture of a set gets the same fixed size */
   onCrop: ((crop: Area | null, part: Area) => void) | null;
@@ -85,7 +100,7 @@ export function FirstSight() {
 }
 
 /** The picture on the mat, as large as it will be, with its lower right corner to pull at. */
-export function Mat({ item, target, free, background, busy, most, onResize, onCrop }: Props) {
+export function Mat({ item, target, free, background, busy, most, onResize, onCrop, phase, progress, format }: Props) {
   const stage = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<Place | null>(null);
   const [pull, setPull] = useState<{ x: number; y: number; scale: number; extent: Size } | null>(null);
@@ -104,7 +119,7 @@ export function Mat({ item, target, free, background, busy, most, onResize, onCr
     const a = el.getBoundingClientRect();
     const p = page.getBoundingClientRect();
     const m = el.parentElement!.getBoundingClientRect();
-    setBox({ left: a.left - p.left, top: a.top - p.top, width: a.width, height: a.height, full: { width: page.clientWidth, height: page.clientHeight }, from: { x: m.left - p.left, y: m.top - p.top } });
+    setBox({ left: a.left - p.left, top: a.top - p.top, width: a.width, height: a.height, full: { width: page.clientWidth, height: page.clientHeight }, screen: el.closest('section')!.clientHeight, from: { x: m.left - p.left, y: m.top - p.top } });
   }, []);
   useBrowserLayout(() => {
     measure();
@@ -229,7 +244,7 @@ export function Mat({ item, target, free, background, busy, most, onResize, onCr
 
   return (
     <div className={styles.mat}>
-      {place && extent && own && <Print place={place} scale={scale} extent={extent} target={target} />}
+      {place && extent && own && <Print place={place} scale={scale} extent={extent} target={target} phase={phase} progress={progress} format={format} />}
       <div ref={stage} className={styles.stage}>
         {/* What was cut off, or still can be brought back */}
         {cut && place && box && picture && (

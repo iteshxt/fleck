@@ -12,6 +12,8 @@ export interface UpscaleState {
   height: number;
   /** Parts of the picture are see-through */
   clear: boolean;
+  /** Opened, and nothing happens until begin() */
+  waiting: boolean;
   step: Step['step'] | null;
   by: Step['by'];
   done: number;
@@ -29,7 +31,7 @@ export interface UpscaleState {
   notice: string | null;
 }
 
-const START: UpscaleState = { id: 0, file: null, url: null, width: 0, height: 0, clear: false, step: null, by: null, done: 0, left: null, pieces: [], big: null, spot: { x: 0.5, y: 0.5 }, most: 4, times: 4, format: 'image/png', problem: null, notice: null };
+const START: UpscaleState = { id: 0, file: null, url: null, width: 0, height: 0, clear: false, waiting: false, step: null, by: null, done: 0, left: null, pieces: [], big: null, spot: { x: 0.5, y: 0.5 }, most: 4, times: 4, format: 'image/png', problem: null, notice: null };
 
 let state = START;
 let worker: Worker | null = null;
@@ -48,7 +50,7 @@ function getWorker(): Worker {
   worker = new Worker(new URL('../workers/upscale.worker.ts', import.meta.url), { type: 'module' });
   worker.onmessage = ({ data: m }: MessageEvent<UpscaleResponse>) => {
     if (m.id !== state.id || state.problem) return m.type === 'done' ? m.big.close() : undefined;
-    if (m.type === 'opened') set({ width: m.width, height: m.height, clear: m.clear, most: m.times, times: m.times, format: m.clear || state.file?.type !== 'image/jpeg' ? 'image/png' : 'image/jpeg' });
+    if (m.type === 'opened') set({ width: m.width, height: m.height, clear: m.clear, most: m.times, times: state.times > m.times ? m.times : state.times, format: m.clear || state.file?.type !== 'image/jpeg' ? 'image/png' : 'image/jpeg' });
     else if (m.type === 'step') {
       if (m.step === 'drawing' && m.done === 0) {
         began = performance.now();
@@ -83,14 +85,31 @@ export const upscale = {
   getSnapshot: () => state,
   getServerSnapshot: () => START,
 
-  add(files: readonly File[]) {
+  /** Opens the first picture. With `start` the work begins as soon as it is open. */
+  add(files: readonly File[], start = false) {
     const file = files.find((f) => f.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|avif|hei[cf])$/i.test(f.name));
     if (!file) return files.length ? set({ notice: 'This works with pictures, such as JPG, PNG and WebP.' }) : undefined;
     upscale.clear();
     const id = nextId++;
-    set({ id, file, url: URL.createObjectURL(file), step: 'loading', notice: files.length > 1 ? `One at a time here, so only ${file.name} was opened.` : null });
-    if (file.size > getLimits().imageBytes) return set({ problem: 'too-big-file', step: null });
-    send({ type: 'start', id, file, ...upscaleLimits() });
+    const url = URL.createObjectURL(file);
+    set({ id, file, url, notice: files.length > 1 ? `One at a time here, so only ${file.name} was opened.` : null });
+    if (file.size > getLimits().imageBytes) return set({ problem: 'too-big-file' });
+    const img = new Image();
+    img.src = url;
+    void img.decode().then(() => {
+      if (id !== state.id) return;
+      const [width, height] = [img.naturalWidth, img.naturalHeight];
+      const { most, mostOut } = upscaleLimits();
+      if (width * height > most) return set({ width, height, problem: 'large-already' });
+      const times: Times = width * height * 16 <= mostOut ? 4 : 2;
+      set({ width, height, most: times, times, waiting: true });
+      if (start) upscale.begin();
+    }, () => id === state.id && set({ problem: 'unreadable' }));
+  },
+  begin() {
+    if (!state.file || !state.waiting) return;
+    set({ waiting: false, step: 'loading', done: 0 });
+    send({ type: 'start', id: state.id, file: state.file, ...upscaleLimits() });
   },
   /** The page is open, so a picture is likely to follow. */
   warm: () => send({ type: 'warm' }),
@@ -101,7 +120,7 @@ export const upscale = {
     set({ step: null, problem: 'stopped' });
   },
   again() {
-    if (state.file) upscale.add([state.file]);
+    if (state.file) upscale.add([state.file], true);
   },
   clear() {
     // A piece that has begun can't be called back, so the worker goes with it

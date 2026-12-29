@@ -5,7 +5,6 @@ import { bench, type Item, type Problem } from '@/lib/bench';
 import { centred, fromRule, LONGEST, mostTimes, sayBytes, targetSize, toRule, type Format, type Shape } from '@/lib/fit';
 import { getLimits, isHandheld } from '@/lib/limits';
 import { cleanName, saveBlob, zipFiles } from '@/lib/save';
-import { Backdrop } from '../backdrop';
 import { FirstSight, Mat } from './mat';
 import { NumberField } from './number-field';
 import { SnapSlider } from './snap-slider';
@@ -40,7 +39,7 @@ function sayResult(item: Item, format: Format, most: number | null): string {
   const r = item.result;
   if (!r) return 'Measuring';
   if (item.sample) return `A sample picture, now ${sayBytes(r.blob.size)} instead of ${sayBytes(item.file.size)}. ${isHandheld() ? 'Try the words above, or choose your own.' : 'Drop your own anywhere on this page.'}`;
-  const size = `${short(item.file.name)} was ${sayBytes(item.file.size)}.`;
+  const size = `${short(item.file.name)} was ${sayBytes(item.file.size)} and becomes ${sayBytes(r.blob.size)}.`;
   if (r.shrunk) return `${size} It had to shrink to ${r.width} × ${r.height} to stay under ${sayBytes(most!)}.${format === 'png' ? ' A JPG or WebP can keep more pixels.' : ''}`;
   if (r.quality !== null && r.quality < 0.6) return `${size} That’s tight, so check the details.`;
   const own = item.crop ?? item.own!;
@@ -61,7 +60,7 @@ function sayShape(shape: Shape): string {
 }
 
 export function FitTool() {
-  const { items, active, settings, webp, working, enlarging, packing, notice } = useSyncExternalStore(bench.subscribe, bench.getSnapshot, bench.getServerSnapshot);
+  const { items, active, settings, webp, working, enlarging, packing, phase, notice } = useSyncExternalStore(bench.subscribe, bench.getSnapshot, bench.getServerSnapshot);
   const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const item = items.find((i) => i.id === active);
@@ -119,8 +118,8 @@ export function FitTool() {
       if (item?.result) saveBlob(item.result.blob, named(item).name);
       return;
     }
-    const made = await bench.makeAll();
-    if (made?.length) saveBlob(await zipFiles(made.map(named)), 'images-fleck.zip');
+    const made = items.filter((i) => i.result);
+    if (made.length) saveBlob(await zipFiles(made.map(named)), 'images-fleck.zip');
   };
   const setSide = (side: 'width' | 'height', px: number | null) => {
     if (!px || !target) return;
@@ -139,14 +138,14 @@ export function FitTool() {
   };
   const cropped = items.some((i) => i.crop);
   const shown = item?.result?.shrunk ? item.result : target;
+  const converted = phase === 'converted';
   const label = packing !== null ? `Making ${Math.min(packing + 1, items.length)} of ${items.length}`
-    : many ? `Download all ${good.length}`
-    : enlarging !== null ? `Enlarging ${Math.round(enlarging * 100)}%`
-    : last.current.size && !working ? `Download, ${last.current.size}` : 'Download';
+    : converted ? (many ? `Download all ${good.length}` : `Download, ${last.current.size}`)
+    : phase === 'converting' ? (enlarging !== null ? `Enlarging ${Math.round(enlarging * 100)}%` : 'Converting')
+    : many ? `Convert all ${good.length}` : 'Convert';
 
   return (
     <section className={styles.tool} data-over={over} data-sample={sample} data-many={many} {...drag}>
-      <Backdrop className={styles.backdrop} progress={packing !== null ? packing / items.length : (enlarging ?? 0.5)} scattered={over} />
       <div className={styles.words}>
         <h1>Resize, upscale and convert images</h1>
         <p className="lead">Pull the corner to resize, or an edge to crop. Your images never leave your device.</p>
@@ -171,6 +170,7 @@ export function FitTool() {
         {item && shown ? (
           <Mat
             item={item} target={shown} free={free} most={times} busy={working} background={item.clear && format === 'jpeg' ? settings.background : null}
+            phase={phase === 'open' ? 'waiting' : converted ? 'done' : 'working'} progress={packing !== null ? packing / items.length : enlarging} format={format}
             onCrop={many && free ? null : (crop, part) => bench.crop(item.id, crop, many ? undefined : asPercent(part.width))}
             onResize={(size) => bench.change({ shape: free ? { kind: 'exact', ...size } : { kind: 'width', px: size.width } })}
           />
@@ -258,21 +258,22 @@ export function FitTool() {
               {many && most !== null ? ' each.' : '.'}
             </div>
           )}
-          {sample ? (
+          {sample && phase === 'open' ? (
             <button type="button" className={styles.go} onClick={choose}>Choose images</button>
           ) : lost && !many ? (
             <button type="button" className={styles.go} onClick={choose}>Choose another</button>
           ) : (
-            <button type="button" className={styles.go} onClick={save} disabled={!good.length || packing !== null || (!many && (working || !item?.result))}>{label}</button>
+            <button type="button" className={styles.go} onClick={() => void (converted ? save() : bench.convert())} disabled={!good.length || phase === 'converting' || (!many && !item?.own)}>{label}</button>
           )}
         </div>
       </div>
 
       <div className={styles.below}>
         <p className={notice ? styles.notice : undefined} role="status">{notice ?? (lost ? short(item!.file.name) : last.current.text || 'Measuring')}</p>
-        {(!sample || cropped) && (
+        {(!sample || cropped || phase === 'open') && (
           <p className={styles.choices}>
             {cropped && <button type="button" className="text-button" onClick={() => (item?.crop && !many ? bench.crop(item.id, null) : bench.cropAll(null))}>Undo the crop</button>}
+            {sample && !cropped && phase === 'open' && <button type="button" className="text-button" onClick={() => void bench.convert()}>Convert the train picture</button>}
             {!sample && <button type="button" className="text-button" onClick={choose}>Add images</button>}
             {!sample && <button type="button" className="text-button" onClick={() => bench.clear()}>Start over</button>}
           </p>

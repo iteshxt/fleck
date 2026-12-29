@@ -4,6 +4,8 @@ import { expect, test, type Page } from '@playwright/test';
 const APPLE = 'public/apple.webp';
 const GREEN = 'tests/browser/green.mp4';
 const pick = (page: Page, file: string | { name: string; mimeType: string; buffer: Buffer }) => page.locator('input[type=file]').first().setInputFiles(file);
+/** Nothing happens before this is pressed. */
+const begin = (page: Page) => page.getByRole('button', { name: /^Remove the (background|screen)$/ }).click();
 const ready = (page: Page) => expect(page.getByRole('button', { name: /^What goes behind/ })).toBeVisible({ timeout: 45_000 });
 const download = async (page: Page) => {
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download' }).click()]);
@@ -37,6 +39,7 @@ test('cuts a picture out and saves it clear, without asking anyone else', async 
   page.context().on('request', (r) => asked.push(r.url()));
   await page.goto('/background-remover');
   await pick(page, APPLE);
+  await begin(page);
   await ready(page);
   const { name, bytes } = await download(page);
   expect(name).toBe('apple-fleck.png');
@@ -50,6 +53,7 @@ test('cuts a picture out and saves it clear, without asking anyone else', async 
 test('puts a colour behind, and fixes by hand', async ({ page }) => {
   await page.goto('/background-remover');
   await pick(page, APPLE);
+  await begin(page);
   await ready(page);
   await page.getByRole('button', { name: /^What goes behind/ }).click();
   await page.getByRole('button', { name: 'black' }).click();
@@ -87,9 +91,26 @@ test('puts a colour behind, and fixes by hand', async ({ page }) => {
   expect(light[3], 'the last stroke was undone').toBeGreaterThan(30);
 });
 
+test('waits for the button, and moving starts closer', async ({ page }) => {
+  await page.goto('/background-remover');
+  await pick(page, APPLE);
+  await expect(page.getByRole('button', { name: 'Remove the background' })).toBeFocused();
+  // The page stays where it is, and nothing has begun
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await page.waitForTimeout(1200);
+  await expect(page.getByRole('button', { name: 'Remove the background' })).toBeVisible();
+  await begin(page);
+  await ready(page);
+  await page.getByRole('button', { name: 'Fix by hand' }).click();
+  // At its full size there would be nothing to move
+  await page.getByRole('button', { name: 'Move', exact: true }).click();
+  await expect(page.getByRole('group', { name: 'Zoom' }).getByRole('button', { name: /%/ })).toHaveText('200%');
+});
+
 test('zooms in, and paints finely in the right place', async ({ page, isMobile }) => {
   await page.goto('/background-remover');
   await pick(page, APPLE);
+  await begin(page);
   await ready(page);
   await page.getByRole('button', { name: 'Fix by hand' }).click();
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
@@ -112,7 +133,8 @@ test('zooms in, and paints finely in the right place', async ({ page, isMobile }
   await page.mouse.down();
   await page.mouse.up();
   // With the hand nothing is painted
-  await zoom.getByRole('button', { name: 'Move' }).click();
+  await page.getByRole('group', { name: 'What the pointer does' }).getByRole('button', { name: 'Move' }).click();
+  await expect(page.getByText('Drag the picture to move it.')).toBeVisible();
   await page.mouse.move(...at(0.6, 0.6));
   await page.mouse.down();
   await page.mouse.move(...at(0.3, 0.4), { steps: 5 });
@@ -133,6 +155,7 @@ test('loads the models on the start page and keeps them for the next visit', asy
   expect(asked.length).toBe(3);
   await page.goto('/background-remover');
   await pick(page, APPLE);
+  await begin(page);
   await ready(page);
   expect(asked.length, 'nothing was loaded twice').toBe(3);
 });
@@ -147,12 +170,14 @@ test('says so when there is no subject', async ({ page }) => {
     return [...new Uint8Array(await (await c.convertToBlob()).arrayBuffer())];
   });
   await pick(page, { name: 'grey.png', mimeType: 'image/png', buffer: Buffer.from(bytes) });
+  await begin(page);
   await expect(page.getByText(/No clear subject found/)).toBeVisible({ timeout: 45_000 });
 });
 
 test('takes the screen out of a video, clear or with a colour', async ({ page }) => {
   await page.goto('/background-remover');
   await pick(page, GREEN);
+  await begin(page);
   await ready(page);
   await expect(page.getByRole('button', { name: 'What to take away: the screen' })).toBeVisible();
   await page.getByRole('button', { name: 'Make the video' }).click();

@@ -30,11 +30,13 @@ export interface Bench {
   enlarging: number | null;
   /** How many of a set are ready while they are prepared for download */
   packing: number | null;
+  /** Nothing asked for yet, being made because the visitor pressed the button, or ready to save */
+  phase: 'open' | 'converting' | 'converted';
   notice: string | null;
 }
 
 const SAMPLE: Settings = { format: 'jpeg', shape: { kind: 'percent', value: 100 }, most: 150_000, background: '#ffffff' };
-const START: Bench = { items: [], active: 0, settings: SAMPLE, webp: true, working: false, enlarging: null, packing: null, notice: null };
+const START: Bench = { items: [], active: 0, settings: SAMPLE, webp: true, working: false, enlarging: null, packing: null, phase: 'open', notice: null };
 const PAUSE = 160;
 
 let state = START;
@@ -144,6 +146,7 @@ export const bench = {
       items: [...kept, ...added],
       active: added[0]?.id ?? state.active,
       packing: null,
+      phase: 'open',
       working: false,
       notice: pictures.length > room ? `Up to ${limits.images} images at a time. The rest were left out.` : null,
       // Settings tried out on the sample are kept, otherwise a picture starts as it is
@@ -178,7 +181,7 @@ export const bench = {
 
   change(part: Partial<Settings>) {
     touched = true;
-    set({ settings: { ...state.settings, ...part }, packing: null, notice: null, items: state.items.map((i) => ({ ...i, result: null, problem: i.own ? null : i.problem })) });
+    set({ settings: { ...state.settings, ...part }, packing: null, phase: 'open', notice: null, items: state.items.map((i) => ({ ...i, result: null, problem: i.own ? null : i.problem })) });
     make();
   },
 
@@ -186,7 +189,7 @@ export const bench = {
   crop(id: number, crop: Area | null, shape?: Shape) {
     if (shape) bench.change({ shape });
     change(id, { crop, result: null, problem: null });
-    set({ packing: null, notice: null });
+    set({ packing: null, phase: 'open', notice: null });
     make();
   },
 
@@ -195,6 +198,19 @@ export const bench = {
     bench.change(shape ? { shape } : {});
     set({ items: state.items.map((i) => ({ ...i, crop: i.own && ratio ? centred(i.own, ratio) : null })) });
     make();
+  },
+
+  /** The visitor wants it made. What is on the mat has mostly been made already, and a set is made now. */
+  async convert(): Promise<void> {
+    const { settings } = state;
+    set({ phase: 'converting', notice: null });
+    if (state.items.length > 1) {
+      if (await bench.makeAll()) set({ phase: 'converted' });
+    } else {
+      if (state.working) await new Promise((r) => waiting.set(ticket, r));
+      if (state.settings === settings && state.phase === 'converting') set({ phase: find(state.active)?.result ? 'converted' : 'open' });
+    }
+    if (state.phase === 'converting') set({ phase: 'open' });
   },
 
   /** Every picture with the same settings, one after the other. Null when a setting changed meanwhile. */

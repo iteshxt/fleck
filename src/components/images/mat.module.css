@@ -2,6 +2,9 @@
 .mat { position: relative; }
 .print { position: absolute; z-index: -1; animation: appear 0.4s; pointer-events: none; }
 @keyframes appear { from { opacity: 0; } }
+.field { position: absolute; z-index: -1; pointer-events: none; }
+/* Its two colours: the grid's own, and the pale orange of every page's background */
+.moving { display: block; color: var(--ground); border: 0 solid light-dark(#f8c3ac, #6b3622); }
 .print path { fill: none; }
 .grid { stroke: var(--ground); stroke-width: 1.5; }
 .ticks { stroke: var(--soft); opacity: 0.6; }

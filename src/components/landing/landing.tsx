@@ -53,7 +53,7 @@ export function Landing() {
   };
   const open = async (tool: Tool['id'], list = files) => {
     // The example has no logo here, but the logo remover needs one to take off
-    handOver(tool === 'logo' && list[0] === example.current ? [await fetchExample('/lighthouse.webp')] : list, tool);
+    handOver(tool === 'logo' && list[0] === example.current ? [await fetchExample('/lighthouse.webp')] : list, tool, true);
     router.push(toolById(tool).path);
   };
 

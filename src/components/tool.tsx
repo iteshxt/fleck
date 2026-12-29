@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type DragEvent } from 'react';
+import { focusQuietly } from '@/lib/focus';
 import { handOver } from '@/lib/hand-over';
 import { queue, type Job } from '@/lib/jobs';
 import { isHandheld } from '@/lib/limits';
@@ -204,13 +205,13 @@ export function Tool() {
           {loaded && !many && (
             <>
               <ul className={styles.single}>{jobs.map(row)}</ul>
-              {waiting.length > 0 && <button type="button" className={styles.pick} onClick={start} autoFocus>Clean it</button>}
+              {waiting.length > 0 && <button type="button" className={styles.pick} onClick={start} ref={focusQuietly}>Clean it</button>}
             </>
           )}
           {many && (
             <>
               <p className={styles.set}>{started ? saySet(jobs) : `${waiting.length} ${waiting.length === 1 ? 'image' : 'images'} ready to clean`}</p>
-              {waiting.length > 0 && <button type="button" className={styles.pick} onClick={start} autoFocus>{waiting.length === 1 ? 'Clean it' : `Clean all ${waiting.length}`}</button>}
+              {waiting.length > 0 && <button type="button" className={styles.pick} onClick={start} ref={focusQuietly}>{waiting.length === 1 ? 'Clean it' : `Clean all ${waiting.length}`}</button>}
               {!waiting.length && !busy && ready.length > 1 && <button type="button" className={styles.pick} disabled={zipping} onClick={saveAll}>{zipping ? 'Packing the zip' : 'Download all'}</button>}
             </>
           )}

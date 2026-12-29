@@ -23,6 +23,11 @@ const pick = async (page: Page, format: 'JPG' | 'PNG' | 'WebP') => {
   await word(page, 'Format').click();
   await page.getByRole('dialog', { name: 'Format' }).getByRole('button', { name: new RegExp(`^${format}`) }).click();
 };
+/** Presses the button that makes them, and waits until they can be saved. */
+const convert = async (page: Page) => {
+  await page.getByRole('button', { name: /^Convert( all \d+)?$/ }).click();
+  await expect(page.getByRole('button', { name: /^Download/ })).toBeEnabled({ timeout: 20_000 });
+};
 const said = (page: Page, size: string) => expect(word(page, 'Size')).toHaveText(size);
 const result = (page: Page) => page.locator('p[role=status]').first();
 const download = async (page: Page, button: RegExp) => {
@@ -54,7 +59,7 @@ test('turns a PNG into a JPG under 200 KB, without asking the network', async ({
   await page.getByLabel('Largest file size in KB').fill('200');
   await page.keyboard.press('Enter');
   await expect(word(page, 'File size')).toHaveText('200 KB');
-  await expect(page.getByRole('button', { name: /^Download, / })).toBeEnabled();
+  await convert(page);
   const { name, bytes } = await download(page, /^Download, /);
   expect(bytes.length).toBeLessThanOrEqual(200_000);
   expect(bytes.length).toBeGreaterThan(120_000);
@@ -84,7 +89,7 @@ test('resizes by typing, by keyboard and by pulling the corner', async ({ page }
   const [width, height] = (await word(page, 'Size').innerText()).split(' × ').map(Number) as [number, number];
   expect(width).toBeLessThan(570);
   expect(Math.abs(height - (width * 2) / 3)).toBeLessThan(1);
-  await expect(page.getByRole('button', { name: /^Download, / })).toBeEnabled();
+  await convert(page);
   const saved = await open(page, (await download(page, /^Download, /)).bytes);
   expect(saved.width).toBe(width);
 });
@@ -101,7 +106,7 @@ test('makes a picture larger when the corner is pulled past its size', async ({ 
   const [width, height] = (await word(page, 'Size').innerText()).split(' × ').map(Number) as [number, number];
   expect(width).toBeGreaterThan(680);
   expect(Math.abs(height - (width * 2) / 3)).toBeLessThan(1);
-  await expect(page.getByRole('button', { name: /^Download, / })).toBeEnabled();
+  await convert(page);
   expect((await open(page, (await download(page, /^Download, /)).bytes)).width).toBe(width);
 });
 
@@ -121,7 +126,7 @@ test('takes any percentage, and only as large as the device can make', async ({ 
   await said(page, '3000 × 2700');
   await page.getByRole('heading', { level: 1 }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /^Download, / })).toBeEnabled({ timeout: 20_000 });
+  await convert(page);
   expect(await open(page, (await download(page, /^Download, /)).bytes)).toMatchObject({ width: 3000, height: 2700 });
 });
 
@@ -134,7 +139,7 @@ test('crops instead of stretching when the shape is let go', async ({ page }) =>
   await page.getByLabel('Height in pixels').fill('500');
   await said(page, '500 × 500');
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: /^Download, / })).toBeEnabled();
+  await convert(page);
   expect(await open(page, (await download(page, /^Download, /)).bytes)).toMatchObject({ width: 500, height: 500 });
 });
 
@@ -171,12 +176,12 @@ test('crops by pulling an edge, and brings the picture back', async ({ page }) =
   const [width, height] = (await word(page, 'Size').innerText()).split(' × ').map(Number) as [number, number];
   expect(Math.abs(width - 600)).toBeLessThan(8);
   expect(height).toBe(800);
-  await expect(page.getByRole('button', { name: /^Download, / })).toBeEnabled();
+  await convert(page);
   const saved = await open(page, (await download(page, /^Download, /)).bytes, 2, 400);
   expect(saved).toMatchObject({ width, height: 800, pixel: [0, 0, 255, 255] });
   await page.getByRole('button', { name: 'Undo the crop' }).click();
   await said(page, '1200 × 800');
-  await expect(page.getByRole('button', { name: /^Download, / })).toBeEnabled();
+  await convert(page);
   expect((await open(page, (await download(page, /^Download, /)).bytes, 2, 400)).pixel).toEqual([255, 0, 0, 255]);
 });
 
@@ -227,6 +232,7 @@ test('crops a whole set to a common shape, and one of them by hand', async ({ pa
   await expect(page.getByRole('button', { name: 'Square' })).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
   await page.getByRole('slider', { name: 'Top edge' }).press('Shift+ArrowDown');
+  await convert(page);
   const files = unzipSync((await download(page, /Download all 2/)).bytes);
   expect(await open(page, Buffer.from(files['one-fleck.png']!))).toMatchObject({ width: 800, height: 720 });
   expect(await open(page, Buffer.from(files['two-fleck.png']!))).toMatchObject({ width: 500, height: 500 });
@@ -238,7 +244,7 @@ test('fills clear parts of a PNG when it becomes a JPG', async ({ page }) => {
   await pick(page, 'JPG');
   await page.getByLabel('Colour behind the clear parts').fill('#ff0000');
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: /^Download, / })).toBeEnabled();
+  await convert(page);
   const { pixel } = await open(page, (await download(page, /^Download, /)).bytes, 390, 150);
   expect(pixel[0]).toBeGreaterThan(240);
   expect(pixel[1]).toBeLessThan(12);
@@ -250,7 +256,7 @@ test('leaves location data out', async ({ page }) => {
   const head = Buffer.from([0xff, 0xe1, (exif.length + 2) >> 8, (exif.length + 2) & 255]);
   const buffer = Buffer.concat([plain.buffer.subarray(0, 2), head, exif, plain.buffer.subarray(2)]);
   await page.setInputFiles(input, { ...plain, buffer });
-  await expect(page.getByRole('button', { name: /^Download, / })).toBeEnabled();
+  await convert(page);
   const { bytes } = await download(page, /^Download, /);
   expect(bytes.includes('GPS')).toBe(false);
   expect(bytes.includes('Exif')).toBe(false);
@@ -269,6 +275,7 @@ test('gives several images the same settings and packs them', async ({ page }) =
   await page.getByRole('button', { name: '50%', exact: true }).click();
   await expect(word(page, 'Size')).toHaveText('50% of their size');
   await page.keyboard.press('Escape');
+  await convert(page);
   const { name, bytes } = await download(page, /Download all 3/);
   expect(name).toBe('images-fleck.zip');
   const files = unzipSync(bytes);
@@ -286,6 +293,19 @@ test('opening more images does not disturb the one being made', async ({ page })
   for (const [i, width] of [1500, 2100, 2700, 3300, 3900].entries()) files.push(await picture(page, `later-${i}.png`, 'image/png', width, 2400));
   await page.setInputFiles(input, files);
   await expect(result(page)).toContainText('first.png was');
+});
+
+test('the button makes it, and a change takes that back', async ({ page }) => {
+  await page.setInputFiles(input, await picture(page, 'a.png', 'image/png', 400, 300));
+  await said(page, '400 × 300');
+  await expect(page.getByRole('button', { name: /^Download/ })).toHaveCount(0);
+  await convert(page);
+  await pick(page, 'JPG');
+  await expect(page.getByRole('button', { name: 'Convert', exact: true })).toBeVisible();
+  // The example can be tried in the same way
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await page.getByRole('button', { name: 'Convert the train picture' }).click();
+  await expect(page.getByRole('button', { name: /^Download, / })).toBeEnabled();
 });
 
 test('says what is wrong with a broken file, and starts over', async ({ page }) => {

@@ -61,12 +61,14 @@ export async function save(cut: Cut, strokes: readonly Stroke[], behind: Behind)
   return page.canvas.convertToBlob({ type: 'image/jpeg', quality: 0.93 });
 }
 
+export interface Brush { mode: 'back' | 'erase' | 'move'; size: number }
+
 interface Props {
   cut: Cut;
   strokes: readonly Stroke[];
   behind: Behind;
   /** Null when not fixing by hand */
-  brush: { keep: boolean; size: number } | null;
+  brush: Brush | null;
   onStroke: (s: Stroke) => void;
   /** Null when no colour is being picked */
   onPick: ((colour: readonly [number, number, number]) => void) | null;
@@ -82,13 +84,14 @@ export function CutCanvas({ cut, strokes, behind, brush, onStroke, onPick, label
   const stroke = useRef<Stroke | null>(null);
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   const [zoomed, setZoomed] = useState<View>(WHOLE);
-  const [moving, setMoving] = useState(false);
   const [space, setSpace] = useState(false);
+  const [moved, setMoved] = useState(false);
   /** Fingers or buttons that are down, for moving and pinching */
   const touches = useRef(new Map<number, { x: number; y: number }>());
   const grab = useRef(false);
   const fixing = brush !== null;
   const seen = fixing ? zoomed : WHOLE;
+  const moving = brush?.mode === 'move';
   const hand = fixing && (moving || space);
   const k = Math.min(1, LONGEST / Math.max(cut.colours.width, cut.colours.height));
   const [w, h] = [Math.max(1, Math.round(cut.colours.width * k)), Math.max(1, Math.round(cut.colours.height * k))];
@@ -175,10 +178,15 @@ export function CutCanvas({ cut, strokes, behind, brush, onStroke, onPick, label
       removeEventListener('keydown', key);
       removeEventListener('keyup', up);
       setZoomed(WHOLE);
-      setMoving(false);
       setSpace(false);
+      setMoved(false);
     };
   }, [fixing]);
+
+  // At its full size there is nothing to move, so the hand brings the picture closer first
+  useEffect(() => {
+    if (moving) setZoomed((old) => (old.zoom > 1 ? old : { zoom: 2, x: cut.colours.width / 4, y: cut.colours.height / 4 }));
+  }, [moving, cut]);
 
   const place = (e: ReactPointer) => {
     const r = view.current!.getBoundingClientRect();
@@ -204,10 +212,11 @@ export function CutCanvas({ cut, strokes, behind, brush, onStroke, onPick, label
     // A second finger, the middle button or the hand moves the picture. What the first finger began is dropped
     if (touches.current.size > 1 || e.button === 1 || hand) {
       grab.current = true;
+      setMoved(true);
       stroke.current = null;
       return draw();
     }
-    stroke.current = { keep: brush.keep, radius: brush.size / 2 / p.scale, points: [[p.x, p.y]] };
+    stroke.current = { keep: brush.mode === 'back', radius: brush.size / 2 / p.scale, points: [[p.x, p.y]] };
     draw();
   };
   const move = (e: ReactPointer<HTMLCanvasElement>) => {
@@ -242,11 +251,10 @@ export function CutCanvas({ cut, strokes, behind, brush, onStroke, onPick, label
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={() => setAt(null)}
       />
       {/* The brush waits in the middle while the pointer is elsewhere, so its size can be seen while it changes */}
-      {brush && !hand && <i className={styles.ring} data-keep={brush.keep} data-waiting={!at} style={{ left: at?.x ?? '50%', top: at?.y ?? '50%', width: brush.size, height: brush.size }} />}
-      {brush && !strokes.length && <p className={styles.hint} role="status">{brush.keep ? 'Paint on the picture to bring parts back.' : 'Paint on the picture to erase parts.'} <span className={styles.mouse}>Scroll to zoom in.</span><span className={styles.touch}>Pinch to zoom in.</span></p>}
+      {brush && !hand && <i className={styles.ring} data-keep={brush.mode === 'back'} data-waiting={!at} style={{ left: at?.x ?? '50%', top: at?.y ?? '50%', width: brush.size, height: brush.size }} />}
+      {brush && (moving ? !moved : !strokes.length) && <p className={styles.hint} role="status">{moving ? 'Drag the picture to move it.' : brush.mode === 'back' ? 'Paint on the picture to bring parts back.' : 'Paint on the picture to erase parts.'} <span className={styles.mouse}>Scroll to zoom in.</span><span className={styles.touch}>Pinch to zoom in.</span></p>}
       {brush && (
         <div className={styles.zoom} role="group" aria-label="Zoom">
-          {seen.zoom > 1 && <button type="button" className={styles.move} aria-pressed={moving} onClick={() => setMoving(!moving)}>Move</button>}
           <button type="button" aria-label="Zoom out" disabled={seen.zoom <= 1} onClick={() => zoomBy(1 / 1.5)}>−</button>
           <button type="button" className={styles.amount} aria-label={`${Math.round(seen.zoom * 100)}%, show it all`} onClick={() => setZoomed(WHOLE)}>{Math.round(seen.zoom * 100)}%</button>
           <button type="button" aria-label="Zoom in" disabled={seen.zoom >= MOST_ZOOM} onClick={() => zoomBy(1.5)}>+</button>

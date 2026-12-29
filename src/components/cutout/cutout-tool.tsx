@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type DragEvent } from 'react';
 import { cutout, type CutoutProblem, type CutoutState } from '@/lib/cutout';
+import { focusQuietly } from '@/lib/focus';
 import { handOver } from '@/lib/hand-over';
 import { PREVIEWS } from '@/lib/previews';
 import { cleanName, saveBlob } from '@/lib/save';
@@ -10,7 +11,7 @@ import type { Outline } from '@/workers/cutout.worker';
 import { HoldButton } from '../hold-button';
 import { Word } from '../images/word';
 import { SoftImage } from '../soft-image';
-import { CutCanvas, save, type Stroke } from './canvas';
+import { CutCanvas, save, type Brush, type Stroke } from './canvas';
 import { Contours } from './contours';
 import styles from './cutout-tool.module.css';
 
@@ -63,7 +64,7 @@ export function CutoutTool() {
   const [over, setOver] = useState(false);
   const [holding, setHolding] = useState(false);
   const [picking, setPicking] = useState(false);
-  const [brush, setBrush] = useState<{ keep: boolean; size: number } | null>(null);
+  const [brush, setBrush] = useState<Brush | null>(null);
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [saving, setSaving] = useState(false);
   const [film, setFilm] = useState<string | null>(null);
@@ -131,7 +132,7 @@ export function CutoutTool() {
     },
   };
   const choose = () => input.current?.click();
-  const trySample = async () => cutout.add([new File([await (await fetch('/apple.webp')).blob()], 'apple.webp', { type: 'image/webp' })]);
+  const trySample = async () => cutout.add([new File([await (await fetch('/apple.webp')).blob()], 'apple.webp', { type: 'image/webp' })], true);
   const finished = async () => {
     const blob = await save(cut!, strokes, behind);
     return new File([blob], cleanName(file!.name, blob.type), { type: blob.type });
@@ -159,7 +160,7 @@ export function CutoutTool() {
 
   return (
     <section className={styles.tool} data-over={over} data-loaded={Boolean(file)} style={{ '--shape': shape } as CSSProperties} {...drag}>
-      <Contours className={styles.contours} outline={file ? (cut?.outline ?? null) : sample} frame={frame} busy={busy} />
+      <Contours className={styles.contours} outline={file ? (cut?.outline ?? null) : sample} frame={frame} phase={busy ? 'working' : cut && !problem ? 'done' : 'waiting'} />
       <div className={styles.words}>
         <h1>Remove the background</h1>
         <p className="lead">From pictures, and from green screen videos. It all happens on your device.</p>
@@ -208,6 +209,11 @@ export function CutoutTool() {
               <p className={styles.say}>{PROBLEMS[problem]}</p>
               <button type="button" className={styles.go} onClick={choose}>Choose another</button>
             </>
+          ) : s.waiting ? (
+            <>
+              <p className={styles.say}>{s.how === 'screen' ? 'There is a screen behind it, so this goes without AI.' : 'The subject stays, everything else goes.'}</p>
+              <button type="button" className={styles.go} onClick={cutout.begin} ref={focusQuietly}>{s.how === 'screen' ? 'Remove the screen' : 'Remove the background'}</button>
+            </>
           ) : !cut || step === 'filming' ? (
             <>
               <p className={styles.say} role="status">{sayStep(s)}</p>
@@ -216,11 +222,10 @@ export function CutoutTool() {
             </>
           ) : brush ? (
             <>
-              <div className={styles.modes} role="group" aria-label="Brush">
-                <button type="button" aria-pressed={brush.keep} onClick={() => setBrush({ ...brush, keep: true })}>Bring back</button>
-                <button type="button" aria-pressed={!brush.keep} onClick={() => setBrush({ ...brush, keep: false })}>Erase</button>
+              <div className={styles.modes} role="group" aria-label="What the pointer does">
+                {([['back', 'Bring back'], ['erase', 'Erase'], ['move', 'Move']] as const).map(([mode, name]) => <button key={mode} type="button" aria-pressed={brush.mode === mode} onClick={() => setBrush({ ...brush, mode })}>{name}</button>)}
               </div>
-              <label className={styles.size}>Brush size<input type="range" min={8} max={140} value={brush.size} onChange={(e) => setBrush({ ...brush, size: Number(e.target.value) })} /></label>
+              <label className={styles.size}>Brush size<input type="range" min={8} max={140} disabled={brush.mode === 'move'} value={brush.size} onChange={(e) => setBrush({ ...brush, size: Number(e.target.value) })} /></label>
               <button type="button" className="text-button" disabled={!strokes.length} onClick={() => setStrokes((all) => all.slice(0, -1))}>Undo</button>
               <button type="button" className={styles.go} onClick={() => setBrush(null)}>Done</button>
             </>
@@ -292,7 +297,7 @@ export function CutoutTool() {
         ) : (
           <p className={styles.choices}>
             {ready && !film && !brush && step !== 'filming' && <HoldButton className="text-button" holding={holding} onHold={setHolding} />}
-            {ready && !s.video && !brush && <button type="button" className="text-button" onClick={() => setBrush({ keep: true, size: 46 })}>Fix by hand</button>}
+            {ready && !s.video && !brush && <button type="button" className="text-button" onClick={() => setBrush({ mode: 'back', size: 46 })}>Fix by hand</button>}
             {ready && !s.video && !brush && <button type="button" className="text-button" onClick={() => void resize()}>Resize or convert it</button>}
             {film && <button type="button" className="text-button" onClick={() => cutout.setBehind(behind)}>Change something</button>}
             {!brush && <button type="button" className="text-button" onClick={choose}>Choose another file</button>}

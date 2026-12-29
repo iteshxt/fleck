@@ -18,6 +18,8 @@ export interface CutoutState {
   key: Rgb | null;
   strength: number;
   behind: Behind;
+  /** Opened, and nothing happens until begin() */
+  waiting: boolean;
   step: CutoutStep | null;
   done: number;
   cut: Cut | null;
@@ -26,7 +28,7 @@ export interface CutoutState {
   notice: string | null;
 }
 
-const START: CutoutState = { id: 0, file: null, url: null, video: false, width: 0, height: 0, how: 'subject', key: null, strength: 0.4, behind: { kind: 'clear' }, step: null, done: 0, cut: null, film: null, problem: null, notice: null };
+const START: CutoutState = { id: 0, file: null, url: null, video: false, width: 0, height: 0, how: 'subject', key: null, strength: 0.4, behind: { kind: 'clear' }, waiting: false, step: null, done: 0, cut: null, film: null, problem: null, notice: null };
 const GREEN: Rgb = [40, 170, 75];
 
 let state = START;
@@ -34,6 +36,8 @@ let worker: Worker | null = null;
 let ticket = 0;
 let nextId = 1;
 let timer = 0;
+/** The visitor has already said what to do, so a picture isn't asked about again */
+let atOnce = false;
 const listeners = new Set<() => void>();
 
 function set(part: Partial<CutoutState>) {
@@ -55,7 +59,7 @@ function getWorker(): Worker {
       // A screen that is plainly there needs no model, and gives the better edge
       set({ width: m.width, height: m.height, key: m.screen, how: m.screen || state.video ? 'screen' : 'subject' });
       if (state.video && !m.screen) return set({ problem: 'no-screen', step: null, key: GREEN });
-      return run();
+      return atOnce ? run() : set({ step: null, waiting: true });
     }
     if (m.type === 'failed' && m.ticket === undefined) {
       if (m.id === state.id) set({ problem: m.why, step: null });
@@ -86,7 +90,7 @@ function run(pause = 0) {
   clearTimeout(timer);
   ticket++;
   const { id, how, key, strength } = state;
-  set({ step: state.cut ? state.step : 'looking', done: 0, film: null, problem: null });
+  set({ waiting: false, step: state.cut ? state.step : 'looking', done: 0, film: null, problem: null });
   timer = window.setTimeout(() => send({ type: 'cut', id, ticket, how, key: key ?? GREEN, strength }), pause);
 }
 
@@ -98,18 +102,22 @@ export const cutout = {
   getSnapshot: () => state,
   getServerSnapshot: () => START,
 
-  add(files: readonly File[]) {
+  /** Opens the first file that fits. With `start` the work begins as soon as it is open. */
+  add(files: readonly File[], start = false) {
     const known = files.filter((f) => /^(image|video)\//.test(f.type) || /\.(png|jpe?g|webp|gif|avif|hei[cf]|mp4|mov|webm)$/i.test(f.name));
     const file = known[0];
     if (!file) return files.length ? set({ notice: 'This works with pictures, and with green screen videos.' }) : undefined;
     const video = file.type.startsWith('video/') || /\.(mp4|mov|webm)$/i.test(file.name);
     cutout.clear();
+    atOnce = start;
     const limits = getLimits();
     const id = nextId++;
     set({ id, file, url: URL.createObjectURL(file), video, step: 'looking', notice: files.length > 1 ? `One at a time here, so only ${file.name} was opened.` : null });
     if (file.size > (video ? limits.videoBytes : limits.imageBytes)) return set({ problem: 'too-big-file', step: null });
     send({ type: 'open', id, file, video, maxPixels: limits.pixels, work: isHandheld() ? 760 : 1100 });
   },
+
+  begin: () => run(),
 
   /** The page is open, so a picture is likely to follow. */
   warm: () => send({ type: 'warm' }),
