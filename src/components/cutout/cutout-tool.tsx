@@ -83,6 +83,17 @@ export function CutoutTool() {
     setPicking(false);
     setHolding(false);
   }, [s.id, s.how]);
+  const fixing = brush !== null;
+  useEffect(() => {
+    if (!fixing) return;
+    const undo = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== 'z') return;
+      e.preventDefault();
+      setStrokes((all) => all.slice(0, -1));
+    };
+    addEventListener('keydown', undo);
+    return () => removeEventListener('keydown', undo);
+  }, [fixing]);
   useEffect(() => cutout.warm(), []);
   useEffect(() => {
     if (!s.film) return setFilm(null);

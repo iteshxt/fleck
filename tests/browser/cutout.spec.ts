@@ -87,6 +87,43 @@ test('puts a colour behind, and fixes by hand', async ({ page }) => {
   expect(light[3], 'the last stroke was undone').toBeGreaterThan(30);
 });
 
+test('zooms in, and paints finely in the right place', async ({ page, isMobile }) => {
+  await page.goto('/background-remover');
+  await pick(page, APPLE);
+  await ready(page);
+  await page.getByRole('button', { name: 'Fix by hand' }).click();
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  const zoom = page.getByRole('group', { name: 'Zoom' });
+  const amount = zoom.getByRole('button', { name: /%/ });
+  const box = (await page.locator('canvas[data-mode=brush]').boundingBox())!;
+  const at = (x: number, y: number) => [box.x + box.width * x, box.y + box.height * y] as const;
+  if (isMobile) for (let i = 0; i < 4; i++) await zoom.getByRole('button', { name: 'Zoom in' }).click();
+  else {
+    // Around the pointer, and the page stays where it is
+    await page.mouse.move(...at(0.5, 0.5));
+    for (let i = 0; i < 5; i++) await page.mouse.wheel(0, -100);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  }
+  await expect(amount).toHaveText(/^(4|5)\d\d%$/);
+  await page.getByRole('button', { name: 'Erase' }).click();
+  await page.getByLabel('Brush size').fill('40');
+  // A dab in the middle of the frame is a small one in the middle of the picture
+  await page.mouse.move(...at(0.5, 0.5));
+  await page.mouse.down();
+  await page.mouse.up();
+  // With the hand nothing is painted
+  await zoom.getByRole('button', { name: 'Move' }).click();
+  await page.mouse.move(...at(0.6, 0.6));
+  await page.mouse.down();
+  await page.mouse.move(...at(0.3, 0.4), { steps: 5 });
+  await page.mouse.up();
+  await amount.click();
+  await expect(amount).toHaveText('100%');
+  await page.getByRole('button', { name: 'Done' }).click();
+  const { at: found } = await look(page, (await download(page)).bytes, [[0.5, 0.5], [0.56, 0.5], [0.5, 0.44], [0.4, 0.6]]);
+  expect(found.map((c) => c[3])).toEqual([0, 255, 255, 255]);
+});
+
 test('loads the models on the start page and keeps them for the next visit', async ({ page, context }) => {
   const asked: string[] = [];
   context.on('request', (r) => /\/models\/|\.gz$/.test(r.url()) && asked.push(new URL(r.url()).pathname));
