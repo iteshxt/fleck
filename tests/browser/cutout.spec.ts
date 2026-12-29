@@ -55,6 +55,8 @@ test('puts a colour behind, and fixes by hand', async ({ page }) => {
   await page.getByRole('button', { name: 'black' }).click();
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Fix by hand' }).click();
+  // The test's own clicks can scroll the page, and the brush needs the picture in sight
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   const box = (await page.locator('canvas[data-mode=brush]').boundingBox())!;
   const stroke = async (x: number, y: number) => {
     await page.mouse.move(box.x + box.width * x - 6, box.y + box.height * y);
