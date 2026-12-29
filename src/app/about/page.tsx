@@ -21,6 +21,9 @@ export default function About() {
             Fleck started as a small annoyance. I was making pictures with Gemini, and every one came with a little star in the corner. The tools I found for removing it wanted my files on their servers first. I didn’t like that, so I made one that never asks for them.
           </p>
           <p>
+            Then it grew. With the logo gone I wanted to resize the picture, cut something out of it, or make a small one larger, and the sites for that wanted an upload too. So Fleck has four tools now, and they all work the same way: on your device.
+          </p>
+          <p>
             Looking back, I do this a lot. I like software that stays on your own machine. <a href="https://chat.dialabs.tech">DiaChat</a> is an AI companion I fine-tuned to run inside a browser tab, so your conversations don’t go anywhere. And the thing I’m working on now, <a href="https://www.iteshxt.me/work/arcee">Arcee</a>, is an agent for Linux desktops. You tell it what you want, it makes a plan and uses your apps to do it, and it checks with you before anything risky.
           </p>
           <p>

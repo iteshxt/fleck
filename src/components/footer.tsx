@@ -10,7 +10,7 @@ export function Footer() {
         <div className={styles.columns}>
           <div className={styles.note}>
             <h2>Made by one person</h2>
-            <p>Hi, I’m Itesh. I build things on my own, and I made Fleck because I wanted it for myself. The code is open, so you can read it, change it or run your own.</p>
+            <p>Hi, I’m Itesh. I build things on my own, and I made Fleck because I wanted it for myself. It costs nothing, because your own device does the work.</p>
           </div>
           <div>
             <h3>Tools</h3>
@@ -31,8 +31,6 @@ export function Footer() {
             <h3>Elsewhere</h3>
             <ul>
               <li><Link href="/about">About me</Link></li>
-              <li><a href={SITE.author}>GitHub</a></li>
-              <li><a href={SITE.repo}>Source code</a></li>
             </ul>
           </div>
         </div>
