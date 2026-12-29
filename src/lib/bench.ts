@@ -1,6 +1,6 @@
 // Keeps the pictures and settings of the image tool, and talks to its worker.
 import type { FitRequest, FitResponse, FitResult, Settings } from '../workers/fit.worker';
-import type { Format, Size } from './fit';
+import { centred, type Area, type Format, type Shape, type Size } from './fit';
 import { getLimits } from './limits';
 
 export type Problem = Extract<FitResponse, { type: 'failed' }>['why'];
@@ -10,6 +10,8 @@ export interface Item {
   url: string;
   sample: boolean;
   own: Size | null;
+  /** The part that is kept, in pixels of the original. Null for all of it */
+  crop: Area | null;
   /** Has see-through parts */
   clear: boolean;
   problem: Problem | null;
@@ -31,7 +33,7 @@ export interface Bench {
   notice: string | null;
 }
 
-const SAMPLE: Settings = { format: 'jpeg', shape: { kind: 'width', px: 1000 }, most: 60_000, background: '#ffffff' };
+const SAMPLE: Settings = { format: 'jpeg', shape: { kind: 'percent', value: 100 }, most: 60_000, background: '#ffffff' };
 const START: Bench = { items: [], active: 0, settings: SAMPLE, webp: true, working: false, enlarging: null, packing: null, notice: null };
 const PAUSE = 160;
 
@@ -105,7 +107,7 @@ function make(pause = PAUSE) {
   if (!item?.own) return set({ working: false });
   if (item.result) return set({ working: false });
   set({ working: true, enlarging: null });
-  timer = window.setTimeout(() => send({ type: 'make', id: item.id, ticket, file: item.file, settings: state.settings }), pause);
+  timer = window.setTimeout(() => send({ type: 'make', id: item.id, ticket, file: item.file, crop: item.crop, settings: state.settings }), pause);
 }
 
 const ownFormat = (type: string): Format => (type === 'image/png' ? 'png' : type === 'image/webp' && state.webp ? 'webp' : 'jpeg');
@@ -134,7 +136,7 @@ export const bench = {
     const room = Math.max(0, limits.images - kept.length);
     const added = pictures.slice(0, room).map((file): Item => {
       const url = URL.createObjectURL(file);
-      return { id: nextId++, file, url, preview: url, sample, own: null, clear: false, result: null, problem: file.size > limits.imageBytes ? 'too-large' : null };
+      return { id: nextId++, file, url, preview: url, sample, own: null, crop: null, clear: false, result: null, problem: file.size > limits.imageBytes ? 'too-large' : null };
     });
     const first = !kept.length && !sample;
     outdate();
@@ -180,6 +182,21 @@ export const bench = {
     make();
   },
 
+  /** Keeps a part of one picture. Pass a shape when the size has to be said in another way for the picture to keep its scale. */
+  crop(id: number, crop: Area | null, shape?: Shape) {
+    if (shape) bench.change({ shape });
+    change(id, { crop, result: null, problem: null });
+    set({ packing: null, notice: null });
+    make();
+  },
+
+  /** Cuts every picture to the same proportions, from the middle. Null brings the whole pictures back. */
+  cropAll(ratio: number | null, shape?: Shape) {
+    bench.change(shape ? { shape } : {});
+    set({ items: state.items.map((i) => ({ ...i, crop: i.own && ratio ? centred(i.own, ratio) : null })) });
+    make();
+  },
+
   /** Every picture with the same settings, one after the other. Null when a setting changed meanwhile. */
   async makeAll(): Promise<Item[] | null> {
     const { settings } = state;
@@ -191,7 +208,7 @@ export const bench = {
         const mine = ticket;
         await new Promise((r) => {
           waiting.set(mine, r);
-          send({ type: 'make', id, ticket: mine, file: item.file, settings });
+          send({ type: 'make', id, ticket: mine, file: item.file, crop: item.crop, settings });
         });
       }
       if (state.settings !== settings || state.packing === null) return null;

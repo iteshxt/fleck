@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cropFor, fromRule, mostTimes, rulerStep, sayBytes, squeeze, targetSize, toRule, type Size } from '../../src/lib/fit.ts';
+import { centred, cropFor, fromRule, mostTimes, moveEdges, partFor, rulerStep, sayBytes, squeeze, targetSize, toRule, type Size } from '../../src/lib/fit.ts';
 
 /** Stands in for an encoder: bytes grow with pixels and quality. */
 const encoder = (perPixel: number, lossy = true) => {
@@ -34,6 +34,27 @@ test('crops from the middle instead of stretching', () => {
 test('reads the size of browser images, whose width is not a field of their own', () => {
   class Bitmap { get width() { return 800; } get height() { return 600; } }
   assert.deepEqual(cropFor(new Bitmap(), { width: 400, height: 300 }), { x: 0, y: 0, width: 800, height: 600 });
+});
+
+test('keeps only the part that was chosen', () => {
+  const crop = { x: 400, y: 100, width: 800, height: 600 };
+  assert.deepEqual(partFor(PICTURE, crop, { width: 400, height: 300 }), crop);
+  assert.deepEqual(partFor(PICTURE, crop, { width: 300, height: 300 }), { x: 500, y: 100, width: 600, height: 600 });
+  assert.deepEqual(partFor(PICTURE, null, { width: 1000, height: 750 }), { x: 0, y: 0, ...PICTURE });
+});
+
+test('cuts to common shapes from the middle', () => {
+  assert.deepEqual(centred(PICTURE, 1), { x: 250, y: 0, width: 1500, height: 1500 });
+  assert.deepEqual(centred(PICTURE, 16 / 9), { x: 0, y: 187, width: 2000, height: 1125 });
+  assert.equal(centred(PICTURE, 4 / 3), null);
+});
+
+test('moves only the edges that are pulled, and never past the picture', () => {
+  const all = { x: 0, y: 0, ...PICTURE };
+  assert.deepEqual(moveEdges(all, ['left'], 300, 50, PICTURE), { x: 300, y: 0, width: 1700, height: 1500 });
+  assert.deepEqual(moveEdges(all, ['right', 'bottom'], -500, -500, PICTURE), { x: 0, y: 0, width: 1500, height: 1000 });
+  assert.deepEqual(moveEdges({ x: 300, y: 0, width: 1700, height: 1500 }, ['left'], -900, 0, PICTURE), all);
+  assert.deepEqual(moveEdges(all, ['top'], 0, 9000, PICTURE), { x: 0, y: 1484, width: 2000, height: 16 });
 });
 
 test('leaves a file alone that already fits', async () => {

@@ -1,11 +1,11 @@
 import { enlarge, stripTops, type Strip } from '../engine/enlarge/enlarge.ts';
 import type { EnlargeRequest } from './enlarge.worker';
-import { cropFor, squeeze, targetSize, type Format, type Shape, type Size } from '../lib/fit.ts';
+import { cropFor, partFor, squeeze, targetSize, type Area, type Format, type Shape, type Size } from '../lib/fit.ts';
 
 export interface Settings { format: Format; shape: Shape; most: number | null; background: string }
 export type FitRequest =
   | { type: 'open'; id: number; file: Blob; maxPixels: number }
-  | { type: 'make'; id: number; ticket: number; file: Blob; settings: Settings };
+  | { type: 'make'; id: number; ticket: number; file: Blob; crop: Area | null; settings: Settings };
 export interface FitResult extends Size { blob: Blob; quality: number | null; shrunk: boolean }
 export type FitResponse =
   | { type: 'hello'; webp: boolean }
@@ -40,10 +40,9 @@ const context = (w: number, h: number) => {
 };
 
 /** Draws the wanted part at the new size. Big steps down go by halves, which keeps fine lines from breaking up. */
-function draw(bitmap: ImageBitmap | OffscreenCanvas, target: Size, background: string | null): OffscreenCanvas {
-  const c = cropFor(bitmap, target);
+function draw(bitmap: ImageBitmap | OffscreenCanvas, target: Size, background: string | null, part: Area = cropFor(bitmap, target)): OffscreenCanvas {
   let from: ImageBitmap | OffscreenCanvas = bitmap;
-  let { x, y, width, height } = c;
+  let { x, y, width, height } = part;
   while (width > target.width * 2 && height > target.height * 2) {
     const w = Math.round(width / 2);
     const h = Math.round(height / 2);
@@ -106,15 +105,14 @@ function share(request: Omit<EnlargeRequest, 'tops'>, lanes: number, put: (s: St
 /** The last enlarged picture, because another format or file size needs the same pixels. */
 let large: { key: string; canvas: OffscreenCanvas } | null = null;
 
-async function enlarged(id: number, bitmap: ImageBitmap, target: Size, background: string | null, ticket: number): Promise<OffscreenCanvas> {
-  const key = [id, target.width, target.height, background].join();
+async function enlarged(id: number, bitmap: ImageBitmap, area: Area, target: Size, background: string | null, ticket: number): Promise<OffscreenCanvas> {
+  const key = [id, area.x, area.y, area.width, area.height, target.width, target.height, background].join();
   if (large?.key === key) return large.canvas;
   large = null;
   const source = context(bitmap.width, bitmap.height);
   source.drawImage(bitmap, 0, 0);
   const pixels = source.getImageData(0, 0, bitmap.width, bitmap.height);
   const ctx = context(target.width, target.height);
-  const area = cropFor(bitmap, target);
   let rows = 0;
   const put = (strip: Strip) => {
     ctx.putImageData(new ImageData(strip.data, target.width, strip.height), 0, strip.y);
@@ -150,24 +148,25 @@ async function handle(m: FitRequest) {
     if (newest !== m.ticket) return;
     const { settings } = m;
     const bitmap = await decode(m.id, m.file);
-    const target = targetSize(bitmap, settings.shape);
+    const kept = m.crop ?? bitmap;
+    const target = targetSize(kept, settings.shape);
     if (target.width * target.height > maxPixels * 1.01) return post({ type: 'failed', id: m.id, ticket: m.ticket, why: 'too-large' });
     const background = settings.format === 'jpeg' && isClear(bitmap) ? settings.background : null;
-    const area = cropFor(bitmap, target);
-    const base = target.width > area.width || target.height > area.height ? await enlarged(m.id, bitmap, target, background, m.ticket) : bitmap;
+    const area = partFor(bitmap, m.crop, target);
+    const base = target.width > area.width || target.height > area.height ? await enlarged(m.id, bitmap, area, target, background, m.ticket) : bitmap;
     let drawn: { width: number; height: number; canvas: OffscreenCanvas } | null = null;
     const encode = async (size: Size, quality: number) => {
       await pause(m.ticket);
       if (drawn?.width !== size.width || drawn.height !== size.height) {
         const same = base !== bitmap && size.width === target.width && size.height === target.height;
-        drawn = { ...size, canvas: same ? (base as OffscreenCanvas) : draw(base, size, background) };
+        drawn = { ...size, canvas: same ? (base as OffscreenCanvas) : draw(base, size, background, base === bitmap ? area : undefined) };
       }
       return drawn.canvas.convertToBlob({ type: `image/${settings.format}`, quality });
     };
     const lossy = settings.format !== 'png';
     const { size } = m.file;
     // Saving a JPG as a JPG again must not make it heavier than it was
-    const again = lossy && m.file.type === `image/${settings.format}` && target.width <= bitmap.width && target.height <= bitmap.height && size < (settings.most ?? Infinity);
+    const again = lossy && m.file.type === `image/${settings.format}` && target.width <= kept.width && target.height <= kept.height && size < (settings.most ?? Infinity);
     let made = again ? await squeeze(encode, target, size, lossy) : null;
     if (!made || made.shrunk) made = await squeeze(encode, target, settings.most, lossy);
     if (!made) return post({ type: 'failed', id: m.id, ticket: m.ticket, why: 'too-tight' });

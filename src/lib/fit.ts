@@ -1,6 +1,8 @@
 // The sums behind the image tool. No DOM, so it runs in the worker, on the page and in tests.
 export type Format = 'jpeg' | 'png' | 'webp';
 export interface Size { width: number; height: number }
+/** A part of a picture, in its pixels. */
+export interface Area extends Size { x: number; y: number }
 
 /** What the visitor asked for. It is applied to every picture, whatever its own size. */
 export type Shape =
@@ -25,13 +27,42 @@ export function targetSize(own: Size, shape: Shape): Size {
 export const mostTimes = (own: Size, pixels: number): number => Math.max(1, Math.min(LONGEST / own.width, LONGEST / own.height, Math.sqrt(pixels / (own.width * own.height))));
 
 /** The middle part of the picture that has the shape of the target. Pictures are cropped, never stretched. */
-export function cropFor(own: Size, target: Size): { x: number; y: number; width: number; height: number } {
+export function cropFor(own: Size, target: Size): Area {
   const wanted = target.width / target.height;
   // Rounding to whole pixels must not shave off a sliver
   if (Math.abs(own.width / wanted - own.height) < 1 || Math.abs(own.height * wanted - own.width) < 1) return { x: 0, y: 0, width: own.width, height: own.height };
   const width = Math.min(own.width, own.height * wanted);
   const height = Math.min(own.height, own.width / wanted);
   return { x: (own.width - width) / 2, y: (own.height - height) / 2, width, height };
+}
+
+/** The part of a picture that ends up in the target, when only `crop` of it is kept. */
+export function partFor(own: Size, crop: Area | null, target: Size): Area {
+  const part = cropFor(crop ?? own, target);
+  return crop ? { ...part, x: part.x + crop.x, y: part.y + crop.y } : part;
+}
+
+/** The largest part with these proportions, from the middle. Null when that is the whole picture. */
+export function centred(own: Size, ratio: number): Area | null {
+  const width = Math.min(own.width, Math.round(own.height * ratio));
+  const height = Math.min(own.height, Math.round(own.width / ratio));
+  if (width === own.width && height === own.height) return null;
+  return { x: Math.floor((own.width - width) / 2), y: Math.floor((own.height - height) / 2), width, height };
+}
+
+export type Edge = 'left' | 'right' | 'top' | 'bottom';
+const LEAST = 16;
+
+/** Moves the named edges of an area by so many pixels, within the picture. The other edges stay where they are. */
+export function moveEdges(area: Area, edges: readonly Edge[], dx: number, dy: number, own: Size): Area {
+  const clamp = (v: number, low: number, high: number) => Math.round(Math.max(low, Math.min(high, v)));
+  let [left, top, right, bottom] = [area.x, area.y, area.x + area.width, area.y + area.height];
+  const [w, h] = [Math.min(LEAST, own.width), Math.min(LEAST, own.height)];
+  if (edges.includes('left')) left = clamp(left + dx, 0, right - w);
+  if (edges.includes('right')) right = clamp(right + dx, left + w, own.width);
+  if (edges.includes('top')) top = clamp(top + dy, 0, bottom - h);
+  if (edges.includes('bottom')) bottom = clamp(bottom + dy, top + h, own.height);
+  return { x: left, y: top, width: right - left, height: bottom - top };
 }
 
 export const BEST = 0.92;
