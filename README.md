@@ -97,7 +97,7 @@ Gemini's logo is a see-through layer of white. Fleck knows how strong that white
 - **Pictures:** finds the main subject and follows its edge, down to fur and railings.
 - **Green and blue screens,** in pictures and videos. Fleck finds the colour itself, or you pick it.
 - **Clear, a colour or your own picture** behind it. Clear pictures are PNG files, clear videos are WebM.
-- **Fix it by hand** with a brush that keeps or erases.
+- **Fix it by hand** with a brush that brings parts back or erases them, zoomed in as far as you need.
 
 ## The AI upscaler
 

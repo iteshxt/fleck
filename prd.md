@@ -137,7 +137,7 @@ Its own page at `/images`, for the small jobs around a picture. It shares the st
 - **Green and blue screens:** found by themselves when the edges of the picture are one strong, even colour. The colour can be picked and the strength changed. No model is loaded for this.
 - **Videos** need a screen. Fleck shows one frame first, so that everything can be set before the whole video is made. The sound is kept.
 - **Behind the subject:** clear, a colour, or the visitor's own picture. Clear results are PNG or WebM, the others JPEG or MP4.
-- **Fix by hand:** a brush that keeps or erases, with undo.
+- **Fix by hand:** a brush that brings parts back or erases them, with undo. The picture can be enlarged up to 12 times for fine work.
 - One file at a time. Results can go on to the image tool.
 - Limits it states or shows: pictures need one main subject, and thin cables or small gaps may need the brush.
 - The example on the page is made by the tool itself, never by hand.

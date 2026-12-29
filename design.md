@@ -203,6 +203,7 @@ Everything shown there is real: made by the tool itself, or measured. The number
 - A cut-out has no frame, box or chequered pattern: the page itself shows through.
 - The settings are a sentence here too: "Take away the background, leave it clear."
 - While fixing by hand, what was taken away stays faintly visible so it can be found again. The brush is a ring, dashed when it erases. It waits in the middle of the picture while the pointer is elsewhere, so its size can be seen while the slider moves. A short line on the picture says to paint, until the first stroke.
+- **Zoom** sits on the picture's upper right: the wheel, two fingers, the buttons, or + − 0. The brush keeps its size on the screen, so closer means finer. "Move" appears once there is something to move; the space bar and the middle button do the same.
 
 ### Image tool
 
