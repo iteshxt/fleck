@@ -25,23 +25,25 @@ test('enlarges the guinea pig as the example shows, without asking anyone else',
   await page.goto('/ai-upscaler');
   await page.getByRole('button', { name: 'Sharpen the guinea pig' }).click();
   await ready(page);
-  await expect(page.getByText('336 × 189 becomes 1344 × 756')).toBeVisible();
+  await expect(page.getByText('544 × 306 becomes 2176 × 1224')).toBeVisible();
   const { name, bytes } = await download(page);
   expect(name).toBe('guinea-pig-fleck.jpg');
   // The example on the page is this very result, so the two have to agree
   const far = await page.evaluate(async (list) => {
+    // The example is kept a little smaller, so both are compared at the same size
     const pixels = async (b: Blob) => {
       const p = await createImageBitmap(b);
-      const ctx = new OffscreenCanvas(p.width, p.height).getContext('2d')!;
-      ctx.drawImage(p, 0, 0);
-      return ctx.getImageData(0, 0, p.width, p.height);
+      const ctx = new OffscreenCanvas(816, 459).getContext('2d')!;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(p, 0, 0, 816, 459);
+      return Object.assign(ctx.getImageData(0, 0, 816, 459), { full: [p.width, p.height] });
     };
-    const [a, b] = [await pixels(new Blob([new Uint8Array(list)])), await pixels(await (await fetch('/guinea-pig-large.webp')).blob())];
+    const [a, b] = [await pixels(new Blob([new Uint8Array(list)])), await pixels(await (await fetch('/creation-large.webp')).blob())];
     let sum = 0;
     for (let i = 0; i < a.data.length; i++) sum += Math.abs(a.data[i]! - b.data[i]!);
-    return { width: a.width, height: a.height, off: sum / a.data.length };
+    return { full: a.full, off: sum / a.data.length };
   }, [...bytes]);
-  expect(far).toMatchObject({ width: 1344, height: 756 });
+  expect(far.full).toEqual([2176, 1224]);
   expect(far.off).toBeLessThan(3);
   expect(asked.filter((u) => !/^(http:\/\/127\.0\.0\.1:4310|blob:http:\/\/127\.0\.0\.1:4310|data:)/.test(u))).toEqual([]);
   expect(errors).toEqual([]);
@@ -76,7 +78,7 @@ test('the line and the view can be moved', async ({ page }) => {
   await expect(line).toHaveAttribute('aria-valuenow', '50');
   await line.press('ArrowRight');
   await expect(line).toHaveAttribute('aria-valuenow', '55');
-  const picture = page.getByRole('img', { name: /guinea-pig\.jpg at 1344 by 756/ });
+  const picture = page.getByRole('img', { name: /guinea-pig\.jpg at 2176 by 1224/ });
   // Both sides are there, the one before and the one after
   const solid = () => picture.evaluate((c: HTMLCanvasElement) => [0.2, 0.8].map((x) => c.getContext('2d')!.getImageData(c.width * x, c.height / 2, 1, 1).data[3]));
   await expect.poll(solid).toEqual([255, 255]);

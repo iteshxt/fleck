@@ -20,14 +20,14 @@ export function Demo({ show, className }: { show: 'logo' | 'images' | 'backgroun
       )}
       {show === 'images' && (
         <>
-          <SoftImage src="/lighthouse-clean.webp" preview={PREVIEWS.lighthouse} alt="" loading="lazy" />
+          <SoftImage src="/train-clean.webp" preview={PREVIEWS.train} alt="" loading="lazy" />
           <span className={styles.corner}><Mark dots={22} /></span>
         </>
       )}
       {show === 'ai-upscaler' && (
         <div className={styles.lens}>
-          <SoftImage src="/guinea-pig-small.jpg" preview={PREVIEWS.guineaPig} alt="" loading="lazy" />
-          <div className={styles.sharp}><SoftImage src="/guinea-pig-large.webp" preview={PREVIEWS.guineaPig} alt="" loading="lazy" /></div>
+          <SoftImage src="/creation-small.jpg" preview={PREVIEWS.creation} alt="" loading="lazy" />
+          <div className={styles.sharp}><SoftImage src="/creation-large.webp" preview={PREVIEWS.creation} alt="" loading="lazy" /></div>
           <i className={styles.edge} />
         </div>
       )}

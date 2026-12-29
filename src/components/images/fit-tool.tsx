@@ -85,7 +85,7 @@ export function FitTool() {
   useEffect(() => {
     if (items.length) return;
     let gone = false;
-    void fetch('/lighthouse-clean.webp').then((r) => r.blob()).then((b) => !gone && bench.add([new File([b], 'lighthouse.webp', { type: 'image/webp' })], true)).catch(() => {});
+    void fetch('/train-clean.webp').then((r) => r.blob()).then((b) => !gone && bench.add([new File([b], 'train.webp', { type: 'image/webp' })], true)).catch(() => {});
     return () => void (gone = true);
   }, [items.length]);
 

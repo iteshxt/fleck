@@ -33,7 +33,7 @@ export interface Bench {
   notice: string | null;
 }
 
-const SAMPLE: Settings = { format: 'jpeg', shape: { kind: 'percent', value: 100 }, most: 60_000, background: '#ffffff' };
+const SAMPLE: Settings = { format: 'jpeg', shape: { kind: 'percent', value: 100 }, most: 150_000, background: '#ffffff' };
 const START: Bench = { items: [], active: 0, settings: SAMPLE, webp: true, working: false, enlarging: null, packing: null, notice: null };
 const PAUSE = 160;
 

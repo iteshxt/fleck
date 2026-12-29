@@ -58,7 +58,7 @@ export function UpscaleTool() {
     },
   };
   const choose = () => input.current?.click();
-  const trySample = async () => upscale.add([new File([await (await fetch('/guinea-pig-small.jpg')).blob()], 'guinea-pig.jpg', { type: 'image/jpeg' })]);
+  const trySample = async () => upscale.add([new File([await (await fetch('/creation-small.jpg')).blob()], 'guinea-pig.jpg', { type: 'image/jpeg' })]);
   const finished = async () => {
     const blob = await saveUpscaled(s);
     return new File([blob], cleanName(file!.name, blob.type), { type: blob.type });

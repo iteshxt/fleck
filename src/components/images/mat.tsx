@@ -78,7 +78,7 @@ export function FirstSight() {
   return (
     <div className={styles.mat}>
       <div className={`${styles.stage} ${styles.first}`}>
-        <div><SoftImage src="/lighthouse-clean.webp" preview={PREVIEWS.lighthouse} width="1344" height="756" fetchPriority="high" alt="A lighthouse on a cliff under an orange evening sky" /></div>
+        <div><SoftImage src="/train-clean.webp" preview={PREVIEWS.train} width="1344" height="756" fetchPriority="high" alt="Animals travelling on an old train, with a cat as the conductor" /></div>
       </div>
     </div>
   );

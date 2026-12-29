@@ -134,12 +134,12 @@ export function Compare({ before, after, width, height, spot, label }: Props) {
 
 /** The same for the example, which comes as two pictures. */
 export function Example() {
-  // Through the middle of the guinea pig's face
-  const [line, setLine] = useState(0.275);
+  // Between the two hands
+  const [line, setLine] = useState(0.365);
   return (
     <div className={styles.compare} style={{ '--line': `${line * 100}%` } as React.CSSProperties}>
-      <SoftImage src="/guinea-pig-small.jpg" preview={PREVIEWS.guineaPig} width="1344" height="756" fetchPriority="high" alt="A guinea pig reaching out for a hand in an old painting, blurry on the left side and sharp on the right" />
-      <div className={styles.top}><SoftImage src="/guinea-pig-large.webp" preview={PREVIEWS.guineaPig} width="1344" height="756" fetchPriority="high" alt="" /></div>
+      <SoftImage src="/creation-small.jpg" preview={PREVIEWS.creation} width="1344" height="756" fetchPriority="high" alt="A guinea pig in place of Adam in Michelangelo’s painting, blurry on the left side and sharp on the right" />
+      <div className={styles.top}><SoftImage src="/creation-large.webp" preview={PREVIEWS.creation} width="1344" height="756" fetchPriority="high" alt="" /></div>
       <p className={styles.side} data-shown={line > 0.16} aria-hidden="true">Before</p>
       <p className={styles.side} data-shown={line < 0.84} data-after aria-hidden="true">After</p>
       <Line at={line} onMove={setLine} />

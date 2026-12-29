@@ -130,7 +130,7 @@ test('the tools menu opens under the mouse, with a tap and with the keyboard', a
 
 test('the example has a logo only for the logo remover', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Try it with the lighthouse' }).click();
+  await page.getByRole('button', { name: 'Try it with the cat' }).click();
   await page.getByRole('button', { name: 'Take the logo off' }).click();
   await page.getByRole('button', { name: 'Clean it' }).click();
   await expect(page.locator('li[data-status]')).toContainText('Logo removed');

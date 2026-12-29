@@ -14,7 +14,7 @@ import styles from './landing.module.css';
 /** Sections that used to be on this page, for links from before the logo remover had its own. */
 const MOVED = ['#how', '#limits'];
 
-const fetchExample = async (url: string) => new File([await (await fetch(url)).blob()], 'lighthouse.webp', { type: 'image/webp' });
+const fetchExample = async (url: string) => new File([await (await fetch(url)).blob()], 'cat.webp', { type: 'image/webp' });
 
 /** Drop a file first, then say what to do with it. */
 export function Landing() {
@@ -53,7 +53,7 @@ export function Landing() {
   };
   const open = async (tool: Tool['id'], list = files) => {
     // The example has no logo here, but the logo remover needs one to take off
-    handOver(tool === 'logo' && list[0] === example.current ? [await fetchExample('/lighthouse.webp')] : list, tool);
+    handOver(tool === 'logo' && list[0] === example.current ? [await fetchExample('/cat.webp')] : list, tool);
     router.push(toolById(tool).path);
   };
 
@@ -83,7 +83,7 @@ export function Landing() {
 
   const choose = () => input.current?.click();
   const sample = async () => {
-    example.current = await fetchExample('/lighthouse-clean.webp');
+    example.current = await fetchExample('/cat-clean.webp');
     take([example.current]);
   };
   /** A file let go on a panel goes straight into that tool, if the two fit. */
@@ -120,7 +120,7 @@ export function Landing() {
         <div className={styles.bench}>
           <div className={styles.frame} data-seen={seen}>
             {!file || !url ? (
-              <SoftImage src="/lighthouse-clean.webp" preview={PREVIEWS.lighthouse} width="1344" height="756" alt="A lighthouse on a cliff under an orange evening sky" fetchPriority="high" />
+              <SoftImage src="/cat-clean.webp" preview={PREVIEWS.cat} width="1344" height="756" alt="A ginger cat riding a green bicycle through a park" fetchPriority="high" />
             ) : isVideo(file) ? (
               <video src={url} muted autoPlay loop playsInline aria-label={file.name} onLoadedMetadata={(e) => setShape(e.currentTarget.videoWidth / e.currentTarget.videoHeight || 16 / 9)} onError={() => setSeen(false)} />
             ) : (
@@ -150,7 +150,7 @@ export function Landing() {
           {notice ? <p className={styles.notice} role="status">{notice}</p> : file ? (
             <p><button type="button" className="text-button" onClick={choose}>Choose another file</button></p>
           ) : (
-            <p>Nothing to hand? <button type="button" className="text-button" onClick={sample}>Try it with the lighthouse</button></p>
+            <p>Nothing to hand? <button type="button" className="text-button" onClick={sample}>Try it with the cat</button></p>
           )}
         </div>
         <input ref={input} type="file" hidden multiple accept="image/*,video/mp4,video/quicktime" onChange={(e) => {

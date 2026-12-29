@@ -147,7 +147,7 @@ for (const path of ['/', '/logo-remover', '/images', '/background-remover', '/ai
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     open();
     // The image tool swaps the example for the working one, so there it is enough that a picture is on the mat
-    if (path === '/images') await expect(page.getByRole('img', { name: /lighthouse\.webp at/ })).toBeVisible();
+    if (path === '/images') await expect(page.getByRole('img', { name: /train\.webp at/ })).toBeVisible();
     else await expect(page.locator('main img[data-soft][data-seen]').first()).toHaveCount(1);
     expect(errors).toEqual([]);
   });
