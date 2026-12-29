@@ -11,7 +11,6 @@ const PARTS = [
   { name: 'React', licence: 'MIT', url: 'https://github.com/facebook/react', use: 'Runs the page.' },
   { name: 'fflate', licence: 'MIT', url: 'https://github.com/101arrowz/fflate', use: 'Packs images into a zip.' },
   { name: 'Familjen Grotesk', licence: 'SIL Open Font License 1.1', url: 'https://github.com/Familjen-Sthlm/Familjen-Grotesk', use: 'The typeface.' },
-  { name: 'Barlow', licence: 'SIL Open Font License 1.1', url: 'https://github.com/jpt/barlow', use: 'The typeface of the image tool.' },
 ];
 
 export default function Licences() {
