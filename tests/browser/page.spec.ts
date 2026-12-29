@@ -128,3 +128,27 @@ test('no script comes from an address that an older version of the site used', a
   expect(workers.length).toBeGreaterThan(0);
   for (const u of workers) expect(u).toContain(`/${assetFolder()}/_next/static/`);
 });
+
+for (const path of ['/', '/logo-remover', '/images', '/background-remover', '/ai-upscaler']) {
+  test(`${path} shows a soft example picture before anything else has loaded`, async ({ page }) => {
+    // Pictures and scripts are held back, as on a very slow connection
+    let open = () => {};
+    const gate = new Promise<void>((r) => (open = r));
+    await page.route(/\.(webp|jpg)$|\.js(\?|$)/, async (route) => {
+      await gate;
+      await route.continue();
+    });
+    await page.goto(path, { waitUntil: 'commit' });
+    const preview = page.locator('main img[data-preview]').first();
+    const picture = page.locator('main img[data-soft]').first();
+    await expect.poll(() => preview.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0 && i.clientWidth > 200)).toBe(true);
+    await expect(picture).toHaveCSS('opacity', '0');
+    const errors: string[] = [];
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    open();
+    // The image tool swaps the example for the working one, so there it is enough that a picture is on the mat
+    if (path === '/images') await expect(page.getByRole('img', { name: /lighthouse\.webp at/ })).toBeVisible();
+    else await expect(page.locator('main img[data-soft][data-seen]').first()).toHaveCount(1);
+    expect(errors).toEqual([]);
+  });
+}
