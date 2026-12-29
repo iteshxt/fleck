@@ -35,7 +35,7 @@
       ]
     },
     {
-      "source": "/_next/static/(.*)",
+      "source": "/:folder/_next/static/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

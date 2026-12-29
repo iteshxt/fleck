@@ -216,6 +216,7 @@ The phone numbers are cautious starting points. One real phone has passed with a
 
 - `output: 'export'`: no server functions, middleware or image optimiser.
 - Security headers come from `vercel.json`. The part that matters most is `connect-src 'self' blob:`: the browser refuses to send data to anyone else, which backs up the "nothing is uploaded" claim. It is a header, so it covers the workers too.
+- **Scripts live in a folder named after the headers** (`/a-…/_next/`, from `scripts/asset-folder.mjs`; `scripts/move-assets.mjs` moves them there after the build). Browsers keep scripts for a year together with the headers they came with, and refuse to start a kept worker that lacks the `Cross-Origin` ones. When those headers were added, every tool failed for people who had been here before. New headers now give every script a new address. Next's `deploymentId` would do the same, but then every step to another page reloads the site and loses the visitor's files.
 - Next's static pages contain small inline scripts that change with every build. `scripts/add-script-policy.mjs` runs after the build and gives each page a policy that allows exactly its own scripts.
 - Theme is set before first paint by a tiny inline script.
 - Speed budget: first load under 200 KB of compressed JavaScript; images use modern formats and fixed sizes.

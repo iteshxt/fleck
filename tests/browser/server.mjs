@@ -16,7 +16,7 @@ createServer((req, res) => {
   const start = range ? +range[1] : 0;
   const end = range?.[2] ? +range[2] : size - 1;
   // What may be kept for good, as in vercel.json
-  const kept = /^\/(runtime|models|_next\/static)\//.test(req.url);
+  const kept = /^\/(runtime|models|[^/]+\/_next\/static)\//.test(req.url);
   res.writeHead(file ? (range ? 206 : 200) : 404, {
     ...headers, ...(kept && { 'Cache-Control': 'public, max-age=31536000, immutable' }), 'Content-Type': TYPES[extname(found)] ?? 'application/octet-stream', 'Content-Length': end - start + 1, 'Accept-Ranges': 'bytes',
     ...(range && { 'Content-Range': `bytes ${start}-${end}/${size}` }),

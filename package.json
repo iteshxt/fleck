@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "node scripts/copy-runtime.mjs && next dev",
-    "build": "node scripts/copy-runtime.mjs && next build && node scripts/add-script-policy.mjs",
+    "build": "node scripts/copy-runtime.mjs && next build && node scripts/move-assets.mjs && node scripts/add-script-policy.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --test 'tests/unit/**/*.test.ts'",
     "test:browser": "playwright test"

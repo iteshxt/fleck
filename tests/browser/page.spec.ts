@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { assetFolder } from '../../scripts/asset-folder.mjs';
 
 const PAGES = ['/', '/logo-remover', '/images', '/background-remover', '/ai-upscaler', '/about', '/privacy', '/data', '/terms', '/licences'];
 
@@ -113,4 +114,17 @@ test('the logo leads to the top of the start page', async ({ page }) => {
   await logo.click();
   await atTop();
   await expect(page.locator('h1')).toHaveText('Edit pictures and videos without uploading them');
+});
+
+test('no script comes from an address that an older version of the site used', async ({ page }) => {
+  // A browser that kept a worker from before the headers changed refuses to start it, and then no tool works
+  const scripts: string[] = [];
+  page.on('response', (r) => /\/_next\/static\/.*\.js/.test(r.url()) && scripts.push(r.url()));
+  await page.goto('/logo-remover');
+  await page.locator('input[type=file]').first().setInputFiles('public/lighthouse.webp');
+  await page.getByRole('button', { name: 'Clean it' }).click();
+  await expect(page.locator('li[data-status]')).toHaveAttribute('data-status', 'done');
+  const workers = scripts.filter((u) => u.includes('worker'));
+  expect(workers.length).toBeGreaterThan(0);
+  for (const u of workers) expect(u).toContain(`/${assetFolder()}/_next/static/`);
 });
