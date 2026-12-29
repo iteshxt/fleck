@@ -191,6 +191,34 @@ test('keeps the scale when a resized picture is cropped', async ({ page }) => {
   await said(page, '540 × 360');
 });
 
+test('the corner and the sliders catch at their marks', async ({ page }) => {
+  await page.setInputFiles(input, await flag(page, 'flag.png'));
+  await said(page, '1200 × 800');
+  // A small slip leaves the original size alone, a real pull doesn't
+  await pull(page, 'Size of the picture', -7, -4);
+  await said(page, '1200 × 800');
+  await pull(page, 'Size of the picture', -60, -40);
+  await expect(word(page, 'Size')).not.toHaveText('1200 × 800');
+
+  await word(page, 'Size').click();
+  const slider = page.getByRole('slider', { name: 'Size compared with the original' });
+  const box = (await slider.boundingBox())!;
+  const at = (percent: number) => box.x + 16 + (box.width - 32) * ((Math.log2(percent / 100) + 2) / 4);
+  await page.mouse.move(at(75), box.y + box.height / 2);
+  await page.mouse.down();
+  for (const [near, exact] of [[52, 50], [97, 100], [205, 200]] as const) {
+    await page.mouse.move(at(near), box.y + box.height / 2, { steps: 4 });
+    await expect(slider).toHaveAttribute('aria-valuetext', `${exact}%`);
+  }
+  await page.mouse.move(at(145), box.y + box.height / 2, { steps: 4 });
+  await expect(slider).toHaveAttribute('aria-valuetext', /^14[3-7]%$/);
+  await page.mouse.up();
+  // Arrow keys are not held back
+  await page.getByRole('button', { name: 'Original', exact: true }).click();
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveAttribute('aria-valuetext', '101%');
+});
+
 test('crops a whole set to a common shape, and one of them by hand', async ({ page }) => {
   await page.setInputFiles(input, [await flag(page, 'one.png'), await picture(page, 'two.png', 'image/png', 500, 900)]);
   await word(page, 'Size').click();
