@@ -23,7 +23,7 @@ test('cleans a picture and saves it in the same format', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  await page.goto('/');
+  await page.goto('/logo-remover');
   await clean(page, PICTURE);
   await expect(rows(page).first()).toHaveAttribute('data-status', 'done');
   await expect(rows(page).first()).toContainText('Logo removed, file data cleared');
@@ -34,7 +34,7 @@ test('cleans a picture and saves it in the same format', async ({ page }) => {
 });
 
 test('says so when there is no logo', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/logo-remover');
   await clean(page, 'public/room.jpg');
   await expect(rows(page).first()).toContainText('No logo found', { timeout: 20_000 });
   await expect(page.getByRole('button', { name: 'Hold to see the original' })).toHaveCount(0);
@@ -42,7 +42,7 @@ test('says so when there is no logo', async ({ page }) => {
 
 test('packs several pictures into a zip', async ({ page }) => {
   const buffer = readFileSync(PICTURE);
-  await page.goto('/');
+  await page.goto('/logo-remover');
   await clean(page, ['a', 'b', 'c'].map((n) => ({ name: `${n}.webp`, mimeType: 'image/webp', buffer })));
   await expect(page.getByText('3 of 3 images ready')).toBeVisible({ timeout: 30_000 });
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download all' }).click()]);
@@ -50,14 +50,14 @@ test('packs several pictures into a zip', async ({ page }) => {
 });
 
 test('takes 20 pictures at most', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/logo-remover');
   await page.locator('input[type=file]').setInputFiles(Array.from({ length: 23 }, (_, i) => ({ name: `${i}.png`, mimeType: 'image/png', buffer: Buffer.from('x') })));
   await expect(rows(page)).toHaveCount(20);
   await expect(page.getByText('the first 20 were added')).toBeVisible();
 });
 
 test('explains files it cannot open', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/logo-remover');
   await clean(page, { name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('not a picture') });
   await expect(rows(page).first()).toContainText('This file could not be opened');
   await pick(page, { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
@@ -65,7 +65,7 @@ test('explains files it cannot open', async ({ page }) => {
 });
 
 test('cleans a video and shows real progress', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/logo-remover');
   // The clip is cleaned in well under a second, so write down every status instead of looking now and then
   await page.evaluate(() => {
     const said: string[] = [];
@@ -91,7 +91,7 @@ test('cleans a video and shows real progress', async ({ page }) => {
 });
 
 test('cancels a running video', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/logo-remover');
   await clean(page, CLIP);
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(rows(page).first()).toContainText('Cancelled');
@@ -99,7 +99,7 @@ test('cancels a running video', async ({ page }) => {
 
 test('tells people when the browser cannot save video', async ({ page }) => {
   await page.addInitScript(() => Reflect.deleteProperty(globalThis, 'VideoEncoder'));
-  await page.goto('/');
+  await page.goto('/logo-remover');
   await pick(page, CLIP);
   await expect(rows(page).first()).toContainText('Images work here');
   await expect(page.getByRole('button', { name: 'Clean it' })).toHaveCount(0);
@@ -107,7 +107,7 @@ test('tells people when the browser cannot save video', async ({ page }) => {
 
 test('sends nothing about the files anywhere', async ({ page, baseURL }) => {
   const seen = watchRequests(page);
-  await page.goto('/');
+  await page.goto('/logo-remover');
   await clean(page, { name: 'my-secret-picture.webp', mimeType: 'image/webp', buffer: readFileSync(PICTURE) });
   await expect(rows(page).first()).toHaveAttribute('data-status', 'done');
   await clean(page, { name: 'my-secret-video.mp4', mimeType: 'video/mp4', buffer: readFileSync(CLIP) });
@@ -121,7 +121,7 @@ test('sends nothing about the files anywhere', async ({ page, baseURL }) => {
 });
 
 test('keeps cleaning pictures without a connection', async ({ page, context }) => {
-  await page.goto('/');
+  await page.goto('/logo-remover');
   await clean(page, PICTURE);
   await expect(rows(page).first()).toHaveAttribute('data-status', 'done');
   await context.setOffline(true);
@@ -131,7 +131,7 @@ test('keeps cleaning pictures without a connection', async ({ page, context }) =
 });
 
 test('waits for the button before cleaning', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/logo-remover');
   await pick(page, ['a', 'b', 'c'].map((n) => ({ name: `${n}.webp`, mimeType: 'image/webp', buffer: readFileSync(PICTURE) })));
   await expect(page.getByText('3 images ready to clean')).toBeVisible();
   await page.waitForTimeout(800);
@@ -143,7 +143,7 @@ test('waits for the button before cleaning', async ({ page }) => {
 });
 
 test('nothing covers the visitor\'s own picture', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/logo-remover');
   await clean(page, PICTURE);
   await expect(rows(page).first()).toHaveAttribute('data-status', 'done');
   await page.waitForTimeout(900);

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const PAGES = ['/', '/images', '/about', '/privacy', '/data', '/terms', '/licences'];
+const PAGES = ['/', '/logo-remover', '/images', '/background-remover', '/ai-upscaler', '/video-upscaler', '/about', '/privacy', '/data', '/terms', '/licences'];
 
 for (const path of PAGES) {
   test(`${path} opens without errors and fits the screen`, async ({ page }) => {
@@ -64,7 +64,7 @@ test('starts in light and remembers dark', async ({ page }) => {
 });
 
 test('taking the white away works from the keyboard', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/logo-remover');
   const dial = page.getByLabel(/White taken away/);
   await dial.focus();
   await dial.press('End');
@@ -80,19 +80,19 @@ test('the price always goes back to zero', async ({ page }) => {
   await expect(price).toHaveValue('0');
 });
 
-test('the first screen fits the window exactly', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'Phones have their own proportions');
-  for (const [width, height] of [[1920, 961], [1536, 730], [1366, 625], [2560, 1300]] as const) {
-    await page.setViewportSize({ width, height });
-    await page.goto('/');
-    const size = await page.evaluate(() => {
-      const hero = document.querySelector('main')!.firstElementChild!;
-      return { hero: Math.round(hero.getBoundingClientRect().height), sideways: document.documentElement.scrollWidth - innerWidth };
-    });
-    expect(size, `${width}x${height}`).toEqual({ hero: height, sideways: expect.any(Number) });
-    expect(size.sideways).toBeLessThanOrEqual(0);
-  }
-});
+for (const path of ['/', '/logo-remover']) {
+  test(`the first screen of ${path} fits the window exactly`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Phones have their own proportions');
+    for (const [width, height] of [[1920, 961], [1536, 730], [1366, 625], [2560, 1300]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto(path);
+      const size = await page.evaluate(() => ({ hero: Math.round(document.querySelector('main section')!.getBoundingClientRect().height), sideways: document.documentElement.scrollWidth - innerWidth }));
+      expect(size.hero, `${width}x${height}`).toBe(height);
+      expect(size.sideways).toBeLessThanOrEqual(0);
+    }
+  });
+}
+
 
 test('the logo leads to the top of the start page', async ({ page }) => {
   const logo = page.locator('header').first().getByRole('link', { name: /^Fleck/ });
@@ -112,5 +112,5 @@ test('the logo leads to the top of the start page', async ({ page }) => {
   await page.evaluate(() => scrollTo({ top: 400, behavior: 'instant' }));
   await logo.click();
   await atTop();
-  await expect(page.locator('h1')).toHaveText('Take the Gemini logo off your pictures');
+  await expect(page.locator('h1')).toHaveText('Edit pictures and videos without uploading them');
 });
