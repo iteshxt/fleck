@@ -7,7 +7,7 @@ import { SizeBand } from '@/components/sections/size-band';
 import styles from './images.module.css';
 import { describe } from '@/lib/site';
 
-export const metadata = describe('/images', 'Resize, upscale and convert images', 'Make an image larger or smaller, crop it, turn JPG, PNG and WebP into each other, or get under a file size like 200 KB. Your images stay on your device.', 'images');
+export const metadata = describe('/images', 'Image resizer, cropper and converter', 'Make an image larger or smaller, crop it, turn JPG, PNG and WebP into each other, or get under a file size like 200 KB. Your images stay on your device.', 'images');
 
 const LIMITS = [
   { title: 'Make up detail', text: 'A picture made larger here stays sharp, but shows nothing the file doesn’t hold. If you want detail drawn in, use the AI upscaler.' },

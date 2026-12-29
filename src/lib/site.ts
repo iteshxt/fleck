@@ -3,15 +3,17 @@ import type { Metadata } from 'next';
 export const SITE = {
   name: 'Fleck',
   url: 'https://fleck-app.vercel.app',
-  description: 'Free tools for pictures and videos that work on your own device: remove the Gemini logo, resize, crop, upscale and convert. Nothing is uploaded.',
+  description: 'Free tools for pictures and videos that work on your own device: remove the Gemini logo or the background, upscale with AI, resize, crop and convert. Nothing is uploaded.',
   repo: 'https://github.com/iteshxt/fleck',
   author: 'https://github.com/iteshxt',
 } as const;
 
 const PREVIEWS = {
-  site: { url: '/preview-site.jpg', alt: 'Fleck: edit pictures and videos without uploading them' },
-  logo: { url: '/preview.jpg', alt: 'Fleck: take the Gemini logo off your pictures' },
-  images: { url: '/preview-images.jpg', alt: 'Fleck: resize, upscale and convert images' },
+  site: { url: '/share-start.jpg', alt: 'Fleck: edit pictures and videos without uploading them. A lighthouse at sunset' },
+  logo: { url: '/share-logo.jpg', alt: 'Fleck: take the Gemini logo off your pictures. A cat riding a bicycle' },
+  images: { url: '/share-images.jpg', alt: 'Fleck: resize, upscale and convert images. Animals on an old train' },
+  background: { url: '/share-background.jpg', alt: 'Fleck: remove the background. A red apple, cut out' },
+  upscaler: { url: '/share-upscaler.jpg', alt: 'Fleck: make small pictures large. A painting, blurry on one side and sharp on the other' },
 } as const;
 
 /** Title, description, and what a shared link shows. A page's preview replaces the site's as a whole, so all of it is set here. */

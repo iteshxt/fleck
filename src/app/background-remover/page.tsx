@@ -6,7 +6,7 @@ import { ScreenBand } from '@/components/sections/screen-band';
 import { Steps } from '@/components/sections/steps';
 import { describe } from '@/lib/site';
 
-export const metadata = describe('/background-remover', 'Remove the background from pictures and green screen videos', 'Cut out what matters in a picture, or take the green screen out of a picture or video. Save it clear or on a new background. It all happens on your device.', 'site');
+export const metadata = describe('/background-remover', 'Background remover for pictures and green screen videos', 'Cut out what matters in a picture, or take the green screen out of a picture or video. Save it clear or on a new background. It all happens on your device.', 'background');
 
 const LIMITS = [
   { title: 'Know what else you want', text: 'It keeps the one thing that stands out. If something else should stay, paint it back with the brush.' },

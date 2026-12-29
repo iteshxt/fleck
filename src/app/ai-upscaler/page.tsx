@@ -6,7 +6,7 @@ import { Steps } from '@/components/sections/steps';
 import { UpscaleTool } from '@/components/upscale/upscale-tool';
 import { describe } from '@/lib/site';
 
-export const metadata = describe('/ai-upscaler', 'AI image upscaler that runs on your device', 'Make small or blurry pictures 2 or 4 times larger. AI draws the missing detail in your own browser, so nothing is uploaded.', 'site');
+export const metadata = describe('/ai-upscaler', 'AI image upscaler that runs on your device', 'Make small or blurry pictures 2 or 4 times larger. AI draws the missing detail in your own browser, so nothing is uploaded.', 'upscaler');
 
 const LIMITS = [
   { title: 'Prove anything', text: 'New detail is drawn, not recovered. Don’t use it to read a number plate or to recognise someone.' },

@@ -6,7 +6,7 @@ import { Tool } from '@/components/tool';
 import { VideoSection } from '@/components/video-section';
 import { describe } from '@/lib/site';
 
-export const metadata = describe('/logo-remover', 'Take the Gemini logo off your pictures', 'Remove the visible Gemini logo from your images and videos, and clear hidden file data. It all happens on your device.', 'logo');
+export const metadata = describe('/logo-remover', 'Gemini logo remover for images and videos', 'Remove the visible Gemini logo from your images and videos, and clear hidden file data. It all happens on your device.', 'logo');
 
 const LIMITS = [
   { title: 'Rescue a badly compressed copy', text: 'Original downloads come out cleanest. Copies saved by chat apps can keep a faint trace, so use the original when you have it.' },
