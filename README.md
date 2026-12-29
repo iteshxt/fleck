@@ -69,6 +69,16 @@ Gemini's logo is a see-through layer of white. Fleck knows how strong that white
 
 <img src=".github/images/many-files.webp" alt="Three cleaned images in a list, with a button to download them all" width="100%">
 
+## The image tool
+
+[**Fleck's second page**](https://fleck-app.vercel.app/images) is a cutting mat for the small jobs around a picture. It works on your device too.
+
+<img src=".github/images/image-tool.webp" alt="A picture on a green cutting mat with rulers, and settings for format, pixels and file size" width="100%">
+
+- **Convert** between JPG, PNG and WebP.
+- **Resize** by pulling the corner, typing pixels or picking a percentage.
+- **Stay under a file size**, like 200 KB for an upload form. Fleck finds the best quality that fits.
+
 ## Features
 
 - **Nothing is uploaded.** Your device does all the work.
