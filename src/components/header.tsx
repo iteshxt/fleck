@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { TOOLS } from '@/lib/tools';
 import { Mark } from './mark';
 import { ThemeSwitch } from './theme-switch';
 import styles from './header.module.css';
@@ -12,7 +13,8 @@ export function Header() {
   const [gathered, setGathered] = useState(false);
   const [scattered, setScattered] = useState(false);
   const settle = useRef(0);
-  const images = usePathname() === '/images';
+  const path = usePathname();
+  const onTool = TOOLS.some((t) => t.path === path);
 
   useEffect(() => {
     let was = false;
@@ -56,17 +58,14 @@ export function Header() {
           Fleck
         </Link>
         <nav aria-label="Main" className={styles.nav}>
-          {images ? (
-            <>
-              <Link href="/">Logo remover</Link>
-              <Link href="/images" aria-current="page">Image tool</Link>
-            </>
+          {/* Tool pages lead to the other tools, everything else to the start page's sections */}
+          {onTool ? (
+            TOOLS.filter((t) => t.ready || t.path === path).map((t) => <Link key={t.id} href={t.path} aria-current={t.path === path ? 'page' : undefined}>{t.name}</Link>)
           ) : (
             <>
-              <Link href="/#how" className={styles.optional}>How it works</Link>
-              <Link href="/#limits" className={styles.optional}>Limits</Link>
+              <Link href="/#tools">Tools</Link>
               <Link href="/#price">Price</Link>
-              <Link href="/images">Image tool</Link>
+              <Link href="/about" className={styles.optional}>About me</Link>
             </>
           )}
           <ThemeSwitch />

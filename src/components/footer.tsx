@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { SITE } from '@/lib/site';
+import { TOOLS } from '@/lib/tools';
 import styles from './footer.module.css';
 
 export function Footer() {
@@ -12,13 +13,9 @@ export function Footer() {
             <p>Hi, I’m Itesh. I build things on my own, and I made Fleck because I wanted it for myself. The code is open, so you can read it, change it or run your own.</p>
           </div>
           <div>
-            <h3>Fleck</h3>
+            <h3>Tools</h3>
             <ul>
-              <li><Link href="/">Logo remover</Link></li>
-              <li><Link href="/images">Image tool</Link></li>
-              <li><Link href="/#how">How it works</Link></li>
-              <li><Link href="/#limits">Limits</Link></li>
-              <li><Link href="/#price">Price</Link></li>
+              {TOOLS.map((t) => <li key={t.id}><Link href={t.path}>{t.name}</Link>{!t.ready && <small>soon</small>}</li>)}
             </ul>
           </div>
           <div>

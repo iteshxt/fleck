@@ -6,6 +6,8 @@
 .note h2 { color: #eef2f4; font-size: 25px; letter-spacing: -0.03em; line-height: 1.2; }
 .columns h3 { margin-bottom: 6px; color: #eef2f4; font-size: 16px; font-weight: 600; }
 .columns li a { display: inline-block; padding: 5px 0; text-decoration: none; }
+.columns li { white-space: nowrap; }
+.columns li small { margin-left: 8px; color: #8d9ba6; font-size: 15px; }
 .columns li a:hover { color: #eef2f4; text-decoration: underline; }
 .fine { margin-top: 60px; font-size: 15px; text-wrap: pretty; }
 .giant {
