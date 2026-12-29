@@ -64,7 +64,14 @@ test('puts a colour behind, and fixes by hand', async ({ page }) => {
     await page.mouse.move(box.x + box.width * x + 6, box.y + box.height * y, { steps: 3 });
     await page.mouse.up();
   };
+  // It says what to do, and shows how large the brush is before anyone paints
+  await expect(page.getByText('Paint on the picture to bring parts back')).toBeVisible();
+  const ring = page.locator('i[data-waiting]');
+  await page.getByLabel('Brush size').fill('90');
+  await expect(ring).toHaveCSS('width', '90px');
+  await page.getByLabel('Brush size').fill('46');
   await stroke(0.06, 0.2);
+  await expect(page.getByText(/^Paint on the picture/)).toHaveCount(0);
   await page.getByRole('button', { name: 'Erase' }).click();
   await stroke(0.5, 0.7);
   await stroke(0.3, 0.4);

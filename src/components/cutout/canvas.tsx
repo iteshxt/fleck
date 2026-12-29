@@ -76,7 +76,7 @@ export function CutCanvas({ cut, strokes, behind, brush, onStroke, onPick, label
   /** What the base already holds, so that only new strokes are drawn */
   const held = useRef<{ cut: Cut | null; strokes: readonly Stroke[] }>({ cut: null, strokes: [] });
   const stroke = useRef<Stroke | null>(null);
-  const [at, setAt] = useState<{ x: number; y: number; r: number } | null>(null);
+  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   const k = Math.min(1, LONGEST / Math.max(cut.colours.width, cut.colours.height));
   const [w, h] = [Math.max(1, Math.round(cut.colours.width * k)), Math.max(1, Math.round(cut.colours.height * k))];
 
@@ -138,7 +138,7 @@ export function CutCanvas({ cut, strokes, behind, brush, onStroke, onPick, label
   const move = (e: PointerEvent<HTMLCanvasElement>) => {
     if (!brush) return;
     const p = place(e);
-    setAt({ x: p.left, y: p.top, r: brush.size / 2 });
+    setAt({ x: p.left, y: p.top });
     stroke.current?.points.push([p.x, p.y]);
   };
   const up = () => {
@@ -153,7 +153,9 @@ export function CutCanvas({ cut, strokes, behind, brush, onStroke, onPick, label
         ref={view} width={w} height={h} className={styles.canvas} role="img" aria-label={label} data-mode={onPick ? 'pick' : brush ? 'brush' : undefined}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={() => setAt(null)}
       />
-      {brush && at && <i className={styles.ring} data-keep={brush.keep} style={{ left: at.x - at.r, top: at.y - at.r, width: at.r * 2, height: at.r * 2 }} />}
+      {/* The brush waits in the middle while the pointer is elsewhere, so its size can be seen while it changes */}
+      {brush && <i className={styles.ring} data-keep={brush.keep} data-waiting={!at} style={{ left: at?.x ?? '50%', top: at?.y ?? '50%', width: brush.size, height: brush.size }} />}
+      {brush && !strokes.length && <p className={styles.hint} role="status">{brush.keep ? 'Paint on the picture to bring parts back' : 'Paint on the picture to erase parts'}</p>}
     </>
   );
 }

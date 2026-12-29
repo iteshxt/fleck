@@ -1,5 +1,7 @@
 .canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border-radius: inherit; }
 .canvas[data-mode='brush'] { cursor: none; touch-action: none; }
 .canvas[data-mode='pick'] { cursor: crosshair; }
-.ring { position: absolute; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--ink), inset 0 0 0 1px rgb(0 0 0 / 0.3); pointer-events: none; }
+.ring { position: absolute; transform: translate(-50%, -50%); border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--ink), inset 0 0 0 1px rgb(0 0 0 / 0.3); pointer-events: none; }
 .ring[data-keep='false'] { border-style: dashed; }
+.ring[data-waiting='true'] { background: rgb(255 255 255 / 0.3); }
+.hint { position: absolute; z-index: 2; bottom: 18px; left: 50%; width: max-content; max-width: calc(100% - 24px); padding: 9px 16px; border-radius: 10px; background: rgb(13 18 22 / 0.78); color: #eef2f4; font-size: 16px; line-height: 1.35; text-align: center; transform: translateX(-50%); pointer-events: none; }

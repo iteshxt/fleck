@@ -206,10 +206,10 @@ export function CutoutTool() {
           ) : brush ? (
             <>
               <div className={styles.modes} role="group" aria-label="Brush">
-                <button type="button" aria-pressed={brush.keep} onClick={() => setBrush({ ...brush, keep: true })}>Keep</button>
+                <button type="button" aria-pressed={brush.keep} onClick={() => setBrush({ ...brush, keep: true })}>Bring back</button>
                 <button type="button" aria-pressed={!brush.keep} onClick={() => setBrush({ ...brush, keep: false })}>Erase</button>
               </div>
-              <label className={styles.size}>Size<input type="range" min={8} max={140} value={brush.size} onChange={(e) => setBrush({ ...brush, size: Number(e.target.value) })} /></label>
+              <label className={styles.size}>Brush size<input type="range" min={8} max={140} value={brush.size} onChange={(e) => setBrush({ ...brush, size: Number(e.target.value) })} /></label>
               <button type="button" className="text-button" disabled={!strokes.length} onClick={() => setStrokes((all) => all.slice(0, -1))}>Undo</button>
               <button type="button" className={styles.go} onClick={() => setBrush(null)}>Done</button>
             </>
