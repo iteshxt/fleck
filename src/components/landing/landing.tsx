@@ -87,7 +87,7 @@ export function Landing() {
   /** A file let go on a panel goes straight into that tool, if the two fit. */
   const dropOn = (tool: Tool) => (e: DragEvent) => {
     const list = [...e.dataTransfer.files];
-    if (!tool.ready || !toolsFor(list).includes(tool.id)) return;
+    if (!toolsFor(list).includes(tool.id)) return;
     e.preventDefault();
     e.stopPropagation();
     setOver(false);
@@ -97,13 +97,12 @@ export function Landing() {
   const panel = (id: Tool['id'], className: string | undefined) => {
     const tool = toolById(id);
     return (
-      <Link key={id} href={tool.path} className={`${styles.panel} ${className}`} data-ready={tool.ready} onDrop={dropOn(tool)} draggable={false}>
+      <Link key={id} href={tool.path} className={`${styles.panel} ${className}`} data-panel onDrop={dropOn(tool)} draggable={false}>
         <div>
-          {!tool.ready && <span className={styles.soon}>Coming soon</span>}
           <h3>{tool.action}</h3>
           <p>{tool.text}</p>
         </div>
-        {(id === 'logo' || id === 'images' || id === 'background') && <Demo show={id} className={styles.art} />}
+        <Demo show={id} className={styles.art} />
       </Link>
     );
   };
@@ -140,7 +139,7 @@ export function Landing() {
               <>
                 <p className={styles.ask} id="ask" role="status">What should I do with {files.length > 1 ? `these ${files.length}` : 'it'}?</p>
                 <div className={styles.choices} role="group" aria-labelledby="ask">
-                  {TOOLS.filter((t) => t.ready && fits.includes(t.id)).map((t) => <button key={t.id} type="button" onClick={() => void open(t.id)}>{t.action}</button>)}
+                  {TOOLS.filter((t) => fits.includes(t.id)).map((t) => <button key={t.id} type="button" onClick={() => void open(t.id)}>{t.action}</button>)}
                 </div>
               </>
             )}
@@ -165,7 +164,7 @@ export function Landing() {
           {panel('logo', styles.logo)}
           {panel('images', styles.images)}
           {panel('background', styles.background)}
-          {panel('ai-upscaler', styles.plain)}
+          {panel('ai-upscaler', styles.upscaler)}
         </div>
       </section>
     </div>

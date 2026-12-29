@@ -15,7 +15,7 @@ export function Footer() {
           <div>
             <h3>Tools</h3>
             <ul>
-              {TOOLS.map((t) => <li key={t.id}><Link href={t.path}>{t.name}</Link>{!t.ready && <small>soon</small>}</li>)}
+              {TOOLS.map((t) => <li key={t.id}><Link href={t.path}>{t.name}</Link></li>)}
             </ul>
           </div>
           <div>

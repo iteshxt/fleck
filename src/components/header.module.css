@@ -47,7 +47,7 @@
 
 .header[data-gathered='true'] { padding-top: 14px; }
 .header[data-gathered='true'] .bar {
-  width: min(600px, 100% - 28px);
+  width: min(var(--pill, 600px), 100% - 28px);
   height: 58px;
   padding: 0 10px 0 20px;
   border-color: var(--line);
@@ -61,7 +61,9 @@
 }
 /* Too narrow for every tool: one menu for all of them */
 .nav .all { display: none; }
-@media (max-width: 620px) {
+@media (max-width: 860px) {
   .nav .tool { display: none; }
   .nav .all { display: block; }
 }
+.bar:has(.tool) { --pill: 800px; }
+@media (max-width: 860px) { .bar:has(.tool) { --pill: 600px; } }

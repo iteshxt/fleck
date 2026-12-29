@@ -63,7 +63,7 @@ export function Header() {
           {onTool ? (
             <>
               <ToolsMenu label="All tools" className={styles.all} />
-              {TOOLS.filter((t) => t.ready || t.path === path).map((t) => <Link key={t.id} href={t.path} aria-current={t.path === path ? 'page' : undefined} className={styles.tool}>{t.name}</Link>)}
+              {TOOLS.map((t) => <Link key={t.id} href={t.path} aria-current={t.path === path ? 'page' : undefined} className={styles.tool}>{t.name}</Link>)}
             </>
           ) : (
             <>

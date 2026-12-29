@@ -23,7 +23,7 @@ test('takes a picture to the logo remover, cleans it, and on to the image tool',
   const loads: string[] = [];
   page.on('request', (r) => r.isNavigationRequest() && loads.push(r.url()));
   await pick(page, PICTURE);
-  await expect(choices(page)).toHaveText(['Take the logo off', 'Resize and convert', 'Remove the background']);
+  await expect(choices(page)).toHaveText(['Take the logo off', 'Resize and convert', 'Remove the background', 'Upscale with AI']);
   await page.getByRole('button', { name: 'Take the logo off' }).click();
   await expect(page).toHaveURL(/\/logo-remover$/);
   await expect(page.locator('li[data-status]')).toContainText('lighthouse.webp');
@@ -63,13 +63,13 @@ test('offers only what works for the file', async ({ page }) => {
 
 test('a file let go on a panel goes straight into that tool', async ({ page }) => {
   await page.goto('/');
-  await drop(page, 'a[href="/images"][data-ready]', PICTURE, 'image/webp');
+  await drop(page, 'a[href="/images"][data-panel]', PICTURE, 'image/webp');
   await expect(page).toHaveURL(/\/images$/);
   await expect(page.getByRole('img', { name: /lighthouse\.webp at/ })).toBeVisible();
   await page.goto('/');
-  // Not ready yet, so the page asks instead
-  await drop(page, 'a[href="/ai-upscaler"][data-ready]', PICTURE, 'image/webp');
-  await expect(choices(page)).toHaveCount(3);
+  // The image tool can't do anything with a video, so the page asks instead
+  await drop(page, 'a[href="/images"][data-panel]', 'tests/browser/clip.mp4', 'video/mp4');
+  await expect(choices(page)).toHaveCount(2);
   await expect(page).toHaveURL(/\/$/);
 });
 

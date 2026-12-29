@@ -65,9 +65,9 @@ export function ToolsMenu({ label, className = '' }: { label: string; className?
         <ul>
           {TOOLS.map((t) => (
             <li key={t.id}>
-              <Link href={t.path} aria-current={t.path === path ? 'page' : undefined} data-soon={!t.ready} onClick={() => setOpen(false)}>
+              <Link href={t.path} aria-current={t.path === path ? 'page' : undefined} onClick={() => setOpen(false)}>
                 <span>{t.name}</span>
-                <small>{t.ready ? t.hint : 'Coming soon'}</small>
+                <small>{t.hint}</small>
               </Link>
             </li>
           ))}

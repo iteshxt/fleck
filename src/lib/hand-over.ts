@@ -4,6 +4,7 @@ import { bench } from './bench';
 import { cutout } from './cutout';
 import { kindOf, queue } from './jobs';
 import type { Tool } from './tools';
+import { upscale } from './upscale';
 
 /** Which tools can work with these files. */
 export function toolsFor(files: readonly File[]): Tool['id'][] {
@@ -11,6 +12,7 @@ export function toolsFor(files: readonly File[]): Tool['id'][] {
   if (files.some((f) => kindOf(f))) fits.push('logo');
   if (files.some(isPicture)) fits.push('images');
   if (files.some((f) => isPicture(f) || isVideo(f))) fits.push('background');
+  if (files.some(isPicture)) fits.push('ai-upscaler');
   return fits;
 }
 export const isPicture = (f: File) => f.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|avif|hei[cf])$/i.test(f.name);
@@ -20,6 +22,7 @@ export const isVideo = (f: File) => kindOf(f) === 'video';
 export function handOver(files: File[], tool: Tool['id']): void {
   if (tool === 'logo') queue.add(files);
   if (tool === 'background') cutout.add(files);
+  if (tool === 'ai-upscaler') upscale.add(files);
   if (tool === 'images') {
     bench.clear();
     bench.add(files);

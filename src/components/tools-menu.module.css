@@ -34,7 +34,6 @@
 .drop li a[aria-current] span { text-decoration: underline 2px var(--ember); text-underline-offset: 5px; }
 .drop span { font-size: 17px; font-weight: 600; line-height: 1.35; }
 .drop small { color: color-mix(in srgb, var(--ink) 60%, var(--soft)); font-size: 15px; line-height: 1.35; }
-.drop a[data-soon='true'] span { color: color-mix(in srgb, var(--ink) 60%, var(--soft)); }
 @media (max-width: 860px) {
   .drop { right: -54px; left: auto; transform: none; }
 }

@@ -56,8 +56,7 @@
 .panel h3 { font-size: clamp(27px, 1.9vw, 36px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.12; }
 .panel p { max-width: 42ch; margin-top: 8px; color: var(--soft); font-size: 18px; text-wrap: pretty; }
 .panel:focus-visible { outline-offset: 4px; }
-.page[data-over='true'] .panel[data-ready='true'] { box-shadow: 0 0 0 4px var(--ember); }
-.soon { display: inline-block; margin-bottom: 12px; padding: 2px 10px; border-radius: 8px; background: color-mix(in srgb, var(--soft) 17%, transparent); color: var(--soft); font-size: 15px; font-weight: 500; }
+.page[data-over='true'] .panel { box-shadow: 0 0 0 4px var(--ember); }
 .logo { --soft: var(--tide-text); grid-column: span 7; background: var(--tide); color: #eef2f4; }
 .logo .art { overflow: hidden; margin: 28px -36px 0; }
 .images { grid-column: span 5; background: linear-gradient(var(--ground) 1.5px, transparent 0) 0 34px / 46px 46px, linear-gradient(90deg, var(--ground) 1.5px, transparent 0) 34px 0 / 46px 46px, var(--shade); }
@@ -65,9 +64,15 @@
 .background { --soft: var(--sand-text); grid-column: span 7; background: var(--sand); }
 .background { min-height: 470px; }
 .background .art { position: absolute; right: -1%; bottom: -13%; width: 62%; }
-.plain { grid-column: span 5; align-content: center; grid-template-rows: auto; min-height: 205px; padding-bottom: 30px; box-shadow: inset 0 0 0 1.5px var(--line); }
+.upscaler { --soft: light-dark(#6d5364, #c9a9bb); grid-column: span 5; background: light-dark(#eadde5, #30242d); }
+.upscaler .art { overflow: hidden; margin: 28px -36px 0; }
 
 @media (hover: none) { .mouse { display: none; } }
+/* The question and four answers don't fit side by side */
+@media (max-width: 1120px) {
+  .hero[data-loaded='true'] .dock { flex-direction: column; gap: 8px; }
+  .dock .ask { padding: 4px 6px 0; }
+}
 @media (max-width: 860px) {
   .hero { --widest: calc(100vw - 40px); --frame: var(--widest); padding: 104px 20px 20px; gap: 26px; }
   .backdrop { width: 150vw; top: 56%; }
@@ -79,10 +84,9 @@
   .hero[data-loaded='true'] .dock { flex-direction: column; align-items: stretch; width: 100%; max-width: none; gap: 10px; }
   .dock .ask { padding: 6px 6px 0; text-align: center; }
   .choices { flex-direction: column; }
-  .logo, .images, .background, .plain { grid-column: 1 / -1; }
+  .logo, .images, .background, .upscaler { grid-column: 1 / -1; }
   .panel { min-height: 390px; padding: 28px 26px 0; border-radius: 26px; }
-  .logo .art { margin: 24px -26px 0; }
+  .logo .art, .upscaler .art { margin: 24px -26px 0; }
   .background { min-height: 460px; }
   .background .art { right: 3%; bottom: -9%; width: 94%; }
-  .plain { min-height: 0; padding-bottom: 28px; }
 }
