@@ -168,7 +168,8 @@ Every tool page is built like the start page, so Fleck stays one site however ma
   - Coming soon: the large logo, only partly filled in.
 - **Same parts:** header, colours, typeface, footer, one large object in the middle, the white bar on its lower edge with the only orange button, and one quiet line below.
 - **Same behaviour:** a sample to try, files dropped anywhere, nothing covering the visitor's picture, honest progress, and an introduction that makes room in short windows.
-- The header names the tools and underlines the page's own. On phones that one is left out.
+- The header names the tools and underlines the page's own. On phones one menu, "All tools", takes their place.
+- **The tools menu** lists every tool with a few words on what it does, and "Coming soon" where that is true. It opens under the mouse, and with a tap or the keyboard. On the start page and the text pages it is called "Tools".
 
 ### Start page
 

@@ -1,0 +1,20 @@
+.root { position: relative; }
+.button { display: flex; align-items: center; gap: 6px; padding: 10px 0; border: 0; background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
+.button svg { transition: transform 0.2s var(--ease); }
+.root[data-open='true'] .button svg { transform: rotate(180deg); }
+
+/* The space above the list belongs to it, so the mouse never leaves on the way down */
+.drop { position: absolute; z-index: 1; top: 100%; left: 50%; padding-top: 10px; visibility: hidden; opacity: 0; transform: translate(-50%, -6px); transition: opacity 0.15s, transform 0.2s var(--ease), visibility 0s 0.2s; }
+.root[data-open='true'] .drop { visibility: visible; opacity: 1; transform: translate(-50%, 0); transition-delay: 0s; }
+.drop ul { width: 268px; margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: 20px; background: var(--sheet); box-shadow: 0 24px 50px -22px rgb(20 26 31 / 0.5); list-style: none; }
+.drop li a { display: grid; gap: 1px; padding: 10px 14px; border-radius: 12px; font-weight: 400; text-decoration: none; }
+.drop li a:hover { background: var(--ground); text-decoration: none; }
+.drop li a[aria-current] { text-decoration: none; }
+.drop li a[aria-current] span { text-decoration: underline 2px var(--ember); text-underline-offset: 5px; }
+.drop span { font-size: 17px; font-weight: 600; line-height: 1.35; }
+.drop small { color: var(--soft); font-size: 15px; line-height: 1.35; }
+.drop a[data-soon='true'] span { color: var(--soft); }
+@media (max-width: 620px) {
+  .drop { right: -54px; left: auto; transform: translate(0, -6px); }
+  .root[data-open='true'] .drop { transform: none; }
+}

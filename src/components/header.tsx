@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { TOOLS } from '@/lib/tools';
 import { Mark } from './mark';
 import { ThemeSwitch } from './theme-switch';
+import { ToolsMenu } from './tools-menu';
 import styles from './header.module.css';
 
 /** Spans the page at the top and gathers into a pill once the page scrolls. */
@@ -61,12 +62,12 @@ export function Header() {
           {/* Tool pages lead to the other tools, everything else to the start page's sections */}
           {onTool ? (
             <>
-              <Link href="/#tools" className={styles.all}>All tools</Link>
+              <ToolsMenu label="All tools" className={styles.all} />
               {TOOLS.filter((t) => t.ready || t.path === path).map((t) => <Link key={t.id} href={t.path} aria-current={t.path === path ? 'page' : undefined} className={styles.tool}>{t.name}</Link>)}
             </>
           ) : (
             <>
-              <Link href="/#tools">Tools</Link>
+              <ToolsMenu label="Tools" />
               <Link href="/#price">Price</Link>
               <Link href="/about" className={styles.optional}>About me</Link>
             </>
