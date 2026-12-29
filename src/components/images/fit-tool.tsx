@@ -5,6 +5,7 @@ import { bench, type Item, type Problem } from '@/lib/bench';
 import { fromRule, LONGEST, mostTimes, sayBytes, targetSize, toRule, type Format, type Shape } from '@/lib/fit';
 import { getLimits, isHandheld } from '@/lib/limits';
 import { cleanName, saveBlob, zipFiles } from '@/lib/save';
+import { Backdrop } from '../backdrop';
 import { Mat } from './mat';
 import { NumberField } from './number-field';
 import { Word } from './word';
@@ -129,6 +130,7 @@ export function FitTool() {
 
   return (
     <section className={styles.tool} data-over={over} data-sample={sample} data-many={many} {...drag}>
+      <Backdrop className={styles.backdrop} progress={packing !== null ? packing / items.length : (enlarging ?? 0.5)} scattered={over} />
       <div className={styles.words}>
         <h1>Resize, upscale and convert images</h1>
         <p className="lead">Pull the corner, or change the words in the bar. Your images never leave your device.</p>
