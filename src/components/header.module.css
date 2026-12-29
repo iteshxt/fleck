@@ -24,15 +24,16 @@
 .brand { display: flex; align-items: center; gap: 11px; font-size: 25px; font-weight: 600; letter-spacing: -0.04em; text-decoration: none; }
 .mark { display: block; width: 32px; height: 32px; transition: width 0.5s var(--ease), height 0.5s var(--ease); }
 .nav { display: flex; align-items: center; gap: 28px; font-size: 16px; }
-.nav a { padding: 10px 0; text-decoration: none; }
+.nav a { padding: 10px 0; text-decoration: none; white-space: nowrap; }
 .nav a:hover { text-decoration: underline; }
+.nav a[aria-current] { font-weight: 600; text-decoration: underline 2px var(--ember); text-underline-offset: 7px; }
 
 .header[data-gathered='true'] { padding-top: 14px; }
 .header[data-gathered='true'] .bar {
   width: min(600px, 100% - 28px);
   height: 58px;
   padding: 0 10px 0 20px;
-  background: color-mix(in srgb, var(--sheet) var(--glass, 58%), transparent);
+  background: color-mix(in srgb, var(--sheet) 58%, transparent);
   /* Frosted glass. The plain one has to come last: the build keeps only the last of the two */
   -webkit-backdrop-filter: blur(18px) saturate(1.7);
   backdrop-filter: blur(18px) saturate(1.7);
@@ -45,3 +46,5 @@
   .nav { gap: 16px; }
   .optional { display: none; }
 }
+/* Too narrow for every link, and the page's own is the one to spare */
+@media (max-width: 480px) { .nav a[aria-current] { display: none; } }

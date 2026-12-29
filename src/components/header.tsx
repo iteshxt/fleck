@@ -57,7 +57,10 @@ export function Header() {
         </Link>
         <nav aria-label="Main" className={styles.nav}>
           {images ? (
-            <Link href="/">Logo remover</Link>
+            <>
+              <Link href="/">Logo remover</Link>
+              <Link href="/images" aria-current="page">Image tool</Link>
+            </>
           ) : (
             <>
               <Link href="/#how" className={styles.optional}>How it works</Link>
