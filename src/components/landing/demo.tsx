@@ -4,7 +4,7 @@ import styles from './demo.module.css';
 
 const BITS = Array.from({ length: 26 }, (_, i) => ({ '--turn': `${(i * 137.5) % 360}deg`, '--far': `${22 + ((i * 29) % 62)}px` }) as CSSProperties);
 
-/** The lighthouse, showing what a tool does to a picture. */
+/** A picture, showing what a tool does to it. */
 export function Demo({ show, className }: { show: 'logo' | 'images' | 'background'; className?: string }) {
   return (
     <div className={`${styles.demo} ${className}`} data-show={show} aria-hidden="true">
@@ -22,7 +22,7 @@ export function Demo({ show, className }: { show: 'logo' | 'images' | 'backgroun
           <span className={styles.corner}><Mark dots={22} /></span>
         </>
       )}
-      {show === 'background' && <img src="/tower-cutout.webp" alt="" loading="lazy" />}
+      {show === 'background' && <img src="/apple-cutout.webp" alt="" loading="lazy" />}
     </div>
   );
 }

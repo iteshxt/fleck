@@ -92,7 +92,7 @@ Gemini's logo is a see-through layer of white. Fleck knows how strong that white
 
 ## The background remover
 
-<img src=".github/images/background-remover.webp" alt="A lighthouse cut out of its picture, with lines moving outwards from its shape" width="100%">
+<img src=".github/images/background-remover.webp" alt="A red apple cut out of its picture, with lines moving outwards from its shape" width="100%">
 
 - **Pictures:** finds the main subject and follows its edge, down to fur and railings.
 - **Green and blue screens,** in pictures and videos. Fleck finds the colour itself, or you pick it.

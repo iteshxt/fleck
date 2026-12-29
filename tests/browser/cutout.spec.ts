@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 
-const TOWER = 'public/tower.webp';
+const APPLE = 'public/apple.webp';
 const GREEN = 'tests/browser/green.mp4';
 const pick = (page: Page, file: string | { name: string; mimeType: string; buffer: Buffer }) => page.locator('input[type=file]').first().setInputFiles(file);
 const ready = (page: Page) => expect(page.getByRole('button', { name: /^What goes behind/ })).toBeVisible({ timeout: 45_000 });
@@ -36,12 +36,12 @@ test('cuts a picture out and saves it clear, without asking anyone else', async 
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.context().on('request', (r) => asked.push(r.url()));
   await page.goto('/background-remover');
-  await pick(page, TOWER);
+  await pick(page, APPLE);
   await ready(page);
   const { name, bytes } = await download(page);
-  expect(name).toBe('tower-fleck.png');
-  const { width, height, at } = await look(page, bytes, [[0.05, 0.1], [0.95, 0.9], [0.5, 0.7], [0.5, 0.2]]);
-  expect([width, height]).toEqual([832, 468]);
+  expect(name).toBe('apple-fleck.png');
+  const { width, height, at } = await look(page, bytes, [[0.05, 0.1], [0.95, 0.9], [0.5, 0.7], [0.5, 0.4]]);
+  expect([width, height]).toEqual([620, 620]);
   expect(at.map((c) => c[3])).toEqual([0, 0, 255, 255]);
   expect(asked.filter((u) => !/^(http:\/\/127\.0\.0\.1:4310|blob:http:\/\/127\.0\.0\.1:4310|data:)/.test(u))).toEqual([]);
   expect(errors).toEqual([]);
@@ -49,7 +49,7 @@ test('cuts a picture out and saves it clear, without asking anyone else', async 
 
 test('puts a colour behind, and fixes by hand', async ({ page }) => {
   await page.goto('/background-remover');
-  await pick(page, TOWER);
+  await pick(page, APPLE);
   await ready(page);
   await page.getByRole('button', { name: /^What goes behind/ }).click();
   await page.getByRole('button', { name: 'black' }).click();
@@ -64,19 +64,19 @@ test('puts a colour behind, and fixes by hand', async ({ page }) => {
     await page.mouse.move(box.x + box.width * x + 6, box.y + box.height * y, { steps: 3 });
     await page.mouse.up();
   };
-  await stroke(0.85, 0.3);
+  await stroke(0.06, 0.2);
   await page.getByRole('button', { name: 'Erase' }).click();
   await stroke(0.5, 0.7);
-  await stroke(0.5, 0.2);
+  await stroke(0.3, 0.4);
   await page.getByRole('button', { name: 'Undo' }).click();
   await page.getByRole('button', { name: 'Done' }).click();
   const { name, bytes } = await download(page);
-  expect(name).toBe('tower-fleck.jpg');
-  const { at } = await look(page, bytes, [[0.05, 0.1], [0.85, 0.3], [0.5, 0.7], [0.5, 0.2]]);
+  expect(name).toBe('apple-fleck.jpg');
+  const { at } = await look(page, bytes, [[0.95, 0.9], [0.06, 0.2], [0.5, 0.7], [0.3, 0.4]]);
   const light = at.map((c) => (c[0]! + c[1]! + c[2]!) / 3);
   expect(light[0]).toBeLessThan(6);
-  expect(light[1], 'the sky was brought back').toBeGreaterThan(60);
-  expect(light[2], 'the wall was erased').toBeLessThan(6);
+  expect(light[1], 'the window was brought back').toBeGreaterThan(60);
+  expect(light[2], 'the apple was erased').toBeLessThan(6);
   expect(light[3], 'the last stroke was undone').toBeGreaterThan(30);
 });
 

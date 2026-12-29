@@ -173,7 +173,7 @@ Every tool page is built like the start page, so Fleck stays one site however ma
 ### Start page
 
 - The first screen is the frame of the tool pages. Once a file is in, the bar asks what to do with it.
-- Below it, every tool is a panel that shows what it does to the same lighthouse: Tide with the logo breaking into specks, the mat with the picture growing and shrinking, Sand with the sky gone. Panels differ in size and colour. Tools that aren't ready have a plain outline and the words "Coming soon".
+- Below it, every tool is a panel that shows what it does, the first two on the same lighthouse: Tide with the logo breaking into specks, the mat with the picture growing and shrinking, Sand with an apple cut out of its picture. Panels differ in size and colour. Tools that aren't ready have a plain outline and the words "Coming soon".
 - Then the promise about files, the price slider and the footer.
 
 ### Background remover

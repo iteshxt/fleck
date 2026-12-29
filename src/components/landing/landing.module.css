@@ -64,7 +64,7 @@
 .images .art { align-self: end; margin: 28px 22px 44px 0; }
 .background { --soft: var(--sand-text); grid-column: span 7; background: var(--sand); }
 .background { min-height: 470px; }
-.background .art { position: absolute; right: -14%; bottom: -5%; width: 92%; }
+.background .art { position: absolute; right: -1%; bottom: -13%; width: 62%; }
 .side { grid-column: span 5; display: grid; gap: 20px; }
 .plain { align-content: center; grid-template-rows: auto; min-height: 205px; padding-bottom: 30px; box-shadow: inset 0 0 0 1.5px var(--line); }
 
@@ -84,6 +84,6 @@
   .panel { min-height: 390px; padding: 28px 26px 0; border-radius: 26px; }
   .logo .art { margin: 24px -26px 0; }
   .background { min-height: 460px; }
-  .background .art { right: -22%; bottom: -3%; width: 128%; }
+  .background .art { right: 3%; bottom: -9%; width: 94%; }
   .plain { min-height: 0; padding-bottom: 28px; }
 }

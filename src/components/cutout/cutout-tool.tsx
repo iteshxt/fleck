@@ -43,13 +43,13 @@ function useSampleOutline(): Outline | null {
   useEffect(() => {
     const img = new Image();
     img.onload = () => {
-      const [w, h] = [144, 81];
+      const [w, h] = [120, 120];
       const ctx = Object.assign(document.createElement('canvas'), { width: w, height: h }).getContext('2d')!;
       ctx.drawImage(img, 0, 0, w, h);
       const { data } = ctx.getImageData(0, 0, w, h);
       setOutline({ data: Float32Array.from({ length: w * h }, (_, i) => data[i * 4 + 3]! / 255), width: w, height: h });
     };
-    img.src = '/tower-cutout.webp';
+    img.src = '/apple-cutout.webp';
   }, []);
   return outline;
 }
@@ -70,7 +70,8 @@ export function CutoutTool() {
   const frame = useRef<HTMLDivElement>(null);
   const { file, cut, behind, step, problem } = s;
   const busy = step !== null;
-  const shape = s.width ? s.width / s.height : 16 / 9;
+  // The example is a square picture
+  const shape = s.width ? s.width / s.height : file ? 16 / 9 : 1;
   const wantsColour = picking || problem === 'no-screen';
 
   // Strokes and modes belong to one picture
@@ -116,7 +117,7 @@ export function CutoutTool() {
     },
   };
   const choose = () => input.current?.click();
-  const trySample = async () => cutout.add([new File([await (await fetch('/tower.webp')).blob()], 'lighthouse.webp', { type: 'image/webp' })]);
+  const trySample = async () => cutout.add([new File([await (await fetch('/apple.webp')).blob()], 'apple.webp', { type: 'image/webp' })]);
   const finished = async () => {
     const blob = await save(cut!, strokes, behind);
     return new File([blob], cleanName(file!.name, blob.type), { type: blob.type });
@@ -155,9 +156,9 @@ export function CutoutTool() {
           {!file && (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className={styles.cut} src="/tower-cutout.webp" width="832" height="468" alt="A lighthouse, cut out of its picture" />
+              <img className={styles.cut} src="/apple-cutout.webp" width="620" height="620" alt="A red apple, cut out of its picture" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className={styles.sky} data-shown={holding} src="/tower.webp" width="832" height="468" alt="" />
+              <img className={styles.sky} data-shown={holding} src="/apple.webp" width="620" height="620" alt="" />
               <HoldButton className={styles.hold} holding={holding} onHold={setHolding} />
             </>
           )}
@@ -275,7 +276,7 @@ export function CutoutTool() {
       <div className={styles.below}>
         {(s.notice || (wantsColour && cut)) && <p className={styles.notice} role="status">{wantsColour && cut ? (problem === 'no-screen' ? PROBLEMS['no-screen'] : 'Click the screen colour in the picture.') : s.notice}</p>}
         {!file ? (
-          <p>Nothing to hand? <button type="button" className="text-button" onClick={trySample}>Cut out the lighthouse</button></p>
+          <p>Nothing to hand? <button type="button" className="text-button" onClick={trySample}>Cut out the apple</button></p>
         ) : (
           <p className={styles.choices}>
             {ready && !film && !brush && step !== 'filming' && <HoldButton className="text-button" holding={holding} onHold={setHolding} />}
