@@ -22,7 +22,7 @@ export function Demo({ show, className }: { show: 'logo' | 'images' | 'backgroun
           <span className={styles.corner}><Mark dots={22} /></span>
         </>
       )}
-      {show === 'background' && <img src="/lighthouse-cutout.webp" alt="" loading="lazy" />}
+      {show === 'background' && <img src="/tower-cutout.webp" alt="" loading="lazy" />}
     </div>
   );
 }
