@@ -12,6 +12,8 @@ import styles from './landing.module.css';
 /** Sections that used to be on this page, for links from before the logo remover had its own. */
 const MOVED = ['#how', '#limits'];
 
+const fetchExample = async (url: string) => new File([await (await fetch(url)).blob()], 'lighthouse.webp', { type: 'image/webp' });
+
 /** Drop a file first, then say what to do with it. */
 export function Landing() {
   const router = useRouter();
@@ -23,6 +25,7 @@ export function Landing() {
   const [notice, setNotice] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const hero = useRef<HTMLElement>(null);
+  const example = useRef<File | null>(null);
   const file = files[0];
   const fits = toolsFor(files);
 
@@ -46,8 +49,9 @@ export function Landing() {
     setFiles(good);
     if (scrollY > innerHeight / 2) hero.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
-  const open = (tool: Tool['id'], list = files) => {
-    handOver(list, tool);
+  const open = async (tool: Tool['id'], list = files) => {
+    // The example has no logo here, but the logo remover needs one to take off
+    handOver(tool === 'logo' && list[0] === example.current ? [await fetchExample('/lighthouse.webp')] : list, tool);
     router.push(toolById(tool).path);
   };
 
@@ -77,8 +81,8 @@ export function Landing() {
 
   const choose = () => input.current?.click();
   const sample = async () => {
-    const blob = await (await fetch('/lighthouse.webp')).blob();
-    take([new File([blob], 'lighthouse.webp', { type: 'image/webp' })]);
+    example.current = await fetchExample('/lighthouse-clean.webp');
+    take([example.current]);
   };
   /** A file let go on a panel goes straight into that tool, if the two fit. */
   const dropOn = (tool: Tool) => (e: DragEvent) => {
@@ -87,7 +91,7 @@ export function Landing() {
     e.preventDefault();
     e.stopPropagation();
     setOver(false);
-    open(tool.id, list);
+    void open(tool.id, list);
   };
 
   const panel = (id: Tool['id'], className: string | undefined) => {
@@ -116,7 +120,7 @@ export function Landing() {
           <div className={styles.frame} data-seen={seen}>
             {!file || !url ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src="/lighthouse.webp" width="1344" height="756" alt="A lighthouse on a cliff under an orange evening sky, with the Gemini logo in the corner" fetchPriority="high" />
+              <img src="/lighthouse-clean.webp" width="1344" height="756" alt="A lighthouse on a cliff under an orange evening sky" fetchPriority="high" />
             ) : isVideo(file) ? (
               <video src={url} muted autoPlay loop playsInline aria-label={file.name} onLoadedMetadata={(e) => setShape(e.currentTarget.videoWidth / e.currentTarget.videoHeight || 16 / 9)} onError={() => setSeen(false)} />
             ) : (
@@ -136,7 +140,7 @@ export function Landing() {
               <>
                 <p className={styles.ask} id="ask" role="status">What should I do with {files.length > 1 ? `these ${files.length}` : 'it'}?</p>
                 <div className={styles.choices} role="group" aria-labelledby="ask">
-                  {TOOLS.filter((t) => t.ready && fits.includes(t.id)).map((t) => <button key={t.id} type="button" onClick={() => open(t.id)}>{t.action}</button>)}
+                  {TOOLS.filter((t) => t.ready && fits.includes(t.id)).map((t) => <button key={t.id} type="button" onClick={() => void open(t.id)}>{t.action}</button>)}
                 </div>
               </>
             )}
