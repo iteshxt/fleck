@@ -10,6 +10,8 @@ const PARTS = [
   { name: 'Next.js', licence: 'MIT', url: 'https://github.com/vercel/next.js', use: 'Builds the site.' },
   { name: 'React', licence: 'MIT', url: 'https://github.com/facebook/react', use: 'Runs the page.' },
   { name: 'fflate', licence: 'MIT', url: 'https://github.com/101arrowz/fflate', use: 'Packs images into a zip.' },
+  { name: 'U²-Net', licence: 'Apache License 2.0', url: 'https://github.com/xuebinqin/U-2-Net', use: 'The small model that finds the subject in the background remover. Used unchanged, in the format published by rembg (MIT).' },
+  { name: 'ONNX Runtime Web', licence: 'MIT', url: 'https://github.com/microsoft/onnxruntime', use: 'Runs that model in the browser.' },
   { name: 'Familjen Grotesk', licence: 'SIL Open Font License 1.1', url: 'https://github.com/Familjen-Sthlm/Familjen-Grotesk', use: 'The typeface.' },
 ];
 

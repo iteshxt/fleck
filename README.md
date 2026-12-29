@@ -45,7 +45,7 @@ Most online tools want you to upload your file to someone else's server before t
 | --- | --- |
 | [**Logo remover**](https://fleck-app.vercel.app/logo-remover) | Takes the visible Gemini logo off images and videos, and clears hidden file data |
 | [**Image tool**](https://fleck-app.vercel.app/images) | Resizes, crops, upscales and converts, or gets an image under a file size |
-| Background remover | Coming soon, green screens included |
+| [**Background remover**](https://fleck-app.vercel.app/background-remover) | Cuts out the subject of a picture, and takes green screens out of pictures and videos |
 | AI upscaler, video upscaler | Coming soon |
 
 Tools work together: a picture that just lost its logo can go straight on to the image tool.
@@ -90,6 +90,15 @@ Gemini's logo is a see-through layer of white. Fleck knows how strong that white
 - **Upscale** by pulling the corner past the original size. The result is sharper than a plain stretch, without made-up detail.
 - **Stay under a file size**, like 200 KB for an upload form. Fleck finds the best quality that fits.
 
+## The background remover
+
+<img src=".github/images/background-remover.webp" alt="A lighthouse cut out of its picture, with lines moving outwards from its shape" width="100%">
+
+- **Pictures:** finds the main subject and follows its edge, down to fur and railings.
+- **Green and blue screens,** in pictures and videos. Fleck finds the colour itself, or you pick it.
+- **Clear, a colour or your own picture** behind it. Clear pictures are PNG files, clear videos are WebM.
+- **Fix it by hand** with a brush that keeps or erases.
+
 ## Features
 
 - **Nothing is uploaded.** Your device does all the work.
@@ -129,6 +138,7 @@ There are no accounts, no analytics, no ads and no cookies. Your files stay in y
 | Images | Fleck's own engine, measured from real Gemini files and working pixel by pixel |
 | Video | WebCodecs, built into the browser, with [Mediabunny](https://github.com/Vanilagy/mediabunny) for MP4 files |
 | Speed | Web Workers, so the page stays smooth while your files are cleaned |
+| Cutting out | [U²-Net](https://github.com/xuebinqin/U-2-Net) (small), run by [ONNX Runtime Web](https://github.com/microsoft/onnxruntime), with Fleck's own edge finding |
 | Servers | None |
 
 For the curious: the [product notes](prd.md), the [technical design](techspec.md) and the [visual design](design.md).

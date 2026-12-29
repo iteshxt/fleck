@@ -164,6 +164,7 @@ Every tool page is built like the start page, so Fleck stays one site however ma
   - Start page: the large moving logo.
   - Logo remover: the dots of a printed picture, calm in the middle and larger towards the edges, waving slowly. Cleaning wipes them away from left to right with the real progress, with an Ember band where the work is, until the page is clean.
   - Image tool: the mat.
+  - Background remover: lines that move outwards from the shape that was cut out, like ripples. While Fleck works they go faster. They take the shape of whatever the visitor cuts out.
   - Coming soon: the large logo, only partly filled in.
 - **Same parts:** header, colours, typeface, footer, one large object in the middle, the white bar on its lower edge with the only orange button, and one quiet line below.
 - **Same behaviour:** a sample to try, files dropped anywhere, nothing covering the visitor's picture, honest progress, and an introduction that makes room in short windows.
@@ -174,6 +175,12 @@ Every tool page is built like the start page, so Fleck stays one site however ma
 - The first screen is the frame of the tool pages. Once a file is in, the bar asks what to do with it.
 - Below it, every tool is a panel that shows what it does to the same lighthouse: Tide with the logo breaking into specks, the mat with the picture growing and shrinking, Sand with the sky gone. Panels differ in size and colour. Tools that aren't ready have a plain outline and the words "Coming soon".
 - Then the promise about files, the price slider and the footer.
+
+### Background remover
+
+- A cut-out has no frame, box or chequered pattern: the page itself shows through.
+- The settings are a sentence here too: "Take away the background, leave it clear."
+- While fixing by hand, what was taken away stays faintly visible so it can be found again. The brush is a ring, dashed when it erases.
 
 ### Image tool
 

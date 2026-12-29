@@ -38,8 +38,9 @@ src/
     image/             engine.ts, second-pass.ts
     video/             detect, mask, restore, rebuild, edge, plane
     enlarge/           enlarge.ts
+    cutout/            mask, refine, apply, key
     metadata/          PNG, JPEG, WebP and MP4 cleaning
-  workers/             image.worker.ts, video.worker.ts, fit.worker.ts, enlarge.worker.ts, protocol.ts, video/ (frames, encoder, colour)
+  workers/             image.worker.ts, video.worker.ts, fit.worker.ts, enlarge.worker.ts, cutout.worker.ts, protocol.ts, video/ (frames, encoder, colour)
   lib/                 job queue, limits, wording, download, zip, time left, logo shape
 tests/unit/            engine, metadata, time and saving tests (Node)
 tests/browser/         full runs in Chrome (Playwright)
@@ -108,7 +109,27 @@ Separate from the engines above: `src/lib/fit.ts` holds the sums, `src/workers/f
 - Every request has a ticket. A newer one makes the older one stop at its next step.
 - A browser that can't write WebP hands back a PNG without an error, so the worker tests this once and the page switches the option off.
 
-### 4.5 Moving files between pages
+### 4.5 Background remover
+
+Engine in `src/engine/cutout/`, worker `cutout.worker.ts`, state in `src/lib/cutout.ts`.
+
+**Finding the subject**
+
+1. The model (`u2netp`, 4.6 MB) sees the whole picture at 320 × 320.
+2. It looks again at only the part where it found something. Where the two answers differ, the surer one counts more. This closes holes and brings back parts the first look missed.
+3. Doubtful islands are dropped.
+4. A guided filter moves the rough mask to the picture's own edges. It is worked out on a copy of at most 1100 pixels and applied at full size.
+5. Along the edge, the subject's own colour replaces what shone through from behind.
+
+We compared it with a ten times larger model (`silueta`, 44 MB) on our samples. The small one was as good and kept more of the subject in two of them. On the development laptop a picture takes about 4 seconds.
+
+**Screens** need no model. A pixel is as clear as it is green (or blue), measured against the colour of the screen and the brightness of the pixel. Its share of green is then taken out of its colour. On a test picture with uneven light, noise and JPEG compression, 0.4% or less of the subject was lost and no screen was left. It takes about 8 ms for one megapixel. Skies and lawns are told apart by how pale or uneven they are.
+
+**Videos** go through Mediabunny frame by frame. Clear ones are VP9 in WebM with a separate alpha track, the others H.264 in MP4.
+
+**The runtime** is copied from the `onnxruntime-web` package into `public/runtime/` before every build and loaded outside the bundle, because it starts its own workers. About 7 MB are downloaded with the model, only when a picture is first cut out. It uses several cores only on pages cut off from other sites, so `vercel.json` sends the two `Cross-Origin` headers. Without them it still works, on one core.
+
+### 4.6 Moving files between pages
 
 `src/lib/tools.ts` lists every tool once: the menu, footer, start page and sitemap read it. Setting `ready` there is what opens a tool. `src/lib/hand-over.ts` puts files into a tool's list (`queue` or `bench`). Both lists live outside React, and links between pages don't load the site again, so the files are simply still there.
 

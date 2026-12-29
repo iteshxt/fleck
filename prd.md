@@ -11,7 +11,8 @@ Fleck is a free, open-source set of web tools for pictures and videos that work 
 | `/` | Start page: drop a file, then say what to do with it. Shows every tool |
 | `/logo-remover` | Removes the visible Gemini logo and clears file data (5.1 to 5.6) |
 | `/images` | Image tool (5.8) |
-| `/background-remover`, `/ai-upscaler`, `/video-upscaler` | Say "Coming soon" and lead to what works today |
+| `/background-remover` | Background remover (5.10) |
+| `/ai-upscaler`, `/video-upscaler` | Say "Coming soon" and lead to what works today |
 
 - **Address:** [fleck-app.vercel.app](https://fleck-app.vercel.app)
 - **Licence:** MIT
@@ -131,7 +132,18 @@ Its own page at `/images`, for the small jobs around a picture. It shares the st
 - Tools that don't exist yet are always marked "Coming soon", never offered for a file, and left out of the sitemap.
 - Old links to `/#how` and `/#limits` lead to the logo remover's page.
 
-### 5.10 Light and dark
+### 5.10 Background remover
+
+- **Pictures:** a small model finds the main subject. The result is shown right away and can be compared with the original.
+- **Green and blue screens:** found by themselves when the edges of the picture are one strong, even colour. The colour can be picked and the strength changed. No model is loaded for this.
+- **Videos** need a screen. Fleck shows one frame first, so that everything can be set before the whole video is made. The sound is kept.
+- **Behind the subject:** clear, a colour, or the visitor's own picture. Clear results are PNG or WebM, the others JPEG or MP4.
+- **Fix by hand:** a brush that keeps or erases, with undo.
+- One file at a time. Results can go on to the image tool.
+- Limits it states or shows: pictures need one main subject, and thin cables or small gaps may need the brush.
+- The example on the page is made by the tool itself, never by hand.
+
+### 5.11 Light and dark
 
 Everyone starts in light, whatever the device is set to. A switch in the header changes to dark, and the choice is remembered on that device for the next visit.
 
