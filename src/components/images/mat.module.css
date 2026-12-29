@@ -45,6 +45,7 @@
 .corner::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: var(--sheet); box-shadow: 0 0 0 1px var(--line), 0 5px 12px -3px rgb(20 26 31 / 0.35); transition: transform 0.25s var(--ease); }
 .corner svg { position: relative; width: 28px; height: 28px; color: var(--ink); transform: rotate(45deg); transition: transform 0.25s var(--ease); }
 .corner:hover::before, .sheet[data-pulled='true'] .corner::before { transform: scale(1.12); }
+.sheet[data-caught='true'] .corner::before { box-shadow: 0 0 0 3px var(--ember), 0 5px 12px -3px rgb(20 26 31 / 0.35); }
 .corner:hover svg, .sheet[data-pulled='true'] .corner svg { transform: rotate(45deg) scale(1.12); }
 
 .size { position: absolute; z-index: 2; right: 34px; bottom: 14px; padding: 5px 13px; border-radius: 10px; background: var(--ink); color: var(--ground); font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s; }

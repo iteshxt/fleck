@@ -8,18 +8,21 @@ import { cleanName, saveBlob, zipFiles } from '@/lib/save';
 import { Backdrop } from '../backdrop';
 import { Mat } from './mat';
 import { NumberField } from './number-field';
+import { SnapSlider } from './snap-slider';
 import { Word } from './word';
 import styles from './fit-tool.module.css';
 
 const FORMATS: [Format, string, string][] = [['jpeg', 'JPG', 'For photos'], ['png', 'PNG', 'For graphics'], ['webp', 'WebP', 'For the web']];
 const NAMES: Record<Format, string> = { jpeg: 'JPG', png: 'PNG', webp: 'WebP' };
 const PERCENTS = [25, 50, 100, 200, 400];
+const PERCENT_STOPS = PERCENTS.map((p) => Math.log2(p / 100));
 /** Common proportions, cut from the middle */
 const SHAPES: [number | null, string][] = [[null, 'Whole'], [1, 'Square'], [4 / 5, '4:5'], [16 / 9, '16:9'], [9 / 16, '9:16']];
 const WEIGHTS = [100_000, 200_000, 500_000, 1_000_000];
 /** Steps of the file size slider. After the last one comes a stop for any size. */
 const RULE = 300;
 const ANY = 330;
+const WEIGHT_STOPS = [...WEIGHTS.map((w) => toRule(w) * RULE), ANY];
 const PROBLEMS: Record<Problem, string> = {
   unreadable: 'This file could not be opened. Try a JPG, PNG or WebP.',
   'too-large': 'This picture is too large for this device. Try fewer pixels.',
@@ -192,14 +195,9 @@ export function FitTool() {
                       <NumberField label="Percent of the original" value={percent === null ? null : Math.round(percent)} most={Math.floor(times * 100)} onChange={(n) => n && setPercent(n)} onDone={close} />
                       <span>%</span>
                     </div>
-                    <input
-                      type="range" min={-2} max={2} step={0.01} aria-label="Size compared with the original" aria-valuetext={percent === null ? 'Cropped' : `${Math.round(percent)}%`}
-                      value={own && target ? Math.log2(target.width / own.width) : 0}
-                      onChange={(e) => {
-                        const v = Number(e.target.value);
-                        // The original size is easy to hit
-                        setPercent(Math.abs(v) < 0.06 ? 100 : tidy(2 ** v * 100));
-                      }}
+                    <SnapSlider
+                      label="Size compared with the original" says={percent === null ? 'Cropped' : `${Math.round(percent)}%`} min={-2} max={2} step={0.01} stops={PERCENT_STOPS}
+                      value={own && target ? Math.log2(percent === null ? target.width / own.width : percent / 100) : 0} onChange={(v) => setPercent(tidy(2 ** v * 100))}
                     />
                     <div className={styles.stops}>
                       {PERCENTS.map((p) => <button key={p} type="button" aria-pressed={percent === p} disabled={p > times * 100} onClick={() => setPercent(p)}>{p === 100 ? 'Original' : `${p}%`}</button>)}
@@ -246,10 +244,9 @@ export function FitTool() {
                       <NumberField label="Largest file size in KB" value={most === null ? null : Math.round(most / 1000)} most={100_000} placeholder="any" onChange={(n) => bench.change({ most: n ? n * 1000 : null })} onDone={close} />
                       <span>KB</span>
                     </div>
-                    <input
-                      type="range" min={0} max={ANY} aria-label="Largest file size" aria-valuetext={most === null ? 'Any size' : `Under ${sayBytes(most)}`}
-                      value={most === null ? ANY : Math.round(toRule(most) * RULE)}
-                      onChange={(e) => bench.change({ most: Number(e.target.value) > RULE ? null : fromRule(Number(e.target.value) / RULE) })}
+                    <SnapSlider
+                      label="Largest file size" says={most === null ? 'Any size' : `Under ${sayBytes(most)}`} min={0} max={ANY} step={0.5} stops={WEIGHT_STOPS}
+                      value={most === null ? ANY : toRule(most) * RULE} onChange={(v) => bench.change({ most: v > RULE ? null : fromRule(v / RULE) })}
                     />
                     <div className={styles.stops}>
                       {WEIGHTS.map((w) => <button key={w} type="button" aria-pressed={most === w} onClick={() => bench.change({ most: w })}>{sayBytes(w).replace('.0', '')}</button>)}

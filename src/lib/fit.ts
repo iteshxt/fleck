@@ -116,6 +116,19 @@ export function sayBytes(bytes: number): string {
   return `${(bytes / 1e6).toFixed(bytes < 9.95e6 ? 1 : 0)} MB`;
 }
 
+/**
+ * A catch, like the click of a dial. Within `hold` of a stop the value stays on it. From there to `reach` it moves
+ * slower and catches up, so nothing jumps and every value can still be reached.
+ */
+export function detent(value: number, stops: readonly number[], hold: number, reach: number): number {
+  for (const stop of stops) {
+    const off = Math.abs(value - stop);
+    if (off <= hold) return stop;
+    if (off < reach) return stop + (Math.sign(value - stop) * (off - hold) * reach) / (reach - hold);
+  }
+  return value;
+}
+
 /** Distance between numbers on a ruler: 1, 2 or 5 times a power of ten, at least `room` screen pixels apart. */
 export function rulerStep(scale: number, room: number): number {
   const least = room / scale;

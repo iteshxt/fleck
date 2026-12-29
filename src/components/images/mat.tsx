@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import type { Item } from '@/lib/bench';
-import { LONGEST, moveEdges, partFor, rulerStep, type Area, type Edge, type Size } from '@/lib/fit';
+import { detent, LONGEST, moveEdges, partFor, rulerStep, type Area, type Edge, type Size } from '@/lib/fit';
+import { tick } from '@/lib/tick';
 import { Mark } from '../mark';
 import styles from './mat.module.css';
 
@@ -66,6 +67,9 @@ const EDGES: { edges: Edge[]; name?: string }[] = [
 
 /** How fast the picture grows once the corner is pulled past the edge of the mat. */
 const STRETCH = 2.2;
+/** How many screen pixels the corner stays caught at the original size, and where it is free again. */
+const HOLD = 11;
+const REACH = 30;
 
 /** The picture on the mat, as large as it will be, with its lower right corner to pull at. */
 export function Mat({ item, target, free, background, busy, most, onResize, onCrop }: Props) {
@@ -105,6 +109,8 @@ export function Mat({ item, target, free, background, busy, most, onResize, onCr
   const scale = pull ? Math.min(pull.scale, fits) : fits;
   const place = box && box.width > 0 && box.height > 0 && extent && { ...box, left: Math.round(box.left + (box.width - extent.width * scale) / 2), top: Math.round(box.top + (box.height - extent.height * scale) / 2) };
 
+  /** The original size holds on to the corner a little. */
+  const caught = (side: number, original: number) => (pull ? detent(side, [original], HOLD / pull.scale, REACH / pull.scale) : side);
   const grow = (side: number, edge: number) => (side <= edge ? side : edge * Math.exp((side / edge - 1) * STRETCH));
   /** Keeps a wish within what the device can make, without changing its shape. */
   const resize = (width: number, height: number) => {
@@ -128,9 +134,11 @@ export function Mat({ item, target, free, background, busy, most, onResize, onCr
       // Follow the diagonal, so moving either way changes the size
       const slope = target.height / target.width;
       width = (width + height * slope) / (1 + slope * slope);
+      if (own) width = caught(width, own.width);
       width = grow(width, Math.min(pull.extent.width, pull.extent.height / slope));
       height = width * slope;
     } else {
+      if (own) [width, height] = [caught(width, own.width), caught(height, own.height)];
       width = grow(width, pull.extent.width);
       height = grow(height, pull.extent.height);
     }
@@ -152,6 +160,7 @@ export function Mat({ item, target, free, background, busy, most, onResize, onCr
 
   const times = own ? target.width / own.width : 1;
   const part = picture && partFor(picture, item.crop, target);
+  const original = pull !== null && own !== null && target.width === own.width && target.height === own.height;
   const larger = own !== null && (target.width > own.width || target.height > own.height);
   const full = { width: target.width * scale, height: target.height * scale };
   /** Screen pixels for one pixel of the original */
@@ -198,6 +207,13 @@ export function Mat({ item, target, free, background, busy, most, onResize, onCr
   };
   // One picture pixel per screen pixel, or larger when the picture on the mat is already that size
   const real = item.result ? Math.max(1, scale * 2) : 1;
+  // Felt once each time it catches, not when it is only picked up there
+  const was = useRef(original);
+  useEffect(() => {
+    if (original && !was.current && pull) tick();
+    was.current = original || pull === null;
+  }, [original, pull]);
+
   return (
     <div className={styles.mat}>
       {place && extent && own && <Print place={place} scale={scale} extent={extent} target={target} />}
@@ -212,6 +228,7 @@ export function Mat({ item, target, free, background, busy, most, onResize, onCr
             className={styles.sheet}
             data-pulled={pull !== null || cut !== null}
             data-busy={busy}
+            data-caught={original}
             style={{ left: place.left - box.left + moved.x, top: place.top - box.top + moved.y, width: shown.width, height: shown.height, background: background ?? undefined } as CSSProperties}
           >
             {/* The original stands in until the finished picture is there, so a change shows at once */}
@@ -247,7 +264,7 @@ export function Mat({ item, target, free, background, busy, most, onResize, onCr
               <Mark dots={22} />
             </button>
             {/* Only while the size is being changed; at rest the sentence says it */}
-            <span className={styles.size} aria-hidden="true">{result.width} × {result.height}{times > 1.005 && !free && !cut && `, ${times.toFixed(times < 10 ? 1 : 0).replace('.0', '')}×`}</span>
+            <span className={styles.size} aria-hidden="true">{result.width} × {result.height}{original && ', original size'}{times > 1.005 && !free && !cut && `, ${times.toFixed(times < 10 ? 1 : 0).replace('.0', '')}×`}</span>
             {loupe && item.result && (
               <div
                 className={styles.loupe} aria-hidden="true"

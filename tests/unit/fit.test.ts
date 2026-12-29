@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { centred, cropFor, fromRule, mostTimes, moveEdges, partFor, rulerStep, sayBytes, squeeze, targetSize, toRule, type Size } from '../../src/lib/fit.ts';
+import { centred, cropFor, detent, fromRule, mostTimes, moveEdges, partFor, rulerStep, sayBytes, squeeze, targetSize, toRule, type Size } from '../../src/lib/fit.ts';
 
 /** Stands in for an encoder: bytes grow with pixels and quality. */
 const encoder = (perPixel: number, lossy = true) => {
@@ -86,6 +86,21 @@ test('can only shrink a PNG', async () => {
 
 test('admits when nothing fits', async () => {
   assert.equal(await squeeze(async () => ({ size: 900 }), PICTURE, 100, true), null);
+});
+
+test('catches at a stop, then lets go without a jump', () => {
+  const at = (v: number) => detent(v, [0, 100], 4, 10);
+  assert.equal(at(3), 0);
+  assert.equal(at(-4), 0);
+  assert.equal(at(97), 100);
+  assert.equal(at(50), 50);
+  assert.equal(at(10), 10);
+  let before = at(-20);
+  for (let v = -20; v <= 120; v += 0.1) {
+    const now = at(v);
+    assert.ok(now >= before && now - before < 0.2, `a jump at ${v.toFixed(1)}`);
+    before = now;
+  }
 });
 
 test('writes sizes and rulers people can read', () => {
