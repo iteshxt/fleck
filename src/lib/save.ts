@@ -1,4 +1,4 @@
-const EXTENSIONS: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'video/mp4': 'mp4' };
+const EXTENSIONS: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'video/mp4': 'mp4', 'video/webm': 'webm' };
 
 /** "photo.png" becomes "photo-fleck.png". The extension follows what was really saved. A second round adds nothing. */
 export function cleanName(original: string, type: string): string {
