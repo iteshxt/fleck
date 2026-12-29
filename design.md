@@ -129,7 +129,7 @@ Nothing may cover the visitor's own picture, above all not the lower-right corne
 
 **About me.** A letter in the first person: one column, no headings or cards, projects as links inside the sentences, and a signature. The large logo floats beside it on wide windows.
 
-**Image tool.** A place of its own, with its own look; see section 10.
+**Image tool.** The same frame with other controls; see section 10.
 
 ## 7. Motion
 
@@ -156,24 +156,20 @@ To polish while building: the header's change of shape, the specks when several 
 - All sliders and "Hold to see the original" work from the keyboard.
 - The page works at 200% zoom and in both themes.
 
-## 10. The image tool: a cutting mat
+## 10. More tools, one language
 
-The page is the mat that people cut paper and photos on. The picture lies on it, and the printed rulers show its real pixels, so changing the size is something you can see and pull at. It shares the header, footer and logo with the rest of Fleck, and nothing else.
+Every tool page is built like the start page, so Fleck stays one site however many tools it gets. A new page changes the controls, not the look.
 
-| Name | Light | Dark | Used for |
-|---|---|---|---|
-| Mat | `#1D5A49` | `#17263F` | The whole page. Mats have two sides, so dark is the blue one |
-| Print | `#F3ECC0` | `#CFE0F5` | Grid, rulers, headings |
-| Cutter | `#F8D32A` | `#F8D32A` | The corner to pull and the one main button |
-| Paper | `#FFFFFF` | `#22344F` | The sheet with the settings |
-| Steel | `#D5DBDD` | `#9FADBD` | The file size ruler |
+- **Same parts:** header, colours, typeface, footer, one large object in the middle, the white bar on its lower edge with the only orange button, and one quiet line below.
+- **Same behaviour:** a sample to try, files dropped anywhere, nothing covering the visitor's picture, honest progress, and an introduction that makes room in short windows.
+- The header names the tools and underlines the page's own. On phones that one is left out.
 
-- **Type:** Barlow for words, Barlow Condensed for everything printed on a ruler.
-- **Corners are square.** Paper, picture and buttons are cut, not moulded. The main button has one corner cut off.
-- **The rulers are true.** Zero is the picture's upper left corner and the numbers are its pixels. A dashed line keeps the original size in view, on the mat around a smaller picture or on top of a larger one.
-- **Pulling past the original size zooms the mat out.** The picture fills the mat, and the numbers on the rulers grow instead.
-- **The percentage menu is a small card laid on the paper**: smaller, larger, original size, and a field for any other value. It opens upwards. Sizes the device can't make are dimmed.
-- **File size is a steel ruler** from 10 KB to 10 MB with a slide rule's cursor on it. A small mark shows where the file is now.
-- **Clear parts show the mat.** No chequered pattern.
-- **The page opens with a sample on the mat**, so everything can be tried before choosing a file.
-- In low windows the heading makes room for the picture.
+### Image tool
+
+- **The mat** takes the place of the large logo: a panel in the pale shade with a grid in the page colour. It is a cutting mat, but quiet.
+- **The rulers are true.** Zero is the picture's upper left corner and the numbers are its pixels. An Ember mark on each ruler shows where the picture ends. A dashed line keeps the original size in view.
+- **The logo is the corner to pull**, turned so that its specks point outwards. Past the original size the mat zooms out and the numbers grow instead. A small tag shows the size while pulling.
+- **The settings are one sentence:** "Make it 1000 × 563, as a JPG, under 60 KB." Each orange word opens a card above it with a field, a slider and common choices. On phones the card is as wide as the bar.
+- With several images, the sentence says what is true for all of them ("50% of their size"), and small pictures on the right edge of the mat switch between them. On phones they sit above the mat.
+- Clear parts of a picture show the mat. No chequered pattern.
+- **Which format to pick:** a Sand panel where every speck is 20 KB, so the difference can be seen.

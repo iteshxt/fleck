@@ -104,7 +104,7 @@ Separate pages: About me, Privacy, Data collection, Terms, Licences. A plain "pa
 
 ### 5.8 Image tool
 
-Its own page at `/images`, for the small jobs around a picture. The logo remover stays a page about one thing.
+Its own page at `/images`, for the small jobs around a picture. It shares the start page's design. The logo remover stays a page about one thing.
 
 - **Convert** between JPG, PNG and WebP. Anything the browser can open can go in. Clear parts get a colour of the visitor's choice when a picture becomes a JPG.
 - **Resize** by pulling the corner, typing pixels, picking a percentage or typing one of your own. With "Keep the shape" off, the picture is cropped from the middle, never stretched.
