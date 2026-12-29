@@ -33,7 +33,7 @@ export interface Snapshot {
 const EMPTY: Snapshot = { jobs: [], notice: null };
 const QUIET = 45; // seconds without a word before a worker counts as stuck
 
-const kindOf = (f: File): Kind | null =>
+export const kindOf = (f: File): Kind | null =>
   /^image\/(png|jpeg|webp)$/.test(f.type) || /\.(png|jpe?g|webp)$/i.test(f.name) ? 'image' : /^video\/(mp4|quicktime)$/.test(f.type) || /\.(mp4|mov)$/i.test(f.name) ? 'video' : null;
 
 const createWorker = (kind: Kind) =>
