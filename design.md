@@ -174,8 +174,13 @@ Every tool page is built like the start page, so Fleck stays one site however ma
 ### Start page
 
 - The first screen is the frame of the tool pages. Once a file is in, the bar asks what to do with it.
-- Below it, every tool is a panel that shows what it does, the first two on the same lighthouse: Tide with the logo breaking into specks, the mat with the picture growing and shrinking, Sand with an apple cut out of its picture, pale plum with a line that sharpens the lighthouse. Panels differ in size and colour.
+- Below it, every tool is a panel that shows what it does, the first two on the same lighthouse: Tide with the logo breaking into specks, the mat with the picture growing and shrinking, Sand with an apple cut out of its picture, pale plum with a line that sharpens a guinea pig. Panels differ in size and colour.
 - Then the promise about files, the price slider and the footer.
+
+### Example pictures
+
+- An example is never missing or half there. A soft, blurred version comes with the page itself, and the picture fades in over it in one piece.
+- Its frame has its final size from the start, so nothing moves.
 
 ### AI upscaler
 
