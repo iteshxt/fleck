@@ -76,7 +76,8 @@ Gemini's logo is a see-through layer of white. Fleck knows how strong that white
 <img src=".github/images/image-tool.webp" alt="A picture on a green cutting mat with rulers, and settings for format, pixels and file size" width="100%">
 
 - **Convert** between JPG, PNG and WebP.
-- **Resize** by pulling the corner, typing pixels or picking a percentage.
+- **Resize** by pulling the corner, typing pixels or using any percentage.
+- **Upscale** by pulling the corner past the original size. The result is sharper than a plain stretch, without made-up detail.
 - **Stay under a file size**, like 200 KB for an upload form. Fleck finds the best quality that fits.
 
 ## Features

@@ -107,7 +107,8 @@ Separate pages: About me, Privacy, Data collection, Terms, Licences. A plain "pa
 Its own page at `/images`, for the small jobs around a picture. The logo remover stays a page about one thing.
 
 - **Convert** between JPG, PNG and WebP. Anything the browser can open can go in. Clear parts get a colour of the visitor's choice when a picture becomes a JPG.
-- **Resize** by pulling the corner, typing pixels or picking a percentage. With "Keep the shape" off, the picture is cropped from the middle, never stretched.
+- **Resize** by pulling the corner, typing pixels, picking a percentage or typing one of your own. With "Keep the shape" off, the picture is cropped from the middle, never stretched.
+- **Upscale** the same way: pull the corner past the original size, or ask for more pixels or more than 100%. The result is sharper than a plain stretch but shows no detail the file doesn't hold, and past 2× the page says so. Up to 40 megapixels on a computer, 24 on a phone.
 - **Stay under a file size.** Quality goes down first, and pixels only when that isn't enough. The page says when it took pixels away.
 - Up to 20 images with the same settings, saved as a zip.
 - A magnifier shows the finished picture's real pixels before saving.

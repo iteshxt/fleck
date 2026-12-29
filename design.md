@@ -170,7 +170,9 @@ The page is the mat that people cut paper and photos on. The picture lies on it,
 
 - **Type:** Barlow for words, Barlow Condensed for everything printed on a ruler.
 - **Corners are square.** Paper, picture and buttons are cut, not moulded. The main button has one corner cut off.
-- **The rulers are true.** Zero is the picture's upper left corner and the numbers are its pixels. A dashed line keeps the original size in view.
+- **The rulers are true.** Zero is the picture's upper left corner and the numbers are its pixels. A dashed line keeps the original size in view, on the mat around a smaller picture or on top of a larger one.
+- **Pulling past the original size zooms the mat out.** The picture fills the mat, and the numbers on the rulers grow instead.
+- **The percentage menu is a small card laid on the paper**: smaller, larger, original size, and a field for any other value. It opens upwards. Sizes the device can't make are dimmed.
 - **File size is a steel ruler** from 10 KB to 10 MB with a slide rule's cursor on it. A small mark shows where the file is now.
 - **Clear parts show the mat.** No chequered pattern.
 - **The page opens with a sample on the mat**, so everything can be tried before choosing a file.

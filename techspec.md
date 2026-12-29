@@ -37,8 +37,9 @@ src/
     masks.ts           logo opacity masks (data)
     image/             engine.ts, second-pass.ts
     video/             detect, mask, restore, rebuild, edge, plane
+    enlarge/           enlarge.ts
     metadata/          PNG, JPEG, WebP and MP4 cleaning
-  workers/             image.worker.ts, video.worker.ts, fit.worker.ts, protocol.ts, video/ (frames, encoder, colour)
+  workers/             image.worker.ts, video.worker.ts, fit.worker.ts, enlarge.worker.ts, protocol.ts, video/ (frames, encoder, colour)
   lib/                 job queue, limits, wording, download, zip, time left, logo shape
 tests/unit/            engine, metadata, time and saving tests (Node)
 tests/browser/         full runs in Chrome (Playwright)
@@ -98,6 +99,9 @@ Measured on 22 random videos made after the engine was finished (2 to 5 parts of
 Separate from the engines above: `src/lib/fit.ts` holds the sums, `src/workers/fit.worker.ts` decodes, draws and encodes on an `OffscreenCanvas`, and `src/lib/bench.ts` keeps the state.
 
 - Large reductions go by halves before the last step, so fine lines don't break up.
+- Enlarging has its own engine, `src/engine/enlarge/`. It stretches with a Lanczos filter, shrinks the result again, compares that with the original and corrects the difference, twice. Each pixel is kept close to the range of its neighbours, so edges get no pale rims.
+- On 9 real pictures, shrunk by half and enlarged again, the result is on average 1.3 dB closer to the real one than a plain stretch and 0.45 dB closer than bicubic. At 4× the gain is 0.7 and 0.25 dB, which is hard to see.
+- It works in strips of 192 rows. From 2 megapixels up, up to 4 workers (`enlarge.worker.ts`) share them. A 16 megapixel result takes about 6 seconds on the development laptop, saving included.
 - To fit a size: try quality 0.92, then 0.45. If the second fits, six halvings of that range find the best quality. If not, shrink the picture by the square root of the excess and search again from 0.6. PNG has no quality, so it can only shrink.
 - 1 KB counts as 1000 bytes, so a file is within the limit whichever way a form counts.
 - Every request has a ticket. A newer one makes the older one stop at its next step.
