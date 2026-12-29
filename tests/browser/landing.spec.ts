@@ -23,7 +23,7 @@ test('takes a picture to the logo remover, cleans it, and on to the image tool',
   const loads: string[] = [];
   page.on('request', (r) => r.isNavigationRequest() && loads.push(r.url()));
   await pick(page, PICTURE);
-  await expect(choices(page)).toHaveText(['Take the logo off', 'Resize and convert']);
+  await expect(choices(page)).toHaveText(['Take the logo off', 'Resize and convert', 'Remove the background']);
   await page.getByRole('button', { name: 'Take the logo off' }).click();
   await expect(page).toHaveURL(/\/logo-remover$/);
   await expect(page.locator('li[data-status]')).toContainText('lighthouse.webp');
@@ -55,7 +55,7 @@ test('takes several pictures to the image tool', async ({ page }) => {
 test('offers only what works for the file', async ({ page }) => {
   await page.goto('/');
   await pick(page, 'tests/browser/clip.mp4');
-  await expect(choices(page)).toHaveText(['Take the logo off']);
+  await expect(choices(page)).toHaveText(['Take the logo off', 'Remove the background']);
   await page.goto('/');
   await pick(page, { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
   await expect(page.getByText('Fleck works with pictures and videos.')).toBeVisible();
@@ -68,8 +68,8 @@ test('a file let go on a panel goes straight into that tool', async ({ page }) =
   await expect(page.getByRole('img', { name: /lighthouse\.webp at/ })).toBeVisible();
   await page.goto('/');
   // Not ready yet, so the page asks instead
-  await drop(page, 'a[href="/background-remover"][data-ready]', PICTURE, 'image/webp');
-  await expect(choices(page)).toHaveCount(2);
+  await drop(page, 'a[href="/ai-upscaler"][data-ready]', PICTURE, 'image/webp');
+  await expect(choices(page)).toHaveCount(3);
   await expect(page).toHaveURL(/\/$/);
 });
 
@@ -82,7 +82,13 @@ test('old links to sections find them on the new page', async ({ page }) => {
 test('the menu leads from tool to tool', async ({ page, isMobile }) => {
   await page.goto('/logo-remover');
   const menu = page.getByRole('navigation', { name: 'Main' });
-  if (!isMobile) await expect(menu.getByRole('link', { name: 'Logo remover' })).toHaveAttribute('aria-current', 'page');
+  // Phones have one link to all of them
+  if (isMobile) {
+    await menu.getByRole('link', { name: 'All tools' }).click();
+    await expect(page).toHaveURL(/#tools$/);
+    return;
+  }
+  await expect(menu.getByRole('link', { name: 'Logo remover' })).toHaveAttribute('aria-current', 'page');
   await menu.getByRole('link', { name: 'Image tool' }).click();
   await expect(page).toHaveURL(/\/images$/);
   await menu.getByRole('link', { name: 'Logo remover' }).click();
