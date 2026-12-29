@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Familjen_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { Preload } from '@/components/preload';
 import { SITE } from '@/lib/site';
 import './globals.css';
 
@@ -26,7 +27,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: theme }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Preload />
+      </body>
     </html>
   );
 }

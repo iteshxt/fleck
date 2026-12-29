@@ -80,6 +80,19 @@ test('puts a colour behind, and fixes by hand', async ({ page }) => {
   expect(light[3], 'the last stroke was undone').toBeGreaterThan(30);
 });
 
+test('loads the model on the start page and keeps it for the next visit', async ({ page, context }) => {
+  const asked: string[] = [];
+  context.on('request', (r) => /\/models\/|\.gz$/.test(r.url()) && asked.push(new URL(r.url()).pathname));
+  const kept = () => page.evaluate(async () => (await Promise.all((await caches.keys()).map(async (k) => (await (await caches.open(k)).keys()).length))).reduce((a, n) => a + n, 0));
+  await page.goto('/');
+  await expect.poll(kept, { timeout: 20_000 }).toBe(2);
+  expect(asked.length).toBe(2);
+  await page.goto('/background-remover');
+  await pick(page, APPLE);
+  await ready(page);
+  expect(asked.length, 'nothing was loaded twice').toBe(2);
+});
+
 test('says so when there is no subject', async ({ page }) => {
   await page.goto('/background-remover');
   const bytes = await page.evaluate(async () => {
