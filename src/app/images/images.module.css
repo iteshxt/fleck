@@ -17,6 +17,7 @@
   --soft: light-dark(#cfe0c8, #a9bcd4);
   --line: color-mix(in srgb, var(--print-ink) 35%, transparent);
   --ember: var(--cutter);
+  --glass: 72%;
 
   background: var(--mat);
   color: var(--ink);
