@@ -150,7 +150,7 @@ Its own page at `/images`, for the small jobs around a picture. It shares the st
 - **Before and after** share one picture with a line between them. It opens close up on the subject, because the new detail can't be seen on a whole picture made to fit the screen.
 - **Largest picture:** 4.2 megapixels on a computer and 2 on a phone. Above 2.5 and 1 megapixels only 2 times is offered, so that the result fits into memory.
 - **It must say that the detail is drawn, not recovered.** The image tool stays the place for enlarging without invented detail.
-- The example on the page is a guinea pig in an old painting. It is the tool's own result, and a test compares the two.
+- The example on the page is a guinea pig in Michelangelo's painting, the whole scene. It is the tool's own result, and a test compares the two.
 - A video upscaler was planned and dropped.
 
 ### 5.12 Light and dark

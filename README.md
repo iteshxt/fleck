@@ -30,7 +30,7 @@ It all happens on your own device. Nothing is uploaded, and there's nothing to s
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/images/hero-dark.webp">
-  <img src=".github/images/hero.webp" alt="The Fleck start page: a lighthouse at sunset and a bar with the button Choose a file" width="100%">
+  <img src=".github/images/hero.webp" alt="The Fleck start page: a cat on a bicycle and a bar with the button Choose a file" width="100%">
 </picture>
 
 </div>
@@ -82,7 +82,7 @@ Gemini's logo is a see-through layer of white. Fleck knows how strong that white
 
 [**The image tool**](https://fleck-app.vercel.app/images) does the small jobs around a picture. You say what you want in one sentence, and it works on your device too.
 
-<img src=".github/images/image-tool.webp" alt="A picture on a pale grid with rulers, and a bar that reads: Make it 1344 by 756, as a JPG, under 60 KB" width="100%">
+<img src=".github/images/image-tool.webp" alt="A picture on a pale grid with rulers, and a bar that reads: Make it 1344 by 756, as a JPG, under 150 KB" width="100%">
 
 - **Convert** between JPG, PNG and WebP.
 - **Resize** by pulling the corner, typing pixels or using any percentage.
@@ -101,12 +101,12 @@ Gemini's logo is a see-through layer of white. Fleck knows how strong that white
 
 ## The AI upscaler
 
-<img src=".github/images/ai-upscaler.webp" alt="A guinea pig in an old painting, blurry on the left of a line and sharp on the right" width="100%">
+<img src=".github/images/ai-upscaler.webp" alt="A guinea pig in Michelangelo’s painting, blurry on the left of a line and sharp on the right" width="100%">
 
 - **2 or 4 times larger.** Edges get sharp, and the blocks left by strong compression disappear.
 - **It draws detail, it doesn't recover it.** What it adds looks likely, but it wasn't in the file. For a plain, honest enlargement use the image tool.
 - **Compare** before and after with a line, close up or as a whole.
-- **Uses the graphics chip** where the browser allows it, and the processor everywhere else, which takes longer.
+- **Uses the graphics chip** through WebGPU or WebGL, and the processor where neither works, which takes longer.
 
 ## Features
 
@@ -148,7 +148,7 @@ There are no accounts, no analytics, no ads and no cookies. Your files stay in y
 | Video | WebCodecs, built into the browser, with [Mediabunny](https://github.com/Vanilagy/mediabunny) for MP4 files |
 | Speed | Web Workers, so the page stays smooth while your files are cleaned |
 | Cutting out | [U²-Net](https://github.com/xuebinqin/U-2-Net) (small), run by [ONNX Runtime Web](https://github.com/microsoft/onnxruntime), with Fleck's own edge finding |
-| Upscaling | [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (small general model), run by Fleck's own WebGPU code or by ONNX Runtime Web |
+| Upscaling | [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (small general model), run by Fleck's own WebGPU and WebGL code, or by ONNX Runtime Web |
 | Servers | None |
 
 For the curious: the [product notes](prd.md), the [technical design](techspec.md) and the [visual design](design.md).

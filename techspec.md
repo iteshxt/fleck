@@ -149,10 +149,11 @@ Engine in `src/engine/upscale/`, worker `upscale.worker.ts`, state in `src/lib/u
 - PULSE (1.4 MB) kept the blocks of the JPEG and sharpened them.
 - Mixing in the version that smooths less, as its authors suggest, left a pattern that repeats every 4 pixels, up to 170 times stronger than its surroundings. The unmixed model has none.
 
-**Two ways to run it,** with the same numbers:
+**Three ways to run it,** with the same numbers:
 
 - **Graphics chip:** `gpu.ts` holds three small WebGPU programs, for the first, middle and last layers. The ready-made WebGPU runtime failed on this network and would have added 7 MB. The result differs from the processor's by at most half a colour step before rounding.
-- **Processor:** `onnx.ts` writes the network as an ONNX file in memory for the runtime from 4.5. It uses half of the cores the browser counts, at most 6, which was fastest. It is used when there is no WebGPU, when the browser only imitates a graphics chip, and when the chip gives up halfway.
+- **The same chip through WebGL:** `gl.ts`, for browsers without WebGPU. That includes Chrome on Linux when it is started with `--ozone-platform=x11`. The numbers lie in texture layers, and each layer of the network takes four drawing steps. With 16-bit textures the result is on average 0.3 and at most 3 of 255 steps away from the processor's. On the development laptop it is about twice as fast as our WebGPU programs (2.0 against 3.9 s for a megapixel), but it needs about 4 s to get ready the first time.
+- **Processor:** `onnx.ts` writes the network as an ONNX file in memory for the runtime from 4.5. It uses half of the cores the browser counts, at most 6, which was fastest. It is used when neither way to the chip works, when the browser only imitates one, and when the chip gives up halfway. The worker tries WebGPU, then WebGL, then the processor, and writes to the console why one was passed over.
 
 **In pieces** of at most 320 × 320, fitted to the picture so that as little as possible is worked out twice. Neighbours overlap by 24 pixels on each side; there they differ by at most 2 of 255.
 
@@ -216,6 +217,7 @@ The phone numbers are cautious starting points. One real phone has passed with a
 
 - `output: 'export'`: no server functions, middleware or image optimiser.
 - Security headers come from `vercel.json`. The part that matters most is `connect-src 'self' blob:`: the browser refuses to send data to anyone else, which backs up the "nothing is uploaded" claim. It is a header, so it covers the workers too.
+- **The development server** sends the two `Cross-Origin` headers too (`next.config.ts`). Without them everything on the processor runs on one core, and localhost is much slower than the live site.
 - **Example pictures** are in the page twice (`soft-image.tsx`): as a blurred preview of about 1 KB (`lib/previews.ts`, made from the picture at 32 pixels wide), and as the real file, asked for first. A short script in the page's head marks a picture as soon as it is complete, so it fades in even before the page's code has loaded. Browsers keep pictures for a day; a changed picture needs a new name.
 - **Scripts live in a folder named after the headers** (`/a-…/_next/`, from `scripts/asset-folder.mjs`; `scripts/move-assets.mjs` moves them there after the build). Browsers keep scripts for a year together with the headers they came with, and refuse to start a kept worker that lacks the `Cross-Origin` ones. When those headers were added, every tool failed for people who had been here before. New headers now give every script a new address. Next's `deploymentId` would do the same, but then every step to another page reloads the site and loses the visitor's files.
 - Next's static pages contain small inline scripts that change with every build. `scripts/add-script-policy.mjs` runs after the build and gives each page a policy that allows exactly its own scripts.

@@ -174,11 +174,22 @@ Every tool page is built like the start page, so Fleck stays one site however ma
 ### Start page
 
 - The first screen is the frame of the tool pages. Once a file is in, the bar asks what to do with it.
-- Below it, every tool is a panel that shows what it does, the first two on the same lighthouse: Tide with the logo breaking into specks, the mat with the picture growing and shrinking, Sand with an apple cut out of its picture, pale plum with a line that sharpens a guinea pig. Panels differ in size and colour.
+- Below it, every tool is a panel that shows what it does, each with the picture of its own page: Tide with the logo breaking into specks, the mat with the train growing and shrinking, Sand with an apple cut out of its picture, pale plum with a line that sharpens a guinea pig. Panels differ in size and colour.
 - Then the promise about files, the price slider and the footer.
+
+### Sections below a tool
+
+Every tool page tells its story in the same order, with the same parts (`src/components/sections/`):
+
+1. **A light panel that explains it,** with something to try: the logo's white taken away by hand, the three steps of cutting out, the same face as pixels, enlarged and drawn, or three file formats side by side. Sand, or pale plum for the AI upscaler.
+2. **A dark band** in Tide: a heading, one large picture, and a small bar docked to it with the only control.
+3. **"What it won't do":** four honest answers with a coloured dot each.
+
+Everything shown there is real: made by the tool itself, or measured. The numbers stay next to the code that shows them.
 
 ### Example pictures
 
+- **Each page has its own:** a cat on a bicycle on the start page, the lighthouse on the logo remover, animals on a train in the image tool, an apple on the background remover, and a guinea pig in Michelangelo's painting on the AI upscaler. They suit the job: many small scenes to crop, one clear thing to cut out.
 - An example is never missing or half there. A soft, blurred version comes with the page itself, and the picture fades in over it in one piece.
 - Its frame has its final size from the start, so nothing moves.
 
