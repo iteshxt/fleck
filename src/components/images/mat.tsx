@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import type { Item } from '@/lib/bench';
-import { rulerStep, type Size } from '@/lib/fit';
+import { LONGEST, rulerStep, type Size } from '@/lib/fit';
 import styles from './mat.module.css';
 
 const LOUPE = 190;
@@ -40,7 +40,6 @@ function Print({ place, scale, extent }: { place: Place; scale: number; extent: 
       <path className={styles.ticks} d={ticks(extent.width, true) + ticks(extent.height, false)} />
       {numbers(extent.width).map((n) => <text key={`x${n}`} x={left + n * scale} y={top - 22} textAnchor="middle">{n}</text>)}
       {numbers(extent.height).map((n) => n > 0 && <text key={`y${n}`} x={left - 21} y={top + n * scale + 5} textAnchor="end">{n}</text>)}
-      <rect className={styles.original} x={left + 0.5} y={top + 0.5} width={extent.width * scale} height={extent.height * scale} />
     </svg>
   );
 }
@@ -53,11 +52,16 @@ interface Props {
   background: string | null;
   busy: boolean;
   className: string;
+  /** How many times its own size the picture may get */
+  most: number;
   onResize: (size: Size) => void;
 }
 
+/** How fast the picture grows once the corner is pulled past the edge of the mat. */
+const STRETCH = 2.2;
+
 /** The picture on the mat, as large as it will be, with its lower right corner to pull at. */
-export function Mat({ item, target, free, background, busy, className, onResize }: Props) {
+export function Mat({ item, target, free, background, busy, className, most, onResize }: Props) {
   const stage = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<Place | null>(null);
   const [pull, setPull] = useState<{ x: number; y: number; scale: number; extent: Size } | null>(null);
@@ -78,11 +82,21 @@ export function Mat({ item, target, free, background, busy, className, onResize 
     return () => watch.disconnect();
   }, [measure]);
 
-  // The mat keeps its scale while the corner is pulled, otherwise the corner would run from the pointer
-  const extent = pull?.extent ?? (own ? { width: Math.max(own.width, target.width), height: Math.max(own.height, target.height) } : null);
-  const scale = pull?.scale ?? (box && extent ? Math.min(box.width / extent.width, box.height / extent.height, 3) : 1);
+  // While the corner is pulled the mat keeps its scale, otherwise the corner would run from the pointer. Only a picture
+  // that outgrows the mat makes it zoom out, and then the numbers on the rulers change instead.
+  const room = pull?.extent ?? own;
+  const extent = room && { width: Math.max(room.width, target.width), height: Math.max(room.height, target.height) };
+  const fits = box && extent ? Math.min(box.width / extent.width, box.height / extent.height, 3) : 1;
+  const scale = pull ? Math.min(pull.scale, fits) : fits;
   const place = box && box.width > 0 && box.height > 0 && extent && { ...box, left: Math.round(box.left + (box.width - extent.width * scale) / 2), top: Math.round(box.top + (box.height - extent.height * scale) / 2) };
 
+  const grow = (side: number, edge: number) => (side <= edge ? side : edge * Math.exp((side / edge - 1) * STRETCH));
+  /** Keeps a wish within what the device can make, without changing its shape. */
+  const resize = (width: number, height: number) => {
+    if (!own) return;
+    const over = Math.max(1, Math.sqrt((width * height) / (own.width * own.height)) / most, width / LONGEST, height / LONGEST);
+    onResize({ width: Math.round(Math.max(16, width / over)), height: Math.round(Math.max(16, height / over)) });
+  };
   const start = (e: PointerEvent<HTMLButtonElement>) => {
     if (!extent || e.button) return;
     e.preventDefault();
@@ -99,11 +113,13 @@ export function Mat({ item, target, free, background, busy, className, onResize 
       // Follow the diagonal, so moving either way changes the size
       const slope = target.height / target.width;
       width = (width + height * slope) / (1 + slope * slope);
-      const most = Math.min(pull.extent.width, pull.extent.height / slope);
-      width = Math.max(16, Math.min(most, width));
+      width = grow(width, Math.min(pull.extent.width, pull.extent.height / slope));
       height = width * slope;
+    } else {
+      width = grow(width, pull.extent.width);
+      height = grow(height, pull.extent.height);
     }
-    onResize({ width: Math.round(Math.max(16, Math.min(pull.extent.width, width))), height: Math.round(Math.max(16, Math.min(pull.extent.height, height))) });
+    resize(width, height);
   };
   const keys = (e: KeyboardEvent) => {
     const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key];
@@ -111,7 +127,7 @@ export function Mat({ item, target, free, background, busy, className, onResize 
     e.preventDefault();
     const k = Math.max(1, Math.round(own.width / 100)) * by;
     const width = Math.max(16, target.width + k);
-    onResize({ width, height: free ? target.height : Math.round((width * target.height) / target.width) });
+    resize(width, free ? target.height : (width * target.height) / target.width);
   };
   const look = (e: PointerEvent<HTMLDivElement>) => {
     if (pull || !item.result) return;
@@ -119,6 +135,8 @@ export function Mat({ item, target, free, background, busy, className, onResize 
     setLoupe({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height });
   };
 
+  const times = own ? target.width / own.width : 1;
+  const larger = own !== null && (target.width > own.width || target.height > own.height);
   const shown = { width: target.width * scale, height: target.height * scale };
   // One picture pixel per screen pixel, or larger when the picture on the mat is already that size
   const real = item.result ? Math.max(1, scale * 2) : 1;
@@ -136,10 +154,12 @@ export function Mat({ item, target, free, background, busy, className, onResize 
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={item.preview} alt={`${item.file.name} at ${target.width} by ${target.height} pixels`} draggable={false} />
             <div className={styles.look} onPointerMove={look} onPointerDown={look} onPointerLeave={() => setLoupe(null)} onPointerCancel={() => setLoupe(null)} />
-            <span className={styles.size} aria-hidden="true">{target.width} × {target.height}</span>
+            {/* The original's size, to compare with: around a smaller picture, or drawn on a larger one */}
+            <span className={styles.original} data-inside={larger} style={{ width: own.width * scale, height: own.height * scale }} aria-hidden="true">{larger && times > 1.15 && 'Original size'}</span>
+            <span className={styles.size} aria-hidden="true">{target.width} × {target.height}{times > 1.005 && !free && `, ${times.toFixed(times < 10 ? 1 : 0).replace('.0', '')}×`}</span>
             <button
               type="button" role="slider" className={styles.corner}
-              aria-label="Size of the picture" aria-valuemin={16} aria-valuemax={extent.width} aria-valuenow={target.width} aria-valuetext={`${target.width} by ${target.height} pixels`}
+              aria-label="Size of the picture" aria-valuemin={16} aria-valuemax={Math.round(own.width * most)} aria-valuenow={target.width} aria-valuetext={`${target.width} by ${target.height} pixels`}
               onPointerDown={start} onPointerMove={move} onPointerUp={() => setPull(null)} onPointerCancel={() => setPull(null)} onLostPointerCapture={() => setPull(null)} onKeyDown={keys}
             />
             {loupe && item.result && (

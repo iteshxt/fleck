@@ -2,9 +2,12 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type DragEvent } from 'react';
 import { bench, type Item, type Problem } from '@/lib/bench';
-import { fromRule, LONGEST, sayBytes, targetSize, toRule, type Format } from '@/lib/fit';
+import { fromRule, LONGEST, mostTimes, sayBytes, targetSize, toRule, type Format } from '@/lib/fit';
+import { getLimits } from '@/lib/limits';
 import { fitName, saveBlob, zipFiles } from '@/lib/save';
 import { Mat } from './mat';
+import { NumberField } from './number-field';
+import { PercentMenu } from './percent-menu';
 import { SteelRule } from './steel-rule';
 import styles from './fit-tool.module.css';
 
@@ -20,29 +23,6 @@ const PROBLEMS: Record<Problem, string> = {
   failed: 'Something went wrong with this picture. Try it again.',
 };
 
-/** A number that can be cleared and typed freely, and counts once it makes sense. */
-function NumberField({ label, value, most, placeholder, onChange }: { label: string; value: number | null; most: number; placeholder?: string; onChange: (n: number | null) => void }) {
-  const [draft, setDraft] = useState<string | null>(null);
-  return (
-    <input
-      type="text" inputMode="numeric" autoComplete="off" aria-label={label} placeholder={placeholder} value={draft ?? value ?? ''}
-      onFocus={(e) => {
-        setDraft(String(value ?? ''));
-        e.target.select();
-      }}
-      onBlur={() => setDraft(null)}
-      onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-      onChange={(e) => {
-        const text = e.target.value.replace(/\D/g, '').slice(0, 6);
-        setDraft(text);
-        const n = Number(text);
-        if (n > 0) onChange(Math.min(most, n));
-        else if (placeholder) onChange(null);
-      }}
-    />
-  );
-}
-
 /** Long names lose their middle, because names from one camera or tool often start the same. */
 const short = (name: string) => (name.length > 22 ? `${name.slice(0, 8)}…${name.slice(-10)}` : name);
 
@@ -53,18 +33,22 @@ function sayResult(item: Item, format: Format, most: number | null): string {
   const size = `${sayBytes(r.blob.size)}, was ${sayBytes(item.file.size)}.`;
   if (r.shrunk) return `${size} Made smaller, to ${r.width} × ${r.height}, to stay under ${sayBytes(most!)}.${format === 'png' ? ' A JPG or WebP can keep more pixels.' : ''}`;
   if (r.quality !== null && r.quality < 0.6) return `${size} That’s tight, so check the details.`;
-  if (r.blob.size > item.file.size * 1.05) return `${size} Larger than before, because of the format or the added pixels.`;
+  const times = Math.max(r.width / item.own!.width, r.height / item.own!.height);
+  if (times > 2.05) return `${size} Past 2× it gets softer, because the file holds no more detail.`;
+  if (times > 1) return size;
+  if (r.blob.size > item.file.size * 1.05) return `${size} Larger than before, because of the format.`;
   return size;
 }
 
 export function FitTool() {
-  const { items, active, settings, webp, working, packing, notice } = useSyncExternalStore(bench.subscribe, bench.getSnapshot, bench.getServerSnapshot);
+  const { items, active, settings, webp, working, enlarging, packing, notice } = useSyncExternalStore(bench.subscribe, bench.getSnapshot, bench.getServerSnapshot);
   const [over, setOver] = useState(false);
   const [free, setFree] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const item = items.find((i) => i.id === active);
   const own = item?.own ?? null;
   const target = own && targetSize(own, settings.shape);
+  const times = own ? mostTimes(own, getLimits().pixels) : 1;
   const sample = !items.length || Boolean(items[0]!.sample);
   const good = items.filter((i) => i.own || !i.problem);
   const many = items.length > 1;
@@ -113,7 +97,7 @@ export function FitTool() {
   };
   const setSide = (side: 'width' | 'height', px: number | null) => {
     if (!px || !target) return;
-    bench.change({ shape: free ? { kind: 'exact', ...target, [side]: px } : { kind: side, px } });
+    bench.change({ shape: free ? { kind: 'exact', ...target, [side]: px } : { kind: side, px: Math.min(px, Math.floor(own![side] * times)) } });
   };
   const toggleShape = (keep: boolean) => {
     setFree(!keep);
@@ -125,13 +109,13 @@ export function FitTool() {
   return (
     <section className={styles.tool} data-over={over} data-sample={sample} {...drag}>
       <div className={styles.words}>
-        <h1>Convert, resize and shrink images</h1>
-        <p>Pull the yellow corner, pick a format, or set a file size to stay under. Your images never leave your device.</p>
+        <h1>Resize, upscale and convert images</h1>
+        <p>Pull the yellow corner to make a picture smaller or larger, pick a format, or set a file size to stay under. Your images never leave your device.</p>
       </div>
 
       {item && shown ? (
         <Mat
-          className={styles.place!} item={item} target={shown} free={free} busy={working} background={item.clear && format === 'jpeg' ? settings.background : null}
+          className={styles.place!} item={item} target={shown} free={free} most={times} busy={working} background={item.clear && format === 'jpeg' ? settings.background : null}
           onResize={(size) => bench.change({ shape: free ? { kind: 'exact', ...size } : { kind: 'width', px: size.width } })}
         />
       ) : (
@@ -173,13 +157,10 @@ export function FitTool() {
               <NumberField label="Width in pixels" value={target?.width ?? null} most={LONGEST} onChange={(n) => setSide('width', n)} />
               <span aria-hidden="true">×</span>
               <NumberField label="Height in pixels" value={target?.height ?? null} most={LONGEST} onChange={(n) => setSide('height', n)} />
-              <select aria-label="Percent of the original" value={percent !== null && [100, 75, 50, 25].includes(percent) ? percent : ''} onChange={(e) => {
+              <PercentMenu value={percent} most={Math.floor(times * 100)} onChange={(value) => {
                 setFree(false);
-                bench.change({ shape: { kind: 'percent', value: Number(e.target.value) } });
-              }}>
-                <option value="" disabled>{percent === null ? 'Crop' : `${Math.round(percent)}%`}</option>
-                {[100, 75, 50, 25].map((p) => <option key={p} value={p}>{p}%</option>)}
-              </select>
+                bench.change({ shape: { kind: 'percent', value } });
+              }} />
             </div>
             <label className={styles.keep}><input type="checkbox" checked={!free} onChange={(e) => toggleShape(e.target.checked)} /> Keep the shape</label>
           </fieldset>
@@ -211,7 +192,8 @@ export function FitTool() {
             )}
           </div>
           <p className={styles.result} role="status" data-problem={Boolean(item?.problem)}>
-            {notice ?? (item && (!working || item.problem) ? sayResult(item, format, most) : 'Measuring')}
+            {notice ?? (item && (!working || item.problem) ? sayResult(item, format, most) : enlarging === null ? 'Measuring' : 'Enlarging')}
+            {enlarging !== null && !notice && <span aria-hidden="true"> {Math.round(enlarging * 100)}%</span>}
           </p>
         </div>
       </div>

@@ -23,7 +23,7 @@ export function Formats() {
       <dl className={styles.list}>
         {FORMATS.map((f) => <div key={f.name}><dt>{f.name}</dt><dd>{f.text}</dd></div>)}
       </dl>
-      <p className={styles.fine}>New files don’t carry over camera or location data. Moving pictures keep only their first frame. Up to 20 images of 50 MB each.</p>
+      <p className={styles.fine}>New files don’t carry over camera or location data. Moving pictures keep only their first frame. Up to 20 images of 50 MB each. A picture can grow to 40 megapixels on a computer and 24 on a phone.</p>
     </section>
   );
 }

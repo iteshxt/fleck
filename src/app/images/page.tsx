@@ -10,8 +10,8 @@ const print = Barlow({ subsets: ['latin'], weight: ['400', '500', '600'], variab
 const narrow = Barlow_Condensed({ subsets: ['latin'], weight: ['500'], variable: '--narrow', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: 'Convert, resize and shrink images',
-  description: 'Turn JPG, PNG and WebP into each other, change the resolution, or get an image under a file size like 200 KB. Your images stay on your device.',
+  title: 'Resize, upscale and convert images',
+  description: 'Make an image larger or smaller, turn JPG, PNG and WebP into each other, or get under a file size like 200 KB. Your images stay on your device.',
   alternates: { canonical: '/images' },
 };
 export const viewport: Viewport = { themeColor: '#1d5a49' };

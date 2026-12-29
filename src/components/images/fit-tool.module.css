@@ -45,10 +45,8 @@
 .cells input:focus-visible + span { outline: 3px solid var(--ember); outline-offset: 3px; }
 
 .sides { display: flex; align-items: center; gap: 8px; }
-.sides > input, .limit input, .sides select { height: 54px; border: 1px solid var(--paper-line); border-radius: 0; background: transparent; color: inherit; font: 500 20px/1 var(--print), sans-serif; font-variant-numeric: tabular-nums; text-align: center; }
+.sides > input, .limit input { height: 54px; border: 1px solid var(--paper-line); border-radius: 0; background: transparent; color: inherit; font: 500 20px/1 var(--print), sans-serif; font-variant-numeric: tabular-nums; text-align: center; }
 .sides > input { width: 78px; }
-.sides select { width: 82px; padding: 0 6px; font-size: 17px; }
-.sides option { background: var(--paper); }
 
 .weight { position: relative; }
 .limit { position: absolute; top: -9px; right: 0; display: flex; align-items: center; gap: 7px; font-size: 16px; }
