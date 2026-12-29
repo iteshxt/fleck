@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type DragEvent } fro
 import { bench, type Item, type Problem } from '@/lib/bench';
 import { fromRule, LONGEST, mostTimes, sayBytes, targetSize, toRule, type Format, type Shape } from '@/lib/fit';
 import { getLimits, isHandheld } from '@/lib/limits';
-import { fitName, saveBlob, zipFiles } from '@/lib/save';
+import { cleanName, saveBlob, zipFiles } from '@/lib/save';
 import { Mat } from './mat';
 import { NumberField } from './number-field';
 import { Word } from './word';
@@ -105,14 +105,14 @@ export function FitTool() {
     },
   };
   const choose = () => input.current?.click();
-  const named = (i: Item) => ({ name: fitName(i.file.name, i.result!.blob.type, i.result!.width, i.result!.height), blob: i.result!.blob });
+  const named = (i: Item) => ({ name: cleanName(i.file.name, i.result!.blob.type), blob: i.result!.blob });
   const save = async () => {
     if (!many) {
       if (item?.result) saveBlob(item.result.blob, named(item).name);
       return;
     }
     const made = await bench.makeAll();
-    if (made?.length) saveBlob(await zipFiles(made.map(named)), 'fleck-images.zip');
+    if (made?.length) saveBlob(await zipFiles(made.map(named)), 'images-fleck.zip');
   };
   const setSide = (side: 'width' | 'height', px: number | null) => {
     if (!px || !target) return;

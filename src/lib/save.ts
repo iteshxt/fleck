@@ -1,14 +1,9 @@
 const EXTENSIONS: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'video/mp4': 'mp4' };
 
-/** "photo.png" becomes "photo-fleck.png". The extension follows what was really saved. */
+/** "photo.png" becomes "photo-fleck.png". The extension follows what was really saved. A second round adds nothing. */
 export function cleanName(original: string, type: string): string {
-  const base = original.replace(/\.[^.]+$/, '') || 'file';
+  const base = original.replace(/\.[^.]+$/, '').replace(/(-fleck)+$/, '') || 'file';
   return `${base}-fleck.${EXTENSIONS[type] ?? 'bin'}`;
-}
-
-/** "photo.png" becomes "photo-1080x810.jpg", so a new version never lands on top of the original. */
-export function fitName(original: string, type: string, width: number, height: number): string {
-  return `${original.replace(/\.[^.]+$/, '') || 'image'}-${width}x${height}.${EXTENSIONS[type] ?? 'bin'}`;
 }
 
 export function saveBlob(blob: Blob, name: string): void {

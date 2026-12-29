@@ -58,8 +58,8 @@ test('turns a PNG into a JPG under 200 KB, without asking the network', async ({
   expect(bytes.length).toBeLessThanOrEqual(200_000);
   expect(bytes.length).toBeGreaterThan(120_000);
   expect([...bytes.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff]);
-  const { width, height } = await open(page, bytes);
-  expect(name).toBe(`holiday-${width}x${height}.jpg`);
+  expect((await open(page, bytes)).width).toBeGreaterThan(0);
+  expect(name).toBe('holiday-fleck.jpg');
   expect(asked).toEqual([]);
 });
 
@@ -174,8 +174,11 @@ test('gives several images the same settings and packs them', async ({ page }) =
   await page.getByRole('button', { name: '50%', exact: true }).click();
   await expect(word(page, 'Size')).toHaveText('50% of their size');
   await page.keyboard.press('Escape');
-  const { bytes } = await download(page, /Download all 3/);
-  expect(Object.keys(unzipSync(bytes)).sort()).toEqual(['one-500x250.webp', 'three-400x400.webp', 'two-300x450.webp']);
+  const { name, bytes } = await download(page, /Download all 3/);
+  expect(name).toBe('images-fleck.zip');
+  const files = unzipSync(bytes);
+  expect(Object.keys(files).sort()).toEqual(['one-fleck.webp', 'three-fleck.webp', 'two-fleck.webp']);
+  expect(await open(page, Buffer.from(files['two-fleck.webp']!))).toMatchObject({ width: 300, height: 450 });
 });
 
 test('says what is wrong with a broken file, and starts over', async ({ page }) => {

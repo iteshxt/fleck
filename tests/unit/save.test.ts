@@ -7,6 +7,7 @@ test('names files after the original and the saved type', () => {
   assert.equal(cleanName('my.holiday.png', 'image/png'), 'my.holiday-fleck.png');
   assert.equal(cleanName('clip.mov', 'video/mp4'), 'clip-fleck.mp4');
   assert.equal(cleanName('art.webp', 'image/png'), 'art-fleck.png');
+  assert.equal(cleanName('art-fleck.png', 'image/jpeg'), 'art-fleck.jpg', 'used twice, named once');
 });
 
 test('keeps files with the same name apart in a zip', async () => {

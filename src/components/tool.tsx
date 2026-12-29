@@ -135,7 +135,7 @@ export function Tool() {
   const saveAll = async () => {
     setZipping(true);
     try {
-      saveBlob(await zipFiles(ready.map((j) => ({ name: cleanName(j.file.name, j.outcome!.blob.type), blob: j.outcome!.blob }))), 'fleck-images.zip');
+      saveBlob(await zipFiles(ready.map((j) => ({ name: cleanName(j.file.name, j.outcome!.blob.type), blob: j.outcome!.blob }))), 'images-fleck.zip');
     } finally {
       setZipping(false);
     }

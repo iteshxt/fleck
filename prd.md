@@ -81,7 +81,7 @@ What they need, in order:
 
 - The large picture on the page becomes the visitor's own, with "Hold to see the original".
 - "Download" for each file, and "Download all" as a zip for more than one image.
-- File names: `<original name>-fleck.<ext>`.
+- File names: `<original name>-fleck.<ext>`, for every tool. A file that went through Fleck before keeps its name, so it never becomes `-fleck-fleck`. Several files come as `images-fleck.zip`.
 - Finished files live in memory only and are gone when the page closes.
 
 ### 5.6 Phones and older browsers
