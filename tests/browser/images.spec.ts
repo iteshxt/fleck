@@ -181,6 +181,18 @@ test('gives several images the same settings and packs them', async ({ page }) =
   expect(await open(page, Buffer.from(files['two-fleck.webp']!))).toMatchObject({ width: 300, height: 450 });
 });
 
+test('opening more images does not disturb the one being made', async ({ page }) => {
+  // A tight limit keeps the first picture busy while larger ones are still being opened
+  await pick(page, 'PNG');
+  await word(page, 'File size').click();
+  await page.getByLabel('Largest file size in KB').fill('20');
+  await page.keyboard.press('Escape');
+  const files = [await picture(page, 'first.png', 'image/png', 900, 700)];
+  for (const [i, width] of [1500, 2100, 2700, 3300, 3900].entries()) files.push(await picture(page, `later-${i}.png`, 'image/png', width, 2400));
+  await page.setInputFiles(input, files);
+  await expect(result(page)).toContainText('first.png was');
+});
+
 test('says what is wrong with a broken file, and starts over', async ({ page }) => {
   await page.setInputFiles(input, { name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('not a picture') });
   await expect(page.getByText('This file could not be opened. Try a JPG, PNG or WebP.')).toBeVisible();

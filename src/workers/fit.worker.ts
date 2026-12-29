@@ -137,7 +137,7 @@ async function enlarged(id: number, bitmap: ImageBitmap, target: Size, backgroun
   return ctx.canvas;
 }
 
-scope.onmessage = async ({ data: m }: MessageEvent<FitRequest>) => {
+async function handle(m: FitRequest) {
   try {
     if (m.type === 'open') {
       maxPixels = m.maxPixels;
@@ -147,7 +147,7 @@ scope.onmessage = async ({ data: m }: MessageEvent<FitRequest>) => {
       if (width * height > m.maxPixels) return post({ type: 'failed', id: m.id, why: 'too-large' });
       return post({ type: 'opened', id: m.id, width, height, clear: isClear(bitmap) });
     }
-    newest = m.ticket;
+    if (newest !== m.ticket) return;
     const { settings } = m;
     const bitmap = await decode(m.id, m.file);
     const target = targetSize(bitmap, settings.shape);
@@ -175,6 +175,14 @@ scope.onmessage = async ({ data: m }: MessageEvent<FitRequest>) => {
   } catch (e) {
     if (!(e instanceof Outdated)) post({ type: 'failed', id: m.id, ticket: m.type === 'make' ? m.ticket : undefined, why: 'failed' });
   }
+}
+
+/** One thing at a time. Only one picture is kept open, so opening the next would pull it away from the one being made. */
+let line = Promise.resolve();
+scope.onmessage = ({ data: m }: MessageEvent<FitRequest>) => {
+  // Known at once, so that whatever is outdated makes room
+  if (m.type === 'make') newest = m.ticket;
+  line = line.then(() => handle(m));
 };
 
 // A browser that can't write WebP quietly hands back a PNG
