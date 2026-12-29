@@ -39,8 +39,9 @@ src/
     video/             detect, mask, restore, rebuild, edge, plane
     enlarge/           enlarge.ts
     cutout/            mask, refine, apply, key
+    upscale/           network, gpu, onnx, pieces
     metadata/          PNG, JPEG, WebP and MP4 cleaning
-  workers/             image.worker.ts, video.worker.ts, fit.worker.ts, enlarge.worker.ts, cutout.worker.ts, protocol.ts, video/ (frames, encoder, colour)
+  workers/             image.worker.ts, video.worker.ts, fit.worker.ts, enlarge.worker.ts, cutout.worker.ts, upscale.worker.ts, runtime.ts, protocol.ts, video/ (frames, encoder, colour)
   lib/                 job queue, limits, wording, download, zip, time left, logo shape
 tests/unit/            engine, metadata, time and saving tests (Node)
 tests/browser/         full runs in Chrome (Playwright)
@@ -129,7 +130,7 @@ We compared it with a ten times larger model (`silueta`, 44 MB) on our samples. 
 
 **The runtime** is copied from the `onnxruntime-web` package into `public/runtime/` before every build and loaded outside the bundle, because it starts its own workers. It uses several cores only on pages cut off from other sites, so `vercel.json` sends the two `Cross-Origin` headers. Without them it still works, on one core.
 
-**Loading early.** Together the model (4.6 MB) and the packed runtime (3.8 MB) are 8.4 MB. `preload.tsx` fetches them on every page once the page itself has loaded, except when the browser asks to save data or reports a 2G connection. `src/lib/model-files.ts` keeps both in Cache Storage, because browsers may refuse to keep files this large in their normal cache: Chrome loaded the 14.8 MB runtime again on every visit. A lock makes the page and the worker share one download. The worker starts the model when the background remover opens. The names carry a version, and older versions are deleted.
+**Loading early.** The model (4.6 MB), the packed runtime (3.8 MB) and the AI upscaler's model (2.4 MB) are 10.8 MB together. `preload.tsx` fetches them on every page once the page itself has loaded, except when the browser asks to save data or reports a 2G connection. `src/lib/model-files.ts` keeps them in Cache Storage, because browsers may refuse to keep files this large in their normal cache: Chrome loaded the 14.8 MB runtime again on every visit. A lock for each file makes the page and the workers share one download. The worker starts the model when the background remover opens. The names carry a version, and older versions are deleted.
 
 Times for one picture on the development laptop, with the connection held at 20 Mbit/s:
 
@@ -139,7 +140,36 @@ Times for one picture on the development laptop, with the connection held at 20 
 | Chosen on the start page after loading | 4.8 to 5.3 s |
 | Next visit | 3.9 s |
 
-### 4.6 Moving files between pages
+### 4.6 AI upscaler
+
+Engine in `src/engine/upscale/`, worker `upscale.worker.ts`, state in `src/lib/upscale.ts`.
+
+**The network** is Real-ESRGAN's small general model (`realesr-general-x4v3`): 34 convolutions of 3 × 3 over 64 channels, always 4 times. We turned the official file into plain 16-bit numbers (2.4 MB). It was compared on six crops of our samples, shrunk to a quarter and saved as JPEG:
+
+- PULSE (1.4 MB) kept the blocks of the JPEG and sharpened them.
+- Mixing in the version that smooths less, as its authors suggest, left a pattern that repeats every 4 pixels, up to 170 times stronger than its surroundings. The unmixed model has none.
+
+**Two ways to run it,** with the same numbers:
+
+- **Graphics chip:** `gpu.ts` holds three small WebGPU programs, for the first, middle and last layers. The ready-made WebGPU runtime failed on this network and would have added 7 MB. The result differs from the processor's by at most half a colour step before rounding.
+- **Processor:** `onnx.ts` writes the network as an ONNX file in memory for the runtime from 4.5. It uses half of the cores the browser counts, at most 6, which was fastest. It is used when there is no WebGPU, when the browser only imitates a graphics chip, and when the chip gives up halfway.
+
+**In pieces** of at most 320 × 320, fitted to the picture so that as little as possible is worked out twice. Neighbours overlap by 24 pixels on each side; there they differ by at most 2 of 255.
+
+**Holding the colours.** The network likes contrast and darkens some places. The result is shrunk back, compared with the original, and what is off over several pixels is added back. That brought every one of the 12 test pictures closer to the truth, by 0.1 to 0.9 dB.
+
+**Clear parts:** clear pixels first take the colour next to them, so no dark rim is drawn. The clearness itself is enlarged smoothly.
+
+Times on the development laptop, on the built site with the model loaded:
+
+| Picture | Graphics chip (GTX 1650) | Processor only (6 cores) |
+| --- | --- | --- |
+| 336 × 189 | 0.7 s | 3.5 s |
+| 672 × 378 | 1.5 s | 12 s |
+| 1344 × 756 | 5.5 s | 51 s |
+| 2000 × 1125 | 12.5 s | not measured |
+
+### 4.7 Moving files between pages
 
 `src/lib/tools.ts` lists every tool once: the menu, footer, start page and sitemap read it. Setting `ready` there is what opens a tool. `src/lib/hand-over.ts` puts files into a tool's list (`queue` or `bench`). Both lists live outside React, and links between pages don't load the site again, so the files are simply still there.
 

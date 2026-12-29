@@ -12,7 +12,7 @@ Fleck is a free, open-source set of web tools for pictures and videos that work 
 | `/logo-remover` | Removes the visible Gemini logo and clears file data (5.1 to 5.6) |
 | `/images` | Image tool (5.8) |
 | `/background-remover` | Background remover (5.10) |
-| `/ai-upscaler` | Says "Coming soon" and leads to what works today |
+| `/ai-upscaler` | AI upscaler (5.11) |
 
 - **Address:** [fleck-app.vercel.app](https://fleck-app.vercel.app)
 - **Licence:** MIT
@@ -129,7 +129,6 @@ Its own page at `/images`, for the small jobs around a picture. It shares the st
 - **Drop first, then choose.** A file can be chosen, dropped anywhere or pasted. The page shows it and asks "What should I do with it?", offering only tools that work with that kind of file.
 - A file let go on a tool's panel goes straight into that tool.
 - Files move from page to page in memory. Clean pictures can go on from the logo remover to the image tool.
-- Tools that don't exist yet are always marked "Coming soon", never offered for a file, and left out of the sitemap.
 - Old links to `/#how` and `/#limits` lead to the logo remover's page.
 
 ### 5.10 Background remover
@@ -142,9 +141,19 @@ Its own page at `/images`, for the small jobs around a picture. It shares the st
 - One file at a time. Results can go on to the image tool.
 - Limits it states or shows: pictures need one main subject, and thin cables or small gaps may need the brush.
 - The example on the page is made by the tool itself, never by hand.
-- **Ready before it's needed:** the model is loaded in the background as soon as someone opens any page, and kept in their browser. People who save data, or have a very slow connection, load it only when they need it.
+- **Ready before it's needed:** the models of this tool and the AI upscaler are loaded in the background as soon as someone opens any page, and kept in their browser. People who save data, or have a very slow connection, load it only when they need it.
 
-### 5.11 Light and dark
+### 5.11 AI upscaler
+
+- **One picture at a time,** 2 or 4 times larger, as PNG or JPG. Clear parts stay clear in a PNG.
+- It starts as soon as a picture is chosen, shows which parts are finished, says how long it will take, and can be stopped.
+- **Before and after** share one picture with a line between them. It opens close up on the subject, because the new detail can't be seen on a whole picture made to fit the screen.
+- **Largest picture:** 4.2 megapixels on a computer and 2 on a phone. Above 2.5 and 1 megapixels only 2 times is offered, so that the result fits into memory.
+- **It must say that the detail is drawn, not recovered.** The image tool stays the place for enlarging without invented detail.
+- The example on the page is the tool's own result, and a test compares the two.
+- A video upscaler was planned and dropped.
+
+### 5.12 Light and dark
 
 Everyone starts in light, whatever the device is set to. A switch in the header changes to dark, and the choice is remembered on that device for the next visit.
 

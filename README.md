@@ -46,7 +46,7 @@ Most online tools want you to upload your file to someone else's server before t
 | [**Logo remover**](https://fleck-app.vercel.app/logo-remover) | Takes the visible Gemini logo off images and videos, and clears hidden file data |
 | [**Image tool**](https://fleck-app.vercel.app/images) | Resizes, crops, upscales and converts, or gets an image under a file size |
 | [**Background remover**](https://fleck-app.vercel.app/background-remover) | Cuts out the subject of a picture, and takes green screens out of pictures and videos |
-| AI upscaler | Coming soon |
+| [**AI upscaler**](https://fleck-app.vercel.app/ai-upscaler) | Makes small or blurry pictures up to 4 times larger, and draws the detail they are missing |
 
 Tools work together: a picture that just lost its logo can go straight on to the image tool.
 
@@ -99,6 +99,15 @@ Gemini's logo is a see-through layer of white. Fleck knows how strong that white
 - **Clear, a colour or your own picture** behind it. Clear pictures are PNG files, clear videos are WebM.
 - **Fix it by hand** with a brush that keeps or erases.
 
+## The AI upscaler
+
+<img src=".github/images/ai-upscaler.webp" alt="A small lighthouse picture, blurry on the left of a line and sharp on the right" width="100%">
+
+- **2 or 4 times larger.** Edges get sharp, and the blocks left by strong compression disappear.
+- **It draws detail, it doesn't recover it.** What it adds looks likely, but it wasn't in the file. For a plain, honest enlargement use the image tool.
+- **Compare** before and after with a line, close up or as a whole.
+- **Uses the graphics chip** where the browser allows it, and the processor everywhere else, which takes longer.
+
 ## Features
 
 - **Nothing is uploaded.** Your device does all the work.
@@ -139,6 +148,7 @@ There are no accounts, no analytics, no ads and no cookies. Your files stay in y
 | Video | WebCodecs, built into the browser, with [Mediabunny](https://github.com/Vanilagy/mediabunny) for MP4 files |
 | Speed | Web Workers, so the page stays smooth while your files are cleaned |
 | Cutting out | [U²-Net](https://github.com/xuebinqin/U-2-Net) (small), run by [ONNX Runtime Web](https://github.com/microsoft/onnxruntime), with Fleck's own edge finding |
+| Upscaling | [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (small general model), run by Fleck's own WebGPU code or by ONNX Runtime Web |
 | Servers | None |
 
 For the curious: the [product notes](prd.md), the [technical design](techspec.md) and the [visual design](design.md).

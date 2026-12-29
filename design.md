@@ -165,17 +165,22 @@ Every tool page is built like the start page, so Fleck stays one site however ma
   - Logo remover: the dots of a printed picture, calm in the middle and larger towards the edges, waving slowly. Cleaning wipes them away from left to right with the real progress, with an Ember band where the work is, until the page is clean.
   - Image tool: the mat.
   - Background remover: lines that move outwards from the shape that was cut out, like ripples. While Fleck works they go faster. They take the shape of whatever the visitor cuts out.
-  - Coming soon: the large logo, only partly filled in.
+  - AI upscaler: the page as large, pale pixels that split into finer ones towards the picture. The more of a picture is done, the further the fine ones reach.
 - **Same parts:** header, colours, typeface, footer, one large object in the middle, the white bar on its lower edge with the only orange button, and one quiet line below.
 - **Same behaviour:** a sample to try, files dropped anywhere, nothing covering the visitor's picture, honest progress, and an introduction that makes room in short windows.
 - The header names the tools and underlines the page's own. On phones one menu, "All tools", takes their place.
-- **The tools menu** lists every tool with a few words on what it does, and "Coming soon" where that is true. It has two columns (one on phones) and the same frosted glass as the header's pill, a little denser for the small text. It opens under the mouse, and with a tap or the keyboard. On the start page and the text pages it is called "Tools".
+- **The tools menu** lists every tool with a few words on what it does. It has two columns (one on phones) and the same frosted glass as the header's pill, a little denser for the small text. It opens under the mouse, and with a tap or the keyboard. On the start page and the text pages it is called "Tools".
 
 ### Start page
 
 - The first screen is the frame of the tool pages. Once a file is in, the bar asks what to do with it.
-- Below it, every tool is a panel that shows what it does, the first two on the same lighthouse: Tide with the logo breaking into specks, the mat with the picture growing and shrinking, Sand with an apple cut out of its picture. Panels differ in size and colour. Tools that aren't ready have a plain outline and the words "Coming soon".
+- Below it, every tool is a panel that shows what it does, the first two on the same lighthouse: Tide with the logo breaking into specks, the mat with the picture growing and shrinking, Sand with an apple cut out of its picture, pale plum with a line that sharpens the lighthouse. Panels differ in size and colour.
 - Then the promise about files, the price slider and the footer.
+
+### AI upscaler
+
+- Before and after are one picture with a white line between them that can be pulled. The labels "Before" and "After" step aside when the line reaches them.
+- While it works, the unfinished part of the picture lies in shade and the finished pieces light up. That is the real progress.
 
 ### Background remover
 
