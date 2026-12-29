@@ -11,7 +11,6 @@ export const metadata: Metadata = {
   title: { default: 'Fleck: take the Gemini logo off your pictures', template: '%s | Fleck' },
   description: SITE.description,
   applicationName: SITE.name,
-  openGraph: { title: 'Fleck', description: SITE.description, url: '/', siteName: SITE.name, type: 'website' },
 };
 
 export const viewport: Viewport = {

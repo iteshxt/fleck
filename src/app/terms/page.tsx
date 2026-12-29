@@ -1,8 +1,8 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { TextPage } from '@/components/text-page';
+import { describe } from '@/lib/site';
 
-export const metadata: Metadata = { title: 'Terms', description: 'The few rules for using Fleck.', alternates: { canonical: '/terms' } };
+export const metadata = describe('/terms', 'Terms', 'The few rules for using Fleck.');
 
 export default function Terms() {
   return (

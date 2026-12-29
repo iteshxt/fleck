@@ -1,9 +1,8 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { TextPage } from '@/components/text-page';
-import { SITE } from '@/lib/site';
+import { SITE, describe } from '@/lib/site';
 
-export const metadata: Metadata = { title: 'Privacy', description: 'Your files stay on your device. Fleck has no accounts, analytics or cookies.', alternates: { canonical: '/privacy' } };
+export const metadata = describe('/privacy', 'Privacy', 'Your files stay on your device. Fleck has no accounts, analytics or cookies.');
 
 export default function Privacy() {
   return (

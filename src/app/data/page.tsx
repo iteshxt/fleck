@@ -1,8 +1,7 @@
-import type { Metadata } from 'next';
 import { TextPage } from '@/components/text-page';
-import { SITE } from '@/lib/site';
+import { SITE, describe } from '@/lib/site';
 
-export const metadata: Metadata = { title: 'Data collection', description: 'Everything Fleck stores and sends, in one short list.', alternates: { canonical: '/data' } };
+export const metadata = describe('/data', 'Data collection', 'Everything Fleck stores and sends, in one short list.');
 
 export default function Data() {
   return (

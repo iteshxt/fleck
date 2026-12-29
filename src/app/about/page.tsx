@@ -1,11 +1,10 @@
-import type { Metadata } from 'next';
 import { Backdrop } from '@/components/backdrop';
 import { Footer } from '@/components/footer';
 import { Header } from '@/components/header';
-import { SITE } from '@/lib/site';
+import { SITE, describe } from '@/lib/site';
 import styles from './about.module.css';
 
-export const metadata: Metadata = { title: 'About me', description: 'Fleck is made by Itesh Tomar, a developer who builds AI tools and the products around them.', alternates: { canonical: '/about' } };
+export const metadata = describe('/about', 'About me', 'Fleck is made by Itesh Tomar, a developer who builds AI tools and the products around them.');
 
 export default function About() {
   return (

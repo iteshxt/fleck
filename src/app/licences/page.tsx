@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Metadata } from 'next';
 import { TextPage } from '@/components/text-page';
+import { describe } from '@/lib/site';
 
-export const metadata: Metadata = { title: 'Licences', description: 'The licences of Fleck and the open-source software it uses.', alternates: { canonical: '/licences' } };
+export const metadata = describe('/licences', 'Licences', 'The licences of Fleck and the open-source software it uses.');
 
 const PARTS = [
   { name: 'Mediabunny', licence: 'Mozilla Public License 2.0', url: 'https://github.com/Vanilagy/mediabunny', use: 'Reads and writes video files. Used unchanged; its source code is at this link.' },
