@@ -58,7 +58,7 @@ export function UpscaleTool() {
     },
   };
   const choose = () => input.current?.click();
-  const trySample = async () => upscale.add([new File([await (await fetch('/small.jpg')).blob()], 'lighthouse.jpg', { type: 'image/jpeg' })]);
+  const trySample = async () => upscale.add([new File([await (await fetch('/guinea-pig-small.jpg')).blob()], 'guinea-pig.jpg', { type: 'image/jpeg' })]);
   const finished = async () => {
     const blob = await saveUpscaled(s);
     return new File([blob], cleanName(file!.name, blob.type), { type: blob.type });
@@ -164,7 +164,7 @@ export function UpscaleTool() {
       <div className={styles.below}>
         {s.notice && <p className={styles.notice} role="status">{s.notice}</p>}
         {!file ? (
-          <p>Nothing to hand? <button type="button" className="text-button" onClick={trySample}>Sharpen the lighthouse</button></p>
+          <p>Nothing to hand? <button type="button" className="text-button" onClick={trySample}>Sharpen the guinea pig</button></p>
         ) : step === 'drawing' && !big ? (
           <p>{s.left !== null ? `${sayTimeLeft(s.left)}. ` : ''}{s.by === 'processor' && 'This browser can’t use the graphics chip for it, so it takes longer.'}</p>
         ) : (

@@ -16,18 +16,18 @@ const drawn = async (page: Page, w: number, h: number) =>
     return [...new Uint8Array(await (await ctx.canvas.convertToBlob()).arrayBuffer())];
   }, [w, h] as const));
 
-test('enlarges the lighthouse as the example shows, without asking anyone else', async ({ page }) => {
+test('enlarges the guinea pig as the example shows, without asking anyone else', async ({ page }) => {
   const errors: string[] = [];
   const asked: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.context().on('request', (r) => asked.push(r.url()));
   await page.goto('/ai-upscaler');
-  await page.getByRole('button', { name: 'Sharpen the lighthouse' }).click();
+  await page.getByRole('button', { name: 'Sharpen the guinea pig' }).click();
   await ready(page);
   await expect(page.getByText('336 × 189 becomes 1344 × 756')).toBeVisible();
   const { name, bytes } = await download(page);
-  expect(name).toBe('lighthouse-fleck.jpg');
+  expect(name).toBe('guinea-pig-fleck.jpg');
   // The example on the page is this very result, so the two have to agree
   const far = await page.evaluate(async (list) => {
     const pixels = async (b: Blob) => {
@@ -36,7 +36,7 @@ test('enlarges the lighthouse as the example shows, without asking anyone else',
       ctx.drawImage(p, 0, 0);
       return ctx.getImageData(0, 0, p.width, p.height);
     };
-    const [a, b] = [await pixels(new Blob([new Uint8Array(list)])), await pixels(await (await fetch('/small-upscaled.webp')).blob())];
+    const [a, b] = [await pixels(new Blob([new Uint8Array(list)])), await pixels(await (await fetch('/guinea-pig-large.webp')).blob())];
     let sum = 0;
     for (let i = 0; i < a.data.length; i++) sum += Math.abs(a.data[i]! - b.data[i]!);
     return { width: a.width, height: a.height, off: sum / a.data.length };
@@ -70,13 +70,13 @@ test('keeps clear parts clear, at the size that was chosen', async ({ page }) =>
 
 test('the line and the view can be moved', async ({ page }) => {
   await page.goto('/ai-upscaler');
-  await page.getByRole('button', { name: 'Sharpen the lighthouse' }).click();
+  await page.getByRole('button', { name: 'Sharpen the guinea pig' }).click();
   await ready(page);
   const line = page.getByRole('slider', { name: /before and after/ });
   await expect(line).toHaveAttribute('aria-valuenow', '50');
   await line.press('ArrowRight');
   await expect(line).toHaveAttribute('aria-valuenow', '55');
-  const picture = page.getByRole('img', { name: /lighthouse\.jpg at 1344 by 756/ });
+  const picture = page.getByRole('img', { name: /guinea-pig\.jpg at 1344 by 756/ });
   // Both sides are there, the one before and the one after
   const solid = () => picture.evaluate((c: HTMLCanvasElement) => [0.2, 0.8].map((x) => c.getContext('2d')!.getImageData(c.width * x, c.height / 2, 1, 1).data[3]));
   await expect.poll(solid).toEqual([255, 255]);

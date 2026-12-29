@@ -101,7 +101,7 @@ Gemini's logo is a see-through layer of white. Fleck knows how strong that white
 
 ## The AI upscaler
 
-<img src=".github/images/ai-upscaler.webp" alt="A small lighthouse picture, blurry on the left of a line and sharp on the right" width="100%">
+<img src=".github/images/ai-upscaler.webp" alt="A guinea pig in an old painting, blurry on the left of a line and sharp on the right" width="100%">
 
 - **2 or 4 times larger.** Edges get sharp, and the blocks left by strong compression disappear.
 - **It draws detail, it doesn't recover it.** What it adds looks likely, but it wasn't in the file. For a plain, honest enlargement use the image tool.

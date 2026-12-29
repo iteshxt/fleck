@@ -13,11 +13,13 @@
 
 /* A line goes back and forth, blurry on one side and sharp on the other */
 .lens { position: absolute; inset: 0; overflow: hidden; }
-.lens img { position: absolute; inset: 0; transform: scale(2.5); transform-origin: 32% 12%; }
+.lens img { position: absolute; inset: 0; transform: scale(1.5); transform-origin: 12% 26%; }
 .sharp { position: absolute; inset: 0; clip-path: inset(0 0 0 50%); animation: sharpen 11s var(--ease) infinite; }
 .edge { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; background: #fff; animation: edge 11s var(--ease) infinite; }
 @keyframes sharpen { 0%, 14%, 100% { clip-path: inset(0 0 0 50%); } 32%, 46% { clip-path: inset(0 0 0 14%); } 66%, 82% { clip-path: inset(0 0 0 84%); } }
 @keyframes edge { 0%, 14%, 100% { left: 50%; } 32%, 46% { left: 14%; } 66%, 82% { left: 84%; } }
+
+.square { position: relative; aspect-ratio: 1; }
 
 /* The picture grows and shrinks inside its original size */
 .demo[data-show='images'] { border: 1.5px dashed color-mix(in srgb, var(--soft) 70%, transparent); border-radius: 14px; aspect-ratio: 16 / 9; }

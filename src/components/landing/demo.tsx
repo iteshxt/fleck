@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react';
+import { PREVIEWS } from '@/lib/previews';
 import { Mark } from '../mark';
+import { SoftImage } from '../soft-image';
 import styles from './demo.module.css';
 
 const BITS = Array.from({ length: 26 }, (_, i) => ({ '--turn': `${(i * 137.5) % 360}deg`, '--far': `${22 + ((i * 29) % 62)}px` }) as CSSProperties);
@@ -11,25 +13,25 @@ export function Demo({ show, className }: { show: 'logo' | 'images' | 'backgroun
       {/* eslint-disable @next/next/no-img-element */}
       {show === 'logo' && (
         <div className={styles.near}>
-          <img src="/lighthouse-clean.webp" alt="" loading="lazy" />
+          <SoftImage src="/lighthouse-clean.webp" preview={PREVIEWS.lighthouse} alt="" loading="lazy" />
           <img className={styles.star} src="/lighthouse.webp" alt="" loading="lazy" />
           <span className={styles.burst}>{BITS.map((style, i) => <i key={i} style={style} />)}</span>
         </div>
       )}
       {show === 'images' && (
         <>
-          <img src="/lighthouse-clean.webp" alt="" loading="lazy" />
+          <SoftImage src="/lighthouse-clean.webp" preview={PREVIEWS.lighthouse} alt="" loading="lazy" />
           <span className={styles.corner}><Mark dots={22} /></span>
         </>
       )}
       {show === 'ai-upscaler' && (
         <div className={styles.lens}>
-          <img src="/small.jpg" alt="" loading="lazy" />
-          <div className={styles.sharp}><img src="/small-upscaled.webp" alt="" loading="lazy" /></div>
+          <SoftImage src="/guinea-pig-small.jpg" preview={PREVIEWS.guineaPig} alt="" loading="lazy" />
+          <div className={styles.sharp}><SoftImage src="/guinea-pig-large.webp" preview={PREVIEWS.guineaPig} alt="" loading="lazy" /></div>
           <i className={styles.edge} />
         </div>
       )}
-      {show === 'background' && <img src="/apple-cutout.webp" alt="" loading="lazy" />}
+      {show === 'background' && <div className={styles.square}><SoftImage src="/apple-cutout.webp" preview={PREVIEWS.appleCutout} clear alt="" loading="lazy" /></div>}
     </div>
   );
 }

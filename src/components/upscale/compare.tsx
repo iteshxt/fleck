@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { PREVIEWS } from '@/lib/previews';
+import { SoftImage } from '../soft-image';
 import styles from './compare.module.css';
 
 /** The line between before and after. It can be pulled, or moved with the arrow keys. */
@@ -132,16 +134,12 @@ export function Compare({ before, after, width, height, spot, label }: Props) {
 
 /** The same for the example, which comes as two pictures. */
 export function Example() {
-  // Through the middle of the lighthouse
-  const [line, setLine] = useState(0.365);
+  // Through the middle of the guinea pig's face
+  const [line, setLine] = useState(0.275);
   return (
     <div className={styles.compare} style={{ '--line': `${line * 100}%` } as React.CSSProperties}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className={styles.near} src="/small.jpg" width="1344" height="756" alt="A lighthouse, blurry on the left side and sharp on the right" />
-      <div className={styles.top}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={styles.near} src="/small-upscaled.webp" width="1344" height="756" alt="" />
-      </div>
+      <SoftImage src="/guinea-pig-small.jpg" preview={PREVIEWS.guineaPig} width="1344" height="756" fetchPriority="high" alt="A guinea pig reaching out for a hand in an old painting, blurry on the left side and sharp on the right" />
+      <div className={styles.top}><SoftImage src="/guinea-pig-large.webp" preview={PREVIEWS.guineaPig} width="1344" height="756" fetchPriority="high" alt="" /></div>
       <p className={styles.side} data-shown={line > 0.16} aria-hidden="true">Before</p>
       <p className={styles.side} data-shown={line < 0.84} data-after aria-hidden="true">After</p>
       <Line at={line} onMove={setLine} />
