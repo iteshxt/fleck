@@ -1,12 +1,14 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type DragEvent } from 'react';
+import { handOver } from '@/lib/hand-over';
 import { queue, type Job } from '@/lib/jobs';
 import { isHandheld } from '@/lib/limits';
 import { cleanName, saveBlob, zipFiles } from '@/lib/save';
 import { sayTimeLeft } from '@/lib/time-left';
 import { howFar } from '@/lib/words';
-import { Backdrop } from './backdrop';
+import { DotField } from './dot-field';
 import { HoldButton } from './hold-button';
 import { JobRow } from './job-row';
 import { Stage, type View } from './stage';
@@ -31,6 +33,7 @@ function saySet(jobs: readonly Job[]): string {
 
 export function Tool() {
   const { jobs, notice } = useSyncExternalStore(queue.subscribe, queue.getSnapshot, queue.getServerSnapshot);
+  const router = useRouter();
   const [over, setOver] = useState(false);
   const [handheld, setHandheld] = useState(false);
   const [picked, setPicked] = useState<number | null>(null);
@@ -158,7 +161,7 @@ export function Tool() {
   const many = jobs.length > 1;
   const waiting = jobs.filter((j) => j.status === 'ready');
   const started = jobs.some((j) => j.status !== 'ready' && j.problem === null);
-  const progress = started ? jobs.reduce((sum, j) => sum + (j.status === 'failed' ? 1 : howFar(j)), 0) / jobs.length : loaded ? 0.12 : 0.5;
+  const progress = started ? jobs.reduce((sum, j) => sum + (j.status === 'failed' ? 1 : howFar(j)), 0) / jobs.length : 0;
   const row = (j: Job) => (
     <JobRow
       key={j.id} job={j} handheld={handheld} shown={j.id === subject?.id}
@@ -167,11 +170,17 @@ export function Tool() {
   );
   const choose = () => input.current?.click();
   const start = () => queue.start();
+  // Clean pictures can go straight on to the image tool
+  const pictures = ready.filter((j) => j.kind === 'image');
+  const resize = () => {
+    handOver(pictures.map((j) => new File([j.outcome!.blob], cleanName(j.file.name, j.outcome!.blob.type), { type: j.outcome!.blob.type })), 'images');
+    router.push('/images');
+  };
   const comparing = view.clean && view.box;
 
   return (
     <section className={styles.hero} data-over={over} data-loaded={loaded} data-many={many} style={{ '--shape': shape } as CSSProperties} {...drag}>
-      <Backdrop className={styles.backdrop} progress={progress} scattered={over} />
+      <DotField className={styles.dots} progress={progress} stirred={over} />
       <div className={styles.words}>
         <h1>Take the Gemini logo off your pictures</h1>
         <p className="lead">For images and videos you made with Gemini. Fleck removes the visible logo and clears the hidden file data, right on your device. Nothing is uploaded.</p>
@@ -217,6 +226,7 @@ export function Tool() {
         {loaded ? (
           <p className={styles.choices}>
             {comparing && <HoldButton className="text-button" holding={holding} onHold={setHolding} />}
+            {!busy && pictures.length > 0 && <button type="button" className="text-button" onClick={resize}>{pictures.length === 1 ? 'Resize or convert it' : 'Resize or convert them'}</button>}
             <button type="button" className="text-button" onClick={choose}>Choose other files</button>
           </p>
         ) : (
