@@ -81,6 +81,7 @@ export function CutoutTool() {
     setPicking(false);
     setHolding(false);
   }, [s.id, s.how]);
+  useEffect(() => cutout.warm(), []);
   useEffect(() => {
     if (!s.film) return setFilm(null);
     const url = URL.createObjectURL(s.film);

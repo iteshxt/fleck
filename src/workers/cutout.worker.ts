@@ -3,10 +3,13 @@ import { applyMask, type Picture } from '../engine/cutout/apply.ts';
 import { findScreen, removeScreen, type Rgb } from '../engine/cutout/key.ts';
 import { findSubject, join, settle, SIDE, toInput, type Box } from '../engine/cutout/mask.ts';
 import type { Plane } from '../engine/cutout/refine.ts';
+import { getFiles, RUNTIME, unpack } from '../lib/model-files.ts';
 
 export type How = 'subject' | 'screen';
 export type Fill = { kind: 'clear' } | { kind: 'colour'; colour: string } | { kind: 'picture'; picture: ImageBitmap };
 export type CutoutRequest =
+  /** Start the model before anyone asks for it */
+  | { type: 'warm' }
   | { type: 'stop' }
   | { type: 'open'; id: number; file: File; video: boolean; maxPixels: number; work: number }
   | { type: 'cut'; id: number; ticket: number; how: How; key: Rgb; strength: number }
@@ -24,10 +27,6 @@ export type CutoutResponse =
 const scope = self as unknown as DedicatedWorkerGlobalScope;
 const post = (m: CutoutResponse, give: Transferable[] = []) => scope.postMessage(m, give);
 
-const RUNTIME = '/runtime/';
-const MODEL = '/models/u2netp.onnx';
-const MODEL_BYTES = 4_574_861;
-
 let open: { id: number; pixels: Picture; work: number; found: Plane | null } | null = null;
 let newest = 0;
 class Outdated extends Error {}
@@ -39,30 +38,27 @@ async function pause(ticket: number) {
 
 let model: Promise<{ ort: typeof Ort; session: Ort.InferenceSession }> | null = null;
 /** Loads the model once, the first time it is needed. */
-function getModel(tell: (done: number) => void) {
+let tellers: ((done: number) => void)[] = [];
+function getModel(listen: (done: number) => void) {
+  tellers.push(listen);
+  const tell = (done: number) => tellers.forEach((t) => t(done));
   model ??= (async () => {
-    const response = await fetch(MODEL);
-    if (!response.ok || !response.body) throw new NoModel();
-    const bytes = new Uint8Array(MODEL_BYTES);
-    let got = 0;
-    const reader = response.body.getReader();
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      bytes.set(value, got);
-      got += value.length;
-      tell((got / MODEL_BYTES) * 0.7);
-    }
+    const files = await getFiles((done) => tell(done * 0.95)).catch(() => {
+      throw new NoModel();
+    });
     const ort = (await import(/* turbopackIgnore: true */ /* webpackIgnore: true */ `${scope.location.origin}${RUNTIME}ort.wasm.min.js`)) as typeof Ort;
-    const at = `${scope.location.origin}${RUNTIME}ort-wasm-simd-threaded`;
-    ort.env.wasm.wasmPaths = { mjs: `${at}.js`, wasm: `${at}.wasm` };
+    ort.env.wasm.wasmPaths = { mjs: `${scope.location.origin}${RUNTIME}ort-wasm-simd-threaded.js` };
+    ort.env.wasm.wasmBinary = await unpack(files.engine);
     // More cores need a page that is cut off from other sites, which the host's headers ask for
     ort.env.wasm.numThreads = scope.crossOriginIsolated ? Math.min(4, Math.max(1, navigator.hardwareConcurrency - 1)) : 1;
-    const session = await ort.InferenceSession.create(bytes, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+    const session = await ort.InferenceSession.create(files.model, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
     tell(1);
     return { ort, session };
   })();
-  model.catch(() => (model = null));
+  model.then(() => (tellers = []), () => {
+    model = null;
+    tellers = [];
+  });
   return model;
 }
 
@@ -247,6 +243,7 @@ function paint(ctx: OffscreenCanvasRenderingContext2D, fill: Fill, w: number, h:
 
 let line = Promise.resolve();
 scope.onmessage = ({ data: m }: MessageEvent<CutoutRequest>) => {
+  if (m.type === 'warm') return void getModel(() => {}).catch(() => {});
   if (m.type === 'stop' || m.type === 'open') newest = -1;
   else newest = m.ticket;
   if (m.type === 'stop') return;

@@ -111,6 +111,9 @@ export const cutout = {
     send({ type: 'open', id, file, video, maxPixels: limits.pixels, work: isHandheld() ? 760 : 1100 });
   },
 
+  /** The page is open, so a picture is likely to follow. */
+  warm: () => send({ type: 'warm' }),
+
   setHow(how: How) {
     if (how === state.how) return;
     set({ how, key: state.key ?? GREEN });
