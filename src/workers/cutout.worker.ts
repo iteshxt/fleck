@@ -3,7 +3,8 @@ import { applyMask, type Picture } from '../engine/cutout/apply.ts';
 import { findScreen, removeScreen, type Rgb } from '../engine/cutout/key.ts';
 import { findSubject, join, settle, SIDE, toInput, type Box } from '../engine/cutout/mask.ts';
 import type { Plane } from '../engine/cutout/refine.ts';
-import { getFiles, RUNTIME, unpack } from '../lib/model-files.ts';
+import { getFiles } from '../lib/model-files.ts';
+import { startRuntime } from './runtime.ts';
 
 export type How = 'subject' | 'screen';
 export type Fill = { kind: 'clear' } | { kind: 'colour'; colour: string } | { kind: 'picture'; picture: ImageBitmap };
@@ -43,15 +44,11 @@ function getModel(listen: (done: number) => void) {
   tellers.push(listen);
   const tell = (done: number) => tellers.forEach((t) => t(done));
   model ??= (async () => {
-    const files = await getFiles((done) => tell(done * 0.95)).catch(() => {
+    const [file, engine] = await getFiles(['cutout', 'engine'], (done) => tell(done * 0.95)).catch(() => {
       throw new NoModel();
     });
-    const ort = (await import(/* turbopackIgnore: true */ /* webpackIgnore: true */ `${scope.location.origin}${RUNTIME}ort.wasm.min.js`)) as typeof Ort;
-    ort.env.wasm.wasmPaths = { mjs: `${scope.location.origin}${RUNTIME}ort-wasm-simd-threaded.js` };
-    ort.env.wasm.wasmBinary = await unpack(files.engine);
-    // More cores need a page that is cut off from other sites, which the host's headers ask for
-    ort.env.wasm.numThreads = scope.crossOriginIsolated ? Math.min(4, Math.max(1, navigator.hardwareConcurrency - 1)) : 1;
-    const session = await ort.InferenceSession.create(files.model, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+    const ort = await startRuntime(engine!, Math.min(4, navigator.hardwareConcurrency - 1));
+    const session = await ort.InferenceSession.create(file!, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
     tell(1);
     return { ort, session };
   })();
