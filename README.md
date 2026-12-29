@@ -73,10 +73,11 @@ Gemini's logo is a see-through layer of white. Fleck knows how strong that white
 
 [**Fleck's second page**](https://fleck-app.vercel.app/images) does the small jobs around a picture. You say what you want in one sentence, and it works on your device too.
 
-<img src=".github/images/image-tool.webp" alt="A picture on a pale grid with rulers, and a bar that reads: Make it 1000 by 563, as a JPG, under 60 KB" width="100%">
+<img src=".github/images/image-tool.webp" alt="A picture on a pale grid with rulers, and a bar that reads: Make it 1344 by 756, as a JPG, under 60 KB" width="100%">
 
 - **Convert** between JPG, PNG and WebP.
 - **Resize** by pulling the corner, typing pixels or using any percentage.
+- **Crop** by pulling any side, or pick a common shape.
 - **Upscale** by pulling the corner past the original size. The result is sharper than a plain stretch, without made-up detail.
 - **Stay under a file size**, like 200 KB for an upload form. Fleck finds the best quality that fits.
 

@@ -170,7 +170,8 @@ Every tool page is built like the start page, so Fleck stays one site however ma
 - **The large moving logo** from the start page lies behind the picture here too, a step darker than the mat (`#D9E3E9` and `#F5D8CB`, or `#202A32` and `#3B2A22` in dark), with the grid running over it. While a picture is enlarged or a set is made, its solid part follows the real progress.
 - **The rulers are true.** Zero is the picture's upper left corner and the numbers are its pixels. An Ember mark on each ruler shows where the picture ends. A dashed line keeps the original size in view.
 - **The logo is the corner to pull**, turned so that its specks point outwards. Past the original size the mat zooms out and the numbers grow instead. A small tag shows the size while pulling.
-- **The settings are one sentence:** "Make it 1000 × 563, as a JPG, under 60 KB." Each orange word opens a card above it with a field, a slider and common choices. On phones the card is as wide as the bar.
+- **Every side has a small white grip** for cropping, and the whole side can be grabbed. While one is pulled it turns Ember and the rest of the original shows faintly around the picture.
+- **The settings are one sentence:** "Make it 1344 × 756, as a JPG, under 60 KB." Each orange word opens a card above it with a field, a slider and common choices. On phones the card is as wide as the bar.
 - With several images, the sentence says what is true for all of them ("50% of their size"), and small pictures on the right switch between them. On phones they sit above the mat.
 - Clear parts of a picture show the mat. No chequered pattern.
 - **Which format to pick:** a Sand panel where every speck is 20 KB, so the difference can be seen.

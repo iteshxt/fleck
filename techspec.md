@@ -98,6 +98,7 @@ Measured on 22 random videos made after the engine was finished (2 to 5 parts of
 
 Separate from the engines above: `src/lib/fit.ts` holds the sums, `src/workers/fit.worker.ts` decodes, draws and encodes on an `OffscreenCanvas`, and `src/lib/bench.ts` keeps the state.
 
+- A crop belongs to one picture and is kept in whole pixels of the original. The worker cuts from the original each time, so cropping and undoing never cost quality.
 - Large reductions go by halves before the last step, so fine lines don't break up.
 - Enlarging has its own engine, `src/engine/enlarge/`. It stretches with a Lanczos filter, shrinks the result again, compares that with the original and corrects the difference, twice. Each pixel is kept close to the range of its neighbours, so edges get no pale rims.
 - On 9 real pictures, shrunk by half and enlarged again, the result is on average 1.3 dB closer to the real one than a plain stretch and 0.45 dB closer than bicubic. At 4× the gain is 0.7 and 0.25 dB, which is hard to see.
