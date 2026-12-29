@@ -31,6 +31,8 @@ export function Footer() {
             <h3>Elsewhere</h3>
             <ul>
               <li><Link href="/about">About me</Link></li>
+              <li><a href={SITE.home}>My website</a></li>
+              <li><a href={SITE.author}>GitHub</a></li>
             </ul>
           </div>
         </div>

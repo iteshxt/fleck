@@ -6,6 +6,7 @@ export const SITE = {
   description: 'Free tools for pictures and videos that work on your own device: remove the Gemini logo or the background, upscale with AI, resize, crop and convert. Nothing is uploaded.',
   repo: 'https://github.com/iteshxt/fleck',
   author: 'https://github.com/iteshxt',
+  home: 'https://www.iteshxt.me',
 } as const;
 
 const PREVIEWS = {

@@ -34,7 +34,7 @@ export default function About() {
           </p>
           <p className={styles.sign}>Itesh</p>
           <ul className={styles.links} aria-label="Where to find me">
-            <li><a href="https://www.iteshxt.me">iteshxt.me</a></li>
+            <li><a href={SITE.home}>iteshxt.me</a></li>
             <li><a href={SITE.author}>GitHub</a></li>
             <li><a href="https://www.linkedin.com/in/iteshxt">LinkedIn</a></li>
             <li><a href="https://x.com/iteshxt">X</a></li>
