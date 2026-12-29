@@ -9,8 +9,8 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build && node scripts/add-script-policy.mjs",
+    "dev": "node scripts/copy-runtime.mjs && next dev",
+    "build": "node scripts/copy-runtime.mjs && next build && node scripts/add-script-policy.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --test 'tests/unit/**/*.test.ts'",
     "test:browser": "playwright test"
@@ -19,6 +19,7 @@
     "fflate": "^0.8.4",
     "mediabunny": "^1.66.8",
     "next": "^16.5.3",
+    "onnxruntime-web": "^1.31.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
