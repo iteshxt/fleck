@@ -4,17 +4,40 @@
 .root[data-open='true'] .button svg { transform: rotate(180deg); }
 
 /* The space above the list belongs to it, so the mouse never leaves on the way down */
-.drop { position: absolute; z-index: 1; top: 100%; left: 50%; padding-top: 10px; visibility: hidden; opacity: 0; transform: translate(-50%, -6px); transition: opacity 0.15s, transform 0.2s var(--ease), visibility 0s 0.2s; }
-.root[data-open='true'] .drop { visibility: visible; opacity: 1; transform: translate(-50%, 0); transition-delay: 0s; }
-.drop ul { width: 268px; margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: 20px; background: var(--sheet); box-shadow: 0 24px 50px -22px rgb(20 26 31 / 0.5); list-style: none; }
-.drop li a { display: grid; gap: 1px; padding: 10px 14px; border-radius: 12px; font-weight: 400; text-decoration: none; }
-.drop li a:hover { background: var(--ground); text-decoration: none; }
-.drop li a[aria-current] { text-decoration: none; }
+.drop { position: absolute; z-index: 1; top: 100%; left: 50%; padding-top: 14px; visibility: hidden; transform: translateX(-50%); transition: visibility 0s 0.2s; }
+.root[data-open='true'] .drop { visibility: visible; transition-delay: 0s; }
+/* The same glass as the header's pill, a little denser because there is small text on it. The list fades by itself: a
+   fading parent would take the page away from the glass */
+.drop ul {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2px;
+  width: 474px;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--sheet) 70%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7);
+  backdrop-filter: blur(22px) saturate(1.7);
+  box-shadow: 0 24px 50px -22px rgb(20 26 31 / 0.5);
+  list-style: none;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.15s, transform 0.2s var(--ease);
+}
+.root[data-open='true'] .drop ul { opacity: 1; transform: none; }
+/* An odd one at the end takes the whole row */
+.drop li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.drop li a { display: grid; gap: 1px; padding: 11px 15px; border-radius: 16px; font-weight: 400; text-decoration: none; }
+.drop li a:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); text-decoration: none; }
 .drop li a[aria-current] span { text-decoration: underline 2px var(--ember); text-underline-offset: 5px; }
 .drop span { font-size: 17px; font-weight: 600; line-height: 1.35; }
-.drop small { color: var(--soft); font-size: 15px; line-height: 1.35; }
-.drop a[data-soon='true'] span { color: var(--soft); }
+.drop small { color: color-mix(in srgb, var(--ink) 60%, var(--soft)); font-size: 15px; line-height: 1.35; }
+.drop a[data-soon='true'] span { color: color-mix(in srgb, var(--ink) 60%, var(--soft)); }
+@media (max-width: 860px) {
+  .drop { right: -54px; left: auto; transform: none; }
+}
 @media (max-width: 620px) {
-  .drop { right: -54px; left: auto; transform: translate(0, -6px); }
-  .root[data-open='true'] .drop { transform: none; }
+  .drop ul { grid-template-columns: 1fr; width: 268px; }
 }

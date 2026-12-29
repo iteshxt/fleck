@@ -10,6 +10,8 @@
 }
 .bar {
   pointer-events: auto;
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -19,8 +21,23 @@
   padding: 0;
   border: 1px solid transparent;
   border-radius: 32px;
-  transition: width 0.6s var(--ease), height 0.6s var(--ease), padding 0.6s var(--ease), background-color 0.4s, border-color 0.4s, box-shadow 0.4s;
+  transition: width 0.6s var(--ease), height 0.6s var(--ease), padding 0.6s var(--ease), border-color 0.4s, box-shadow 0.4s;
 }
+/* Frosted glass, on a layer of its own: glass inside glass would see only the pill, and the tools menu needs the page */
+.bar::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--sheet) 58%, transparent);
+  /* The plain one has to come last: the build keeps only the last of the two */
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  backdrop-filter: blur(18px) saturate(1.7);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.header[data-gathered='true'] .bar::before { opacity: 1; }
 .brand { display: flex; align-items: center; gap: 11px; font-size: 25px; font-weight: 600; letter-spacing: -0.04em; text-decoration: none; }
 .mark { display: block; width: 32px; height: 32px; transition: width 0.5s var(--ease), height 0.5s var(--ease); }
 .nav { display: flex; align-items: center; gap: 28px; font-size: 16px; }
@@ -33,10 +50,6 @@
   width: min(600px, 100% - 28px);
   height: 58px;
   padding: 0 10px 0 20px;
-  background: color-mix(in srgb, var(--sheet) 58%, transparent);
-  /* Frosted glass. The plain one has to come last: the build keeps only the last of the two */
-  -webkit-backdrop-filter: blur(18px) saturate(1.7);
-  backdrop-filter: blur(18px) saturate(1.7);
   border-color: var(--line);
   box-shadow: 0 10px 30px -14px rgb(20 26 31 / 0.35);
 }
