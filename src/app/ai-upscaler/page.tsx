@@ -1,12 +1,18 @@
-import { SoonPage } from '@/components/soon-page';
+import { Footer } from '@/components/footer';
+import { Header } from '@/components/header';
+import { UpscaleTool } from '@/components/upscale/upscale-tool';
 import { describe } from '@/lib/site';
 
-export const metadata = describe('/ai-upscaler', 'AI upscaler, coming soon', 'A tool that makes small pictures large and draws the detail they are missing. It is planned.', 'site');
+export const metadata = describe('/ai-upscaler', 'AI image upscaler that runs on your device', 'Make small or blurry pictures 2 or 4 times larger. AI draws the missing detail in your own browser, so nothing is uploaded.', 'site');
 
 export default function AiUpscaler() {
   return (
-    <SoonPage tool="ai-upscaler" meanwhile={{ text: 'Up to about twice the size, the image tool already does well.', tool: 'images' }}>
-      It will make small pictures large and draw the detail they are missing. Like every tool here, it will work on your own device.
-    </SoonPage>
+    <>
+      <Header />
+      <main>
+        <UpscaleTool />
+      </main>
+      <Footer />
+    </>
   );
 }

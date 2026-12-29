@@ -1,0 +1,17 @@
+.compare { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.compare canvas, .compare img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.compare canvas[data-close='true'] { cursor: grab; touch-action: none; }
+.compare canvas[data-close='true']:active { cursor: grabbing; }
+.compare canvas:focus-visible { outline-offset: -5px; }
+.compare .near { transform: scale(1.55); transform-origin: 30% 22%; }
+.top { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--line)); }
+.line { position: absolute; z-index: 2; top: 0; bottom: 0; width: 44px; margin-left: -22px; cursor: ew-resize; touch-action: none; }
+.line::before { content: ''; position: absolute; inset: 0 auto 0 50%; width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 0 1px rgb(13 18 22 / 0.18); }
+.line i { position: absolute; top: 50%; left: 0; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; background: #fff; color: #1d252c; box-shadow: 0 6px 16px -4px rgb(13 18 22 / 0.5); }
+.line:focus-visible { outline: none; }
+.line:focus-visible i { outline: 3px solid var(--ember); outline-offset: 2px; }
+.side { position: absolute; z-index: 1; top: 16px; left: 16px; padding: 6px 13px; border-radius: 10px; background: rgb(13 18 22 / 0.68); color: #eef2f4; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.side[data-after] { right: 16px; left: auto; }
+.side[data-shown='true'] { opacity: 1; }
+.view { position: absolute; z-index: 3; right: 16px; bottom: 16px; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 10px; background: rgb(13 18 22 / 0.72); color: #eef2f4; font-size: 15px; }
+.view:hover { background: rgb(13 18 22 / 0.86); }
