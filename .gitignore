@@ -8,3 +8,6 @@ playwright-report/
 .vercel
 .env*
 .DS_Store
+
+# Private notes
+/notes.md
