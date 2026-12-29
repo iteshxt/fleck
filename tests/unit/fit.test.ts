@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cropFor, fromRule, rulerStep, sayBytes, squeeze, targetSize, toRule, type Size } from '../../src/lib/fit.ts';
+import { cropFor, fromRule, mostTimes, rulerStep, sayBytes, squeeze, targetSize, toRule, type Size } from '../../src/lib/fit.ts';
 
 /** Stands in for an encoder: bytes grow with pixels and quality. */
 const encoder = (perPixel: number, lossy = true) => {
@@ -18,6 +18,12 @@ test('works out the new size and keeps the shape', () => {
   assert.deepEqual(targetSize(PICTURE, { kind: 'width', px: 1080 }), { width: 1080, height: 810 });
   assert.deepEqual(targetSize(PICTURE, { kind: 'height', px: 300 }), { width: 400, height: 300 });
   assert.deepEqual(targetSize({ width: 3000, height: 2 }, { kind: 'percent', value: 10 }), { width: 300, height: 1 });
+});
+
+test('knows how far a picture can be enlarged', () => {
+  assert.equal(mostTimes({ width: 1000, height: 1000 }, 16e6), 4);
+  assert.equal(mostTimes({ width: 6000, height: 100 }, 40e6), 2);
+  assert.equal(mostTimes({ width: 8000, height: 6000 }, 40e6), 1);
 });
 
 test('crops from the middle instead of stretching', () => {

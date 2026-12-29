@@ -21,6 +21,9 @@ export function targetSize(own: Size, shape: Shape): Size {
   }
 }
 
+/** How many times larger a picture can get on a device that handles this many pixels. */
+export const mostTimes = (own: Size, pixels: number): number => Math.max(1, Math.min(LONGEST / own.width, LONGEST / own.height, Math.sqrt(pixels / (own.width * own.height))));
+
 /** The middle part of the picture that has the shape of the target. Pictures are cropped, never stretched. */
 export function cropFor(own: Size, target: Size): { x: number; y: number; width: number; height: number } {
   const wanted = target.width / target.height;

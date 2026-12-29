@@ -24,13 +24,15 @@ export interface Bench {
   webp: boolean;
   /** The picture on the mat is being made again */
   working: boolean;
+  /** How much of it is enlarged, from 0 to 1. Null when it isn't being enlarged */
+  enlarging: number | null;
   /** How many of a set are ready while they are prepared for download */
   packing: number | null;
   notice: string | null;
 }
 
 const SAMPLE: Settings = { format: 'jpeg', shape: { kind: 'width', px: 1000 }, most: 60_000, background: '#ffffff' };
-const START: Bench = { items: [], active: 0, settings: SAMPLE, webp: true, working: false, packing: null, notice: null };
+const START: Bench = { items: [], active: 0, settings: SAMPLE, webp: true, working: false, enlarging: null, packing: null, notice: null };
 const PAUSE = 160;
 
 let state = START;
@@ -60,6 +62,10 @@ function getWorker(): Worker {
   worker = new Worker(new URL('../workers/fit.worker.ts', import.meta.url), { type: 'module' });
   worker.onmessage = ({ data: m }: MessageEvent<FitResponse>) => {
     if (m.type === 'hello') return set({ webp: m.webp });
+    if (m.type === 'enlarging') {
+      if (m.ticket === ticket) set({ enlarging: m.done });
+      return;
+    }
     const item = find(m.id);
     if (m.type === 'opened') {
       if (!item) return;
@@ -77,7 +83,7 @@ function getWorker(): Worker {
       if (item.preview !== item.url && result) URL.revokeObjectURL(item.preview);
       change(m.id, { result, problem: m.type === 'failed' ? m.why : null, ...(result && { preview: URL.createObjectURL(result.blob) }) });
     }
-    if (m.id === state.active) set({ working: false });
+    set({ enlarging: null, ...(m.id === state.active && { working: false }) });
     waiting.get(m.ticket)?.(result);
     waiting.delete(m.ticket);
   };
@@ -98,7 +104,7 @@ function make(pause = PAUSE) {
   const item = find(state.active);
   if (!item?.own) return set({ working: false });
   if (item.result) return set({ working: false });
-  set({ working: true });
+  set({ working: true, enlarging: null });
   timer = window.setTimeout(() => send({ type: 'make', id: item.id, ticket, file: item.file, settings: state.settings }), pause);
 }
 
@@ -144,7 +150,7 @@ export const bench = {
   },
 
   show(id: number) {
-    set({ active: id, packing: null });
+    set({ active: id, packing: null, notice: null });
     make(0);
   },
 
@@ -160,7 +166,7 @@ export const bench = {
 
   change(part: Partial<Settings>) {
     touched = true;
-    set({ settings: { ...state.settings, ...part }, packing: null, items: state.items.map((i) => ({ ...i, result: null, problem: i.own ? null : i.problem })) });
+    set({ settings: { ...state.settings, ...part }, packing: null, notice: null, items: state.items.map((i) => ({ ...i, result: null, problem: i.own ? null : i.problem })) });
     make();
   },
 
@@ -181,7 +187,8 @@ export const bench = {
       if (state.settings !== settings || state.packing === null) return null;
       set({ packing: state.packing + 1 });
     }
-    set({ packing: null });
+    const failed = state.items.filter((i) => !i.result).length;
+    set({ packing: null, notice: failed ? `${failed} of ${state.items.length} could not be made. Open ${failed === 1 ? 'its tab' : 'their tabs'} to see why.` : null });
     return state.items.filter((i) => i.result);
   },
 };

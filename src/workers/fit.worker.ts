@@ -1,3 +1,5 @@
+import { enlarge, stripTops, type Strip } from '../engine/enlarge/enlarge.ts';
+import type { EnlargeRequest } from './enlarge.worker';
 import { cropFor, squeeze, targetSize, type Format, type Shape, type Size } from '../lib/fit.ts';
 
 export interface Settings { format: Format; shape: Shape; most: number | null; background: string }
@@ -7,6 +9,7 @@ export type FitRequest =
 export interface FitResult extends Size { blob: Blob; quality: number | null; shrunk: boolean }
 export type FitResponse =
   | { type: 'hello'; webp: boolean }
+  | { type: 'enlarging'; ticket: number; done: number }
   | ({ type: 'opened'; id: number; clear: boolean } & Size)
   | { type: 'failed'; id: number; ticket?: number; why: 'unreadable' | 'too-large' | 'too-tight' | 'failed' }
   | { type: 'made'; id: number; ticket: number; result: FitResult };
@@ -37,7 +40,7 @@ const context = (w: number, h: number) => {
 };
 
 /** Draws the wanted part at the new size. Big steps down go by halves, which keeps fine lines from breaking up. */
-function draw(bitmap: ImageBitmap, target: Size, background: string | null): OffscreenCanvas {
+function draw(bitmap: ImageBitmap | OffscreenCanvas, target: Size, background: string | null): OffscreenCanvas {
   const c = cropFor(bitmap, target);
   let from: ImageBitmap | OffscreenCanvas = bitmap;
   let { x, y, width, height } = c;
@@ -73,6 +76,67 @@ function isClear(bitmap: ImageBitmap): boolean {
 
 class Outdated extends Error {}
 
+/** Lets newer messages in, and stops when one has replaced this request. */
+async function pause(ticket: number) {
+  await new Promise((r) => setTimeout(r));
+  if (newest !== ticket) throw new Outdated();
+}
+
+const WORTH_SHARING = 2e6;
+const MOST_LANES = 4;
+
+/** Splits the strips over several workers. */
+function share(request: Omit<EnlargeRequest, 'tops'>, lanes: number, put: (s: Strip) => void, ticket: number): Promise<void> {
+  const tops = stripTops(request.height);
+  const crew = Array.from({ length: Math.min(lanes, tops.length) }, () => new Worker(new URL('./enlarge.worker.ts', import.meta.url), { type: 'module' }));
+  let left = tops.length;
+  return new Promise<void>((resolve, reject) => {
+    crew.forEach((w, k) => {
+      w.onerror = () => reject(new Error('Enlarging failed'));
+      w.onmessage = ({ data }: MessageEvent<Strip>) => {
+        if (newest !== ticket) return reject(new Outdated());
+        put(data);
+        if (--left === 0) resolve();
+      };
+      w.postMessage({ ...request, tops: tops.filter((_, i) => i % crew.length === k) } satisfies EnlargeRequest);
+    });
+  }).finally(() => crew.forEach((w) => w.terminate()));
+}
+
+/** The last enlarged picture, because another format or file size needs the same pixels. */
+let large: { key: string; canvas: OffscreenCanvas } | null = null;
+
+async function enlarged(id: number, bitmap: ImageBitmap, target: Size, background: string | null, ticket: number): Promise<OffscreenCanvas> {
+  const key = [id, target.width, target.height, background].join();
+  if (large?.key === key) return large.canvas;
+  large = null;
+  const source = context(bitmap.width, bitmap.height);
+  source.drawImage(bitmap, 0, 0);
+  const pixels = source.getImageData(0, 0, bitmap.width, bitmap.height);
+  const ctx = context(target.width, target.height);
+  const area = cropFor(bitmap, target);
+  let rows = 0;
+  const put = (strip: Strip) => {
+    ctx.putImageData(new ImageData(strip.data, target.width, strip.height), 0, strip.y);
+    rows += strip.height;
+    post({ type: 'enlarging', ticket, done: rows / target.height });
+  };
+  const lanes = target.width * target.height < WORTH_SHARING ? 1 : Math.min(MOST_LANES, Math.max(1, navigator.hardwareConcurrency - 1));
+  if (lanes === 1) {
+    for (const strip of enlarge(pixels, area, target.width, target.height)) {
+      put(strip);
+      await pause(ticket);
+    }
+  } else await share({ source: { data: pixels.data, width: pixels.width, height: pixels.height }, area, ...target }, lanes, put, ticket);
+  if (background) {
+    ctx.globalCompositeOperation = 'destination-over';
+    ctx.fillStyle = background;
+    ctx.fillRect(0, 0, target.width, target.height);
+  }
+  large = { key, canvas: ctx.canvas };
+  return ctx.canvas;
+}
+
 scope.onmessage = async ({ data: m }: MessageEvent<FitRequest>) => {
   try {
     if (m.type === 'open') {
@@ -87,13 +151,17 @@ scope.onmessage = async ({ data: m }: MessageEvent<FitRequest>) => {
     const { settings } = m;
     const bitmap = await decode(m.id, m.file);
     const target = targetSize(bitmap, settings.shape);
-    if (target.width * target.height > maxPixels) return post({ type: 'failed', id: m.id, ticket: m.ticket, why: 'too-large' });
+    if (target.width * target.height > maxPixels * 1.01) return post({ type: 'failed', id: m.id, ticket: m.ticket, why: 'too-large' });
+    const background = settings.format === 'jpeg' && isClear(bitmap) ? settings.background : null;
+    const area = cropFor(bitmap, target);
+    const base = target.width > area.width || target.height > area.height ? await enlarged(m.id, bitmap, target, background, m.ticket) : bitmap;
     let drawn: { width: number; height: number; canvas: OffscreenCanvas } | null = null;
     const encode = async (size: Size, quality: number) => {
-      // Let newer messages in between two steps
-      await new Promise((r) => setTimeout(r));
-      if (newest !== m.ticket) throw new Outdated();
-      if (drawn?.width !== size.width || drawn.height !== size.height) drawn = { ...size, canvas: draw(bitmap, size, settings.format === 'jpeg' ? settings.background : null) };
+      await pause(m.ticket);
+      if (drawn?.width !== size.width || drawn.height !== size.height) {
+        const same = base !== bitmap && size.width === target.width && size.height === target.height;
+        drawn = { ...size, canvas: same ? (base as OffscreenCanvas) : draw(base, size, background) };
+      }
       return drawn.canvas.convertToBlob({ type: `image/${settings.format}`, quality });
     };
     const lossy = settings.format !== 'png';
