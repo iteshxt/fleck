@@ -1,9 +1,2 @@
 /* The whole page is the mat, down to the footer. Its lines are drawn by the tool, so they fit the rulers */
-.mat {
-  --mat: light-dark(#dce6eb, #151d23);
-  --grid: light-dark(#eff4f6, #222d36);
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  background: var(--mat);
-}
+.mat { position: relative; isolation: isolate; overflow: clip; background: var(--shade); }

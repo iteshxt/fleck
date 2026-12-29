@@ -7,43 +7,23 @@ import { Mark } from '../mark';
 import styles from './mat.module.css';
 
 const LOUPE = 190;
-const ANGLE = 340;
 const useBrowserLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-interface Place { left: number; top: number; width: number; height: number; full: Size; /** Where the page starts, seen from the picture's area */ from: { x: number; y: number }; /** Height of the first screen */ screen: number }
+interface Place { left: number; top: number; width: number; height: number; full: Size; /** Where the page starts, seen from the picture's area */ from: { x: number; y: number } }
 
-/** Everything printed on the mat, which is as large as the page: a frame, a grid in two weights, angle lines, the
- * numbers, and a mark on each ruler where the picture ends. Zero is the picture's upper left corner, and one unit is one pixel of the picture. */
+/** The grid, which is as large as the page, the numbers, and a mark on each ruler where the picture ends.
+ *  Zero is the picture's upper left corner, and one unit is one pixel of the picture. */
 function Print({ place, scale, extent, target }: { place: Place; scale: number; extent: Size; target: Size }) {
   const step = rulerStep(scale, 58);
   const { left, top, full, from } = place;
-  const wide = full.width > 860;
-  const inset = wide ? 22 : 8;
-  const right = full.width - inset;
-  const bottom = full.height - inset;
   const lines = (from: number, length: number, every: number, across: boolean) => {
     let d = '';
-    for (let k = Math.ceil((inset + 1 - from) / every); from + k * every < length - inset; k++) {
+    for (let k = Math.ceil(-from / every); from + k * every < length; k++) {
       const at = Math.round(from + k * every) + 0.5;
-      d += across ? `M${at} ${inset}V${bottom}` : `M${inset} ${at}H${right}`;
+      d += across ? `M${at} 0V${full.height}` : `M0 ${at}H${full.width}`;
     }
     return d;
   };
-  /** Short marks along the frame, longer at every numbered line. */
-  const edge = (start: number, length: number, across: boolean) => {
-    const every = (step * scale) / 5;
-    let d = '';
-    for (let k = Math.ceil((inset + 14 - start) / every); start + k * every < length - inset - 14; k++) {
-      const at = Math.round(start + k * every) + 0.5;
-      const long = k % 5 ? 5 : 11;
-      d += across ? `M${at} ${inset}v${long}M${at} ${bottom}v${-long}` : `M${inset} ${at}h${long}M${right} ${at}h${-long}`;
-    }
-    return d;
-  };
-  /** The angles a real mat has for cutting at a slant. They start in the lower corners of the first screen
-   *  and end before they reach the words. */
-  const base = place.screen - inset;
-  const angles = [45, 60].map((a) => ({ a, run: ANGLE * Math.cos((a * Math.PI) / 180), rise: ANGLE * Math.sin((a * Math.PI) / 180) }));
   const numbers = (most: number) => Array.from({ length: Math.floor(most / step) + 1 }, (_, i) => i * step);
   const ticks = (most: number, across: boolean) => {
     let d = '';
@@ -55,17 +35,7 @@ function Print({ place, scale, extent, target }: { place: Place; scale: number; 
   };
   return (
     <svg className={styles.print} style={{ left: -from.x, top: -from.y }} width={full.width} height={full.height} aria-hidden="true">
-      <path className={styles.fine} d={lines(left, full.width, (step * scale) / 5, true) + lines(top, full.height, (step * scale) / 5, false)} />
       <path className={styles.grid} d={lines(left, full.width, step * scale, true) + lines(top, full.height, step * scale, false)} />
-      {wide && angles.map(({ a, run, rise }) => <path key={a} className={styles.angle} d={`M${inset} ${base}l${run} ${-rise}M${right} ${base}l${-run} ${-rise}`} />)}
-      {wide && angles.map(({ a }) => {
-        const far = a === 45 ? 118 : 150;
-        const x = far * Math.cos((a * Math.PI) / 180);
-        const y = base - far * Math.sin((a * Math.PI) / 180);
-        return [<text key={`l${a}`} className={styles.degrees} x={inset + x + 9} y={y + 8}>{a}°</text>, <text key={`r${a}`} className={styles.degrees} x={right - x - 9} y={y + 8} textAnchor="end">{a}°</text>];
-      })}
-      <path className={styles.edge} d={edge(left, full.width, true) + edge(top, full.height, false)} />
-      <rect className={styles.frame} x={inset} y={inset} width={Math.max(0, full.width - inset * 2)} height={Math.max(0, full.height - inset * 2)} rx={16} />
       <path className={styles.ticks} d={ticks(extent.width, true) + ticks(extent.height, false)} />
       {numbers(extent.width).map((n) => <text key={`x${n}`} x={left + n * scale} y={top - 23} textAnchor="middle">{n}</text>)}
       {numbers(extent.height).map((n) => n > 0 && <text key={`y${n}`} x={left - 22} y={top + n * scale + 5} textAnchor="end">{n}</text>)}
@@ -104,7 +74,7 @@ export function Mat({ item, target, free, background, busy, most, onResize }: Pr
     const a = el.getBoundingClientRect();
     const p = page.getBoundingClientRect();
     const m = el.parentElement!.getBoundingClientRect();
-    setBox({ left: a.left - p.left, top: a.top - p.top, width: a.width, height: a.height, full: { width: page.clientWidth, height: page.clientHeight }, from: { x: m.left - p.left, y: m.top - p.top }, screen: el.closest('section')!.clientHeight });
+    setBox({ left: a.left - p.left, top: a.top - p.top, width: a.width, height: a.height, full: { width: page.clientWidth, height: page.clientHeight }, from: { x: m.left - p.left, y: m.top - p.top } });
   }, []);
   useBrowserLayout(() => {
     measure();

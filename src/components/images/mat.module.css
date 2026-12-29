@@ -3,12 +3,7 @@
 .print { position: absolute; z-index: -1; animation: appear 0.4s; pointer-events: none; }
 @keyframes appear { from { opacity: 0; } }
 .print path { fill: none; }
-.fine { stroke: var(--grid); opacity: 0.5; }
-.grid { stroke: var(--grid); stroke-width: 2; }
-.angle { stroke: var(--soft); stroke-dasharray: 2 7; stroke-linecap: round; opacity: 0.4; }
-.edge { stroke: var(--soft); opacity: 0.5; }
-.frame { fill: none; stroke: var(--soft); stroke-width: 1.5; opacity: 0.5; }
-.print .degrees { font-size: 14px; opacity: 0.8; }
+.grid { stroke: var(--ground); stroke-width: 1.5; }
 .ticks { stroke: var(--soft); opacity: 0.6; }
 .ends { stroke: var(--ember); stroke-width: 3; stroke-linecap: round; transition: d 0.25s var(--ease); }
 .print text { fill: var(--soft); font-size: 15px; font-variant-numeric: tabular-nums; }
