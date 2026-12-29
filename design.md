@@ -189,7 +189,7 @@ Everything shown there is real: made by the tool itself, or measured. The number
 
 ### Example pictures
 
-- **Each page has its own:** a cat on a bicycle on the start page, the lighthouse on the logo remover, animals on a train in the image tool, an apple on the background remover, and a guinea pig in Michelangelo's painting on the AI upscaler. They suit the job: many small scenes to crop, one clear thing to cut out.
+- **Each page has its own:** the lighthouse on the start page, a cat on a bicycle on the logo remover, animals on a train in the image tool, an apple on the background remover, and a guinea pig in Michelangelo's painting on the AI upscaler. They suit the job: many small scenes to crop, one clear thing to cut out.
 - An example is never missing or half there. A soft, blurred version comes with the page itself, and the picture fades in over it in one piece.
 - Its frame has its final size from the start, so nothing moves.
 

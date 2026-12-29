@@ -30,7 +30,7 @@ It all happens on your own device. Nothing is uploaded, and there's nothing to s
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/images/hero-dark.webp">
-  <img src=".github/images/hero.webp" alt="The Fleck start page: a cat on a bicycle and a bar with the button Choose a file" width="100%">
+  <img src=".github/images/hero.webp" alt="The Fleck start page: a lighthouse at sunset and a bar with the button Choose a file" width="100%">
 </picture>
 
 </div>

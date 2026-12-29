@@ -13,8 +13,8 @@ export function Demo({ show, className }: { show: 'logo' | 'images' | 'backgroun
       {/* eslint-disable @next/next/no-img-element */}
       {show === 'logo' && (
         <div className={styles.near}>
-          <SoftImage src="/lighthouse-clean.webp" preview={PREVIEWS.lighthouse} alt="" loading="lazy" />
-          <img className={styles.star} src="/lighthouse.webp" alt="" loading="lazy" />
+          <SoftImage src="/cat-clean.webp" preview={PREVIEWS.cat} alt="" loading="lazy" />
+          <img className={styles.star} src="/cat.webp" alt="" loading="lazy" />
           <span className={styles.burst}>{BITS.map((style, i) => <i key={i} style={style} />)}</span>
         </div>
       )}

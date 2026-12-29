@@ -16,8 +16,8 @@ import { Stage, type View } from './stage';
 import styles from './tool.module.css';
 
 const SAMPLE: View = {
-  key: 'sample', kind: 'image', original: '/lighthouse.webp', clean: '/lighthouse-clean.webp', preview: PREVIEWS.lighthouse, width: 1344, height: 756,
-  box: { x: 1264, y: 676, width: 48, height: 48 }, fill: true, alt: 'A lighthouse on a cliff under an orange evening sky',
+  key: 'sample', kind: 'image', original: '/cat.webp', clean: '/cat-clean.webp', preview: PREVIEWS.cat, width: 1344, height: 756,
+  box: { x: 1264, y: 676, width: 48, height: 48 }, fill: true, alt: 'A ginger cat riding a green bicycle through a park',
 };
 
 /** One line about a set of images: how many are done and roughly how long is left. */
@@ -133,7 +133,7 @@ export function Tool() {
   const trySample = async () => {
     const blob = await (await fetch(SAMPLE.original)).blob();
     setPicked(null);
-    queue.add([new File([blob], 'lighthouse.webp', { type: 'image/webp' })]);
+    queue.add([new File([blob], 'cat.webp', { type: 'image/webp' })]);
     queue.start();
   };
   const saveAll = async () => {
@@ -231,7 +231,7 @@ export function Tool() {
             <button type="button" className="text-button" onClick={choose}>Choose other files</button>
           </p>
         ) : (
-          <p className="small">Nothing to hand? <button type="button" className="text-button" onClick={trySample}>Clean the lighthouse picture</button></p>
+          <p className="small">Nothing to hand? <button type="button" className="text-button" onClick={trySample}>Clean the cat picture</button></p>
         )}
         <p className="hidden-text" role="status">{busy ? 'Cleaning your files' : ready.length ? `${ready.length} ${ready.length === 1 ? 'file is' : 'files are'} ready to download` : waiting.length ? `${waiting.length} ${waiting.length === 1 ? 'file' : 'files'} chosen. Press the clean button to start.` : ''}</p>
       </div>
