@@ -77,6 +77,46 @@ test('resizes by typing, by keyboard and by pulling the corner', async ({ page }
   expect(saved.width).toBe(now);
 });
 
+test('makes a picture larger when the corner is pulled past its size', async ({ page }) => {
+  await page.setInputFiles(input, await picture(page, 'a.jpg', 'image/jpeg', 600, 400));
+  const width = page.getByLabel('Width in pixels');
+  await expect(width).toHaveValue('600');
+  await page.waitForTimeout(400);
+  const box = (await page.getByRole('slider', { name: 'Size of the picture' }).boundingBox())!;
+  await page.mouse.move(box.x + 24, box.y + 24);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 60, box.y + 60, { steps: 6 });
+  await page.mouse.up();
+  const now = Number(await width.inputValue());
+  expect(now).toBeGreaterThan(680);
+  expect(Math.abs(Number(await page.getByLabel('Height in pixels').inputValue()) - (now * 2) / 3)).toBeLessThan(1);
+  await expect(page.getByRole('button', { name: 'Download JPG' })).toBeEnabled();
+  expect((await open(page, (await download(page, /Download JPG/)).bytes)).width).toBe(now);
+});
+
+test('takes any percentage, and only as large as the device can make', async ({ page }) => {
+  await page.setInputFiles(input, await picture(page, 'a.jpg', 'image/jpeg', 2000, 1800));
+  const width = page.getByLabel('Width in pixels');
+  await expect(width).toHaveValue('2000');
+  const menu = page.getByRole('button', { name: /^Percent of the original/ });
+  await menu.click();
+  await expect(page.getByRole('button', { name: '400%' })).toBeDisabled();
+  await page.getByLabel('Custom percentage').fill('85');
+  await expect(width).toHaveValue('1700');
+  await page.getByLabel('Custom percentage').press('Enter');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(menu).toHaveText('85%');
+  await expect(menu).toBeFocused();
+  await menu.press('Enter');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await menu.click();
+  await page.getByRole('button', { name: '150%' }).click();
+  await expect(width).toHaveValue('3000');
+  await expect(page.getByRole('button', { name: 'Download JPG' })).toBeEnabled({ timeout: 20_000 });
+  expect(await open(page, (await download(page, /Download JPG/)).bytes)).toMatchObject({ width: 3000, height: 2700 });
+});
+
 test('crops instead of stretching when the shape is let go', async ({ page }) => {
   await page.setInputFiles(input, await picture(page, 'a.jpg', 'image/jpeg', 1200, 800));
   await expect(page.getByLabel('Width in pixels')).toHaveValue('1200');
@@ -119,7 +159,8 @@ test('gives several images the same settings and packs them', async ({ page }) =
   ]);
   await expect(page.getByLabel('Width in pixels')).toHaveValue('1000');
   await page.getByRole('radio', { name: 'WebP' }).check({ force: true });
-  await page.getByLabel('Percent of the original').selectOption('50');
+  await page.getByRole('button', { name: /^Percent of the original/ }).click();
+  await page.getByRole('button', { name: '50%', exact: true }).click();
   const { bytes } = await download(page, /Download all 3/);
   expect(Object.keys(unzipSync(bytes)).sort()).toEqual(['one-500x250.webp', 'three-400x400.webp', 'two-300x450.webp']);
 });
