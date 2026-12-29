@@ -1,9 +1,14 @@
-/* Fleck's pale shade with a grid in the page colour: a cutting mat, but quiet */
-.mat { position: relative; isolation: isolate; border-radius: 32px; background: var(--shade); }
-.print { position: absolute; z-index: -1; inset: 0; overflow: hidden; border-radius: inherit; animation: appear 0.4s; pointer-events: none; }
+/* The mat itself is the page. Its lines lie behind everything, so nothing in between may form a layer of its own */
+.mat { position: relative; }
+.print { position: absolute; z-index: -1; animation: appear 0.4s; pointer-events: none; }
 @keyframes appear { from { opacity: 0; } }
 .print path { fill: none; }
-.grid { stroke: var(--ground); stroke-width: 1.5; }
+.fine { stroke: var(--grid); opacity: 0.5; }
+.grid { stroke: var(--grid); stroke-width: 2; }
+.angle { stroke: var(--soft); stroke-dasharray: 2 7; stroke-linecap: round; opacity: 0.4; }
+.edge { stroke: var(--soft); opacity: 0.5; }
+.frame { fill: none; stroke: var(--soft); stroke-width: 1.5; opacity: 0.5; }
+.print .degrees { font-size: 14px; opacity: 0.8; }
 .ticks { stroke: var(--soft); opacity: 0.6; }
 .ends { stroke: var(--ember); stroke-width: 3; stroke-linecap: round; transition: d 0.25s var(--ease); }
 .print text { fill: var(--soft); font-size: 15px; font-variant-numeric: tabular-nums; }
@@ -33,7 +38,6 @@
 /* Above the finger, not under it */
 @media (pointer: coarse) { .loupe { margin-top: -215px; } }
 @media (max-width: 860px) {
-  .mat { border-radius: 26px; }
   .stage { inset: 48px 30px 62px 60px; }
   .print text { font-size: 14px; }
 }

@@ -166,10 +166,10 @@ Every tool page is built like the start page, so Fleck stays one site however ma
 
 ### Image tool
 
-- **The mat** takes the place of the large logo: a panel in the pale shade with a grid in the page colour. It is a cutting mat, but quiet.
+- **The page is the mat**, from the top down to the footer: `#DCE6EB` with a `#EFF4F6` grid in light, `#151D23` with `#222D36` in dark. Like a real cutting mat it has a clean border, a frame with ruler marks along the edge, a grid in two weights, and short 45° and 60° lines in the lower corners. Those stay clear of the words, and phones leave them out. Everything else lies on it.
 - **The rulers are true.** Zero is the picture's upper left corner and the numbers are its pixels. An Ember mark on each ruler shows where the picture ends. A dashed line keeps the original size in view.
 - **The logo is the corner to pull**, turned so that its specks point outwards. Past the original size the mat zooms out and the numbers grow instead. A small tag shows the size while pulling.
 - **The settings are one sentence:** "Make it 1000 × 563, as a JPG, under 60 KB." Each orange word opens a card above it with a field, a slider and common choices. On phones the card is as wide as the bar.
-- With several images, the sentence says what is true for all of them ("50% of their size"), and small pictures on the right edge of the mat switch between them. On phones they sit above the mat.
+- With several images, the sentence says what is true for all of them ("50% of their size"), and small pictures on the right switch between them. On phones they sit above the mat.
 - Clear parts of a picture show the mat. No chequered pattern.
 - **Which format to pick:** a Sand panel where every speck is 20 KB, so the difference can be seen.
