@@ -40,7 +40,7 @@
 .set .off { position: absolute; top: -6px; right: -6px; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: var(--ink); color: var(--ground); opacity: 0; transition: opacity 0.15s; }
 .set li:hover .off, .set .off:focus-visible, .set [aria-current='true'] + .off { opacity: 1; }
 
-.below { display: grid; justify-items: center; min-height: 58px; color: var(--soft); font-size: 16px; text-align: center; }
+.below { display: grid; justify-items: center; min-height: 62px; color: var(--soft); font-size: 16px; text-align: center; }
 .below p { text-wrap: balance; }
 .choices { display: flex; gap: 28px; }
 .choices button { padding: 6px 0; color: var(--ink); }
@@ -53,6 +53,7 @@
 .stops { display: flex; justify-content: space-between; gap: 6px; }
 .stops button, .options button { border: 0; border-radius: 10px; background: var(--ground); font-weight: 500; }
 .stops button { flex: 1 1 auto; min-height: 40px; padding: 0 4px; font-size: 16px; white-space: nowrap; }
+.sub { margin: 14px 0 6px; color: var(--soft); font-size: 15px; }
 .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .options button { padding: 12px 14px; font-size: 18px; text-align: left; }
 .options small { display: block; color: var(--soft); font-size: 15px; font-weight: 400; }

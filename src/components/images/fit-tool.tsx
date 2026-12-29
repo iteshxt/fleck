@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type DragEvent } from 'react';
 import { bench, type Item, type Problem } from '@/lib/bench';
-import { fromRule, LONGEST, mostTimes, sayBytes, targetSize, toRule, type Format, type Shape } from '@/lib/fit';
+import { centred, fromRule, LONGEST, mostTimes, sayBytes, targetSize, toRule, type Format, type Shape } from '@/lib/fit';
 import { getLimits, isHandheld } from '@/lib/limits';
 import { cleanName, saveBlob, zipFiles } from '@/lib/save';
 import { Backdrop } from '../backdrop';
@@ -14,6 +14,8 @@ import styles from './fit-tool.module.css';
 const FORMATS: [Format, string, string][] = [['jpeg', 'JPG', 'For photos'], ['png', 'PNG', 'For graphics'], ['webp', 'WebP', 'For the web']];
 const NAMES: Record<Format, string> = { jpeg: 'JPG', png: 'PNG', webp: 'WebP' };
 const PERCENTS = [25, 50, 100, 200, 400];
+/** Common proportions, cut from the middle */
+const SHAPES: [number | null, string][] = [[null, 'Whole'], [1, 'Square'], [4 / 5, '4:5'], [16 / 9, '16:9'], [9 / 16, '9:16']];
 const WEIGHTS = [100_000, 200_000, 500_000, 1_000_000];
 /** Steps of the file size slider. After the last one comes a stop for any size. */
 const RULE = 300;
@@ -38,7 +40,8 @@ function sayResult(item: Item, format: Format, most: number | null): string {
   const size = `${short(item.file.name)} was ${sayBytes(item.file.size)}.`;
   if (r.shrunk) return `${size} It had to shrink to ${r.width} × ${r.height} to stay under ${sayBytes(most!)}.${format === 'png' ? ' A JPG or WebP can keep more pixels.' : ''}`;
   if (r.quality !== null && r.quality < 0.6) return `${size} That’s tight, so check the details.`;
-  const times = Math.max(r.width / item.own!.width, r.height / item.own!.height);
+  const own = item.crop ?? item.own!;
+  const times = Math.max(r.width / own.width, r.height / own.height);
   if (times > 2.05) return `${size} Past 2× it gets softer, because the file holds no more detail.`;
   if (times <= 1 && r.blob.size > item.file.size * 1.05) return `${size} ${item.file.type === `image/${format}` ? 'Saving it again made it larger.' : 'It got larger because of the format.'}`;
   return size;
@@ -59,7 +62,8 @@ export function FitTool() {
   const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const item = items.find((i) => i.id === active);
-  const own = item?.own ?? null;
+  /** The size at 100%: the picture, or the part of it that is kept */
+  const own = item?.own ? (item.crop ?? item.own) : null;
   const { format, most, shape } = settings;
   const free = shape.kind === 'exact';
   const target = own && targetSize(own, shape);
@@ -122,6 +126,15 @@ export function FitTool() {
   const setPercent = (value: number) => bench.change({ shape: { kind: 'percent', value: Math.min(value, Math.floor(times * 100)) } });
 
   const percent = own && target && !free ? (shape.kind === 'percent' ? shape.value : tidy((target.width / own.width) * 100)) : null;
+  /** The size as a percentage of the part it was made from, so that cutting leaves the scale alone. */
+  const asPercent = (width: number): Shape => ({ kind: 'percent', value: shape.kind === 'percent' ? shape.value : (target!.width / width) * 100 });
+  /** Pressed when the picture has exactly this cut. */
+  const isCut = (ratio: number | null) => {
+    if (!item?.own || !ratio) return !item?.crop;
+    const c = centred(item.own, ratio);
+    return Boolean(c && item.crop && c.x === item.crop.x && c.y === item.crop.y && c.width === item.crop.width && c.height === item.crop.height);
+  };
+  const cropped = items.some((i) => i.crop);
   const shown = item?.result?.shrunk ? item.result : target;
   const label = packing !== null ? `Making ${Math.min(packing + 1, items.length)} of ${items.length}`
     : many ? `Download all ${good.length}`
@@ -133,7 +146,7 @@ export function FitTool() {
       <Backdrop className={styles.backdrop} progress={packing !== null ? packing / items.length : (enlarging ?? 0.5)} scattered={over} />
       <div className={styles.words}>
         <h1>Resize, upscale and convert images</h1>
-        <p className="lead">Pull the corner, or change the words in the bar. Your images never leave your device.</p>
+        <p className="lead">Pull the corner to resize, or an edge to crop. Your images never leave your device.</p>
       </div>
 
       <div className={styles.bench}>
@@ -155,6 +168,7 @@ export function FitTool() {
         {item && shown ? (
           <Mat
             item={item} target={shown} free={free} most={times} busy={working} background={item.clear && format === 'jpeg' ? settings.background : null}
+            onCrop={many && free ? null : (crop, part) => bench.crop(item.id, crop, many ? undefined : asPercent(part.width))}
             onResize={(size) => bench.change({ shape: free ? { kind: 'exact', ...size } : { kind: 'width', px: size.width } })}
           />
         ) : (
@@ -189,6 +203,10 @@ export function FitTool() {
                     />
                     <div className={styles.stops}>
                       {PERCENTS.map((p) => <button key={p} type="button" aria-pressed={percent === p} disabled={p > times * 100} onClick={() => setPercent(p)}>{p === 100 ? 'Original' : `${p}%`}</button>)}
+                    </div>
+                    <p className={styles.sub} id="crop-to">{many ? 'Crop them all to' : 'Crop it to'}</p>
+                    <div className={styles.stops} role="group" aria-labelledby="crop-to">
+                      {SHAPES.map(([ratio, name]) => <button key={name} type="button" aria-pressed={isCut(ratio)} onClick={() => bench.cropAll(ratio, free && own ? asPercent(own.width) : undefined)}>{name}</button>)}
                     </div>
                     <label className={styles.keep}>
                       <input type="checkbox" checked={!free} onChange={(e) => target && bench.change({ shape: e.target.checked ? { kind: 'width', px: target.width } : { kind: 'exact', ...target } })} />
@@ -255,10 +273,11 @@ export function FitTool() {
 
       <div className={styles.below}>
         <p className={notice ? styles.notice : undefined} role="status">{notice ?? (lost ? short(item!.file.name) : last.current.text || 'Measuring')}</p>
-        {!sample && (
+        {(!sample || cropped) && (
           <p className={styles.choices}>
-            <button type="button" className="text-button" onClick={choose}>Add images</button>
-            <button type="button" className="text-button" onClick={() => bench.clear()}>Start over</button>
+            {cropped && <button type="button" className="text-button" onClick={() => (item?.crop && !many ? bench.crop(item.id, null) : bench.cropAll(null))}>Undo the crop</button>}
+            {!sample && <button type="button" className="text-button" onClick={choose}>Add images</button>}
+            {!sample && <button type="button" className="text-button" onClick={() => bench.clear()}>Start over</button>}
           </p>
         )}
       </div>

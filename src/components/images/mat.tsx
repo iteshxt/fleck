@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import type { Item } from '@/lib/bench';
-import { LONGEST, rulerStep, type Size } from '@/lib/fit';
+import { LONGEST, moveEdges, partFor, rulerStep, type Area, type Edge, type Size } from '@/lib/fit';
 import { Mark } from '../mark';
 import styles from './mat.module.css';
 
@@ -54,18 +54,31 @@ interface Props {
   /** How many times its own size the picture may get */
   most: number;
   onResize: (size: Size) => void;
+  /** Null when edges can't be pulled, because every picture of a set gets the same fixed size */
+  onCrop: ((crop: Area | null, part: Area) => void) | null;
 }
+
+const EDGES: { edges: Edge[]; name?: string }[] = [
+  { edges: ['left'], name: 'Left' }, { edges: ['right'], name: 'Right' }, { edges: ['top'], name: 'Top' }, { edges: ['bottom'], name: 'Bottom' },
+  // The corners are for the mouse and finger only. The fourth one is for resizing
+  { edges: ['left', 'top'] }, { edges: ['right', 'top'] }, { edges: ['left', 'bottom'] },
+];
 
 /** How fast the picture grows once the corner is pulled past the edge of the mat. */
 const STRETCH = 2.2;
 
 /** The picture on the mat, as large as it will be, with its lower right corner to pull at. */
-export function Mat({ item, target, free, background, busy, most, onResize }: Props) {
+export function Mat({ item, target, free, background, busy, most, onResize, onCrop }: Props) {
   const stage = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<Place | null>(null);
   const [pull, setPull] = useState<{ x: number; y: number; scale: number; extent: Size } | null>(null);
   const [loupe, setLoupe] = useState<{ x: number; y: number } | null>(null);
-  const own = item.own;
+  /** Edges being pulled: the part as it was, how large one of its pixels is on screen, and the part as it is now */
+  const [cut, setCut] = useState<{ x: number; y: number; edges: Edge[]; from: Area; unit: { x: number; y: number }; now: Area } | null>(null);
+  const [loaded, setLoaded] = useState('');
+  const picture = item.own;
+  /** The size at 100%: the picture, or the part of it that is kept */
+  const own: Size | null = item.crop ?? picture;
 
   const measure = useCallback(() => {
     const el = stage.current;
@@ -132,32 +145,100 @@ export function Mat({ item, target, free, background, busy, most, onResize }: Pr
     resize(width, free ? target.height : (width * target.height) / target.width);
   };
   const look = (e: PointerEvent<HTMLDivElement>) => {
-    if (pull || !item.result) return;
+    if (pull || cut || !item.result) return;
     const r = e.currentTarget.getBoundingClientRect();
     setLoupe({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height });
   };
 
   const times = own ? target.width / own.width : 1;
+  const part = picture && partFor(picture, item.crop, target);
   const larger = own !== null && (target.width > own.width || target.height > own.height);
-  const shown = { width: target.width * scale, height: target.height * scale };
+  const full = { width: target.width * scale, height: target.height * scale };
+  /** Screen pixels for one pixel of the original */
+  const unit = cut?.unit ?? { x: part ? full.width / part.width : 1, y: part ? full.height / part.height : 1 };
+  const now = cut?.now ?? part;
+  const origin = cut?.from ?? part;
+  const shown = now ? { width: now.width * unit.x, height: now.height * unit.y } : full;
+  const moved = now && origin ? { x: (now.x - origin.x) * unit.x, y: (now.y - origin.y) * unit.y } : { x: 0, y: 0 };
+  const result = cut ? { width: Math.round((cut.now.width * target.width) / cut.from.width), height: Math.round((cut.now.height * target.height) / cut.from.height) } : target;
+  /** The whole original behind a window of the kept part. */
+  const whole = picture && now && { left: -now.x * unit.x, top: -now.y * unit.y, width: picture.width * unit.x, height: picture.height * unit.y };
+
+  const finish = (area: Area) => {
+    if (!picture || !onCrop || !part) return;
+    const all = area.width === picture.width && area.height === picture.height;
+    if (area.x !== part.x || area.y !== part.y || area.width !== part.width || area.height !== part.height) onCrop(all ? null : area, part);
+  };
+  const grab = (e: PointerEvent<HTMLButtonElement>, edges: Edge[]) => {
+    if (!part || e.button) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    e.currentTarget.focus({ focusVisible: false, preventScroll: true } as FocusOptions);
+    setLoupe(null);
+    // A fixed size may have cut half a pixel, so start from whole ones
+    const from = { x: Math.round(part.x), y: Math.round(part.y), width: Math.round(part.width), height: Math.round(part.height) };
+    setCut({ x: e.clientX, y: e.clientY, edges, from, unit, now: from });
+  };
+  const drag = (e: PointerEvent) => {
+    if (cut && picture) setCut({ ...cut, now: moveEdges(cut.from, cut.edges, (e.clientX - cut.x) / cut.unit.x, (e.clientY - cut.y) / cut.unit.y, picture) });
+  };
+  const drop = () => {
+    if (!cut) return;
+    finish(cut.now);
+    setCut(null);
+  };
+  const nudge = (e: KeyboardEvent, edge: Edge) => {
+    const across = edge === 'left' || edge === 'right';
+    const by = (across ? { ArrowRight: 1, ArrowLeft: -1 } : { ArrowDown: 1, ArrowUp: -1 })[e.key as never] as number | undefined;
+    if (!by || !picture || !part) return;
+    e.preventDefault();
+    const step = by * Math.max(1, Math.round((across ? picture.width : picture.height) / 100)) * (e.shiftKey ? 10 : 1);
+    const from = { x: Math.round(part.x), y: Math.round(part.y), width: Math.round(part.width), height: Math.round(part.height) };
+    finish(moveEdges(from, [edge], step, step, picture));
+  };
   // One picture pixel per screen pixel, or larger when the picture on the mat is already that size
   const real = item.result ? Math.max(1, scale * 2) : 1;
   return (
     <div className={styles.mat}>
       {place && extent && own && <Print place={place} scale={scale} extent={extent} target={target} />}
       <div ref={stage} className={styles.stage}>
+        {/* What was cut off, or still can be brought back */}
+        {cut && place && box && picture && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className={styles.ghost} src={item.url} alt="" draggable={false} style={{ left: place.left - box.left - cut.from.x * unit.x, top: place.top - box.top - cut.from.y * unit.y, width: picture.width * unit.x, height: picture.height * unit.y }} />
+        )}
         {place && box && own && (
           <div
             className={styles.sheet}
-            data-pulled={pull !== null}
+            data-pulled={pull !== null || cut !== null}
             data-busy={busy}
-            style={{ left: place.left - box.left, top: place.top - box.top, width: shown.width, height: shown.height, background: background ?? undefined } as CSSProperties}
+            style={{ left: place.left - box.left + moved.x, top: place.top - box.top + moved.y, width: shown.width, height: shown.height, background: background ?? undefined } as CSSProperties}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={item.preview} alt={`${item.file.name} at ${target.width} by ${target.height} pixels`} draggable={false} />
+            {/* The original stands in until the finished picture is there, so a change shows at once */}
+            <div className={styles.window} role="img" aria-label={`${item.file.name} at ${target.width} by ${target.height} pixels`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={item.url} alt="" draggable={false} style={{ ...whole, visibility: !cut && item.result && loaded === item.preview ? 'hidden' : undefined }} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {!cut && item.result && <img className={styles.finished} src={item.preview} alt="" draggable={false} onLoad={() => setLoaded(item.preview)} />}
+            </div>
             <div className={styles.look} onPointerMove={look} onPointerDown={look} onPointerLeave={() => setLoupe(null)} onPointerCancel={() => setLoupe(null)} />
             {/* The original's size, to compare with: around a smaller picture, or drawn on a larger one */}
-            <span className={styles.original} data-inside={larger} style={{ width: own.width * scale, height: own.height * scale }} aria-hidden="true">{larger && times > 1.15 && 'Original size'}</span>
+            {!cut && <span className={styles.original} data-inside={larger} style={{ width: own.width * scale, height: own.height * scale }} aria-hidden="true">{larger && times > 1.15 && 'Original size'}</span>}
+            {onCrop && picture && now && EDGES.map(({ edges, name }) => {
+              const [edge] = edges as [Edge];
+              const across = edge === 'left' || edge === 'right';
+              const cutOff = { left: now.x, right: picture.width - now.x - now.width, top: now.y, bottom: picture.height - now.y - now.height }[edge];
+              const pulling = { onPointerDown: (e: PointerEvent<HTMLButtonElement>) => grab(e, edges), onPointerMove: drag, onPointerUp: drop, onPointerCancel: () => setCut(null), onLostPointerCapture: () => setCut(null) };
+              return name ? (
+                <button
+                  key={name} type="button" role="slider" className={styles.edge} data-edge={edge} data-held={cut?.edges.length === 1 && cut.edges[0] === edge}
+                  aria-label={`${name} edge`} aria-orientation={across ? 'horizontal' : 'vertical'} aria-valuemin={0} aria-valuemax={across ? picture.width : picture.height} aria-valuenow={Math.round(cutOff)} aria-valuetext={`${Math.round(cutOff)} pixels cut off`}
+                  onKeyDown={(e) => nudge(e, edge)} {...pulling}
+                />
+              ) : (
+                <button key={edges.join()} type="button" tabIndex={-1} aria-hidden="true" className={styles.nook} data-edge={edges.join(' ')} {...pulling} />
+              );
+            })}
             <button
               type="button" role="slider" className={styles.corner}
               aria-label="Size of the picture" aria-valuemin={16} aria-valuemax={Math.round(own.width * most)} aria-valuenow={target.width} aria-valuetext={`${target.width} by ${target.height} pixels`}
@@ -166,7 +247,7 @@ export function Mat({ item, target, free, background, busy, most, onResize }: Pr
               <Mark dots={22} />
             </button>
             {/* Only while the size is being changed; at rest the sentence says it */}
-            <span className={styles.size} aria-hidden="true">{target.width} × {target.height}{times > 1.005 && !free && `, ${times.toFixed(times < 10 ? 1 : 0).replace('.0', '')}×`}</span>
+            <span className={styles.size} aria-hidden="true">{result.width} × {result.height}{times > 1.005 && !free && !cut && `, ${times.toFixed(times < 10 ? 1 : 0).replace('.0', '')}×`}</span>
             {loupe && item.result && (
               <div
                 className={styles.loupe} aria-hidden="true"

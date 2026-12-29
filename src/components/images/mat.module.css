@@ -12,7 +12,28 @@
 .stage { position: absolute; inset: 58px var(--side, 96px) 66px; }
 .sheet { position: absolute; border-radius: 12px; box-shadow: 0 30px 50px -34px rgb(20 26 31 / 0.7), 0 2px 6px rgb(20 26 31 / 0.12); transition: width 0.25s var(--ease), height 0.25s var(--ease), left 0.25s var(--ease), top 0.25s var(--ease); }
 .sheet[data-pulled='true'] { transition: none; }
-.sheet img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+.window { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.window img, .ghost { position: absolute; display: block; max-width: none; user-select: none; -webkit-user-drag: none; }
+.window .finished { inset: 0; width: 100%; height: 100%; }
+.ghost { opacity: 0.32; }
+.sheet:not([data-pulled='true']) .window img:not(.finished) { transition: left 0.25s var(--ease), top 0.25s var(--ease), width 0.25s var(--ease), height 0.25s var(--ease); }
+
+/* A small grip in the middle of each side. The whole side can be grabbed */
+.edge, .nook { position: absolute; padding: 0; border: 0; background: none; touch-action: none; }
+.edge::before { content: ''; position: absolute; inset: 0; margin: auto; border-radius: 4px; background: #fff; box-shadow: 0 0 0 1px rgb(20 26 31 / 0.28), 0 2px 6px rgb(20 26 31 / 0.35); transition: transform 0.2s var(--ease), background-color 0.2s; }
+.edge:hover::before, .edge[data-held='true']::before { background: var(--ember); transform: scale(1.18); }
+.edge[data-edge='left'], .edge[data-edge='right'] { top: 0; bottom: 0; width: 26px; cursor: ew-resize; }
+.edge[data-edge='top'], .edge[data-edge='bottom'] { left: 0; right: 0; height: 26px; cursor: ns-resize; }
+.edge[data-edge='left'] { left: -13px; }
+.edge[data-edge='right'] { right: -13px; }
+.edge[data-edge='top'] { top: -13px; }
+.edge[data-edge='bottom'] { bottom: -13px; }
+.edge[data-edge='left']::before, .edge[data-edge='right']::before { width: 7px; height: min(38px, 40%); }
+.edge[data-edge='top']::before, .edge[data-edge='bottom']::before { width: min(38px, 40%); height: 7px; }
+.nook { width: 30px; height: 30px; }
+.nook[data-edge='left top'] { top: -13px; left: -13px; cursor: nwse-resize; }
+.nook[data-edge='right top'] { top: -13px; right: -13px; cursor: nesw-resize; }
+.nook[data-edge='left bottom'] { bottom: -13px; left: -13px; cursor: nesw-resize; }
 .look { position: absolute; inset: 0; border-radius: inherit; cursor: zoom-in; touch-action: pan-y; }
 
 /* Around a smaller picture it lies on the mat. On a larger one it needs a dark edge to be seen */

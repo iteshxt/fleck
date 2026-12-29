@@ -137,6 +137,72 @@ test('crops instead of stretching when the shape is let go', async ({ page }) =>
   expect(await open(page, (await download(page, /^Download, /)).bytes)).toMatchObject({ width: 500, height: 500 });
 });
 
+/** Pulls something on the mat by so many screen pixels. */
+async function pull(page: Page, name: string, dx: number, dy: number) {
+  await page.waitForTimeout(400);
+  const box = (await page.getByRole('slider', { name, exact: true }).boundingBox())!;
+  // Away from the middle, because the whole side has to work
+  const [x, y] = [box.x + box.width * (box.width > 40 ? 0.3 : 0.5), box.y + box.height * (box.height > 40 ? 0.3 : 0.5)];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx, y + dy, { steps: 6 });
+  await page.mouse.up();
+}
+/** Left third red, the rest blue. */
+const flag = async (page: Page, name: string) => {
+  const bytes = await page.evaluate(async () => {
+    const c = new OffscreenCanvas(1200, 800);
+    const ctx = c.getContext('2d')!;
+    ctx.fillStyle = '#00f';
+    ctx.fillRect(0, 0, 1200, 800);
+    ctx.fillStyle = '#f00';
+    ctx.fillRect(0, 0, 400, 800);
+    return [...new Uint8Array(await (await c.convertToBlob()).arrayBuffer())];
+  });
+  return { name, mimeType: 'image/png', buffer: Buffer.from(bytes) };
+};
+
+test('crops by pulling an edge, and brings the picture back', async ({ page }) => {
+  await page.setInputFiles(input, await flag(page, 'flag.png'));
+  await said(page, '1200 × 800');
+  const picture = (await page.getByRole('img', { name: /flag\.png/ }).boundingBox())!;
+  await pull(page, 'Left edge', picture.width / 2, 0);
+  const [width, height] = (await word(page, 'Size').innerText()).split(' × ').map(Number) as [number, number];
+  expect(Math.abs(width - 600)).toBeLessThan(8);
+  expect(height).toBe(800);
+  await expect(page.getByRole('button', { name: /^Download, / })).toBeEnabled();
+  const saved = await open(page, (await download(page, /^Download, /)).bytes, 2, 400);
+  expect(saved).toMatchObject({ width, height: 800, pixel: [0, 0, 255, 255] });
+  await page.getByRole('button', { name: 'Undo the crop' }).click();
+  await said(page, '1200 × 800');
+  await expect(page.getByRole('button', { name: /^Download, / })).toBeEnabled();
+  expect((await open(page, (await download(page, /^Download, /)).bytes, 2, 400)).pixel).toEqual([255, 0, 0, 255]);
+});
+
+test('keeps the scale when a resized picture is cropped', async ({ page }) => {
+  await page.setInputFiles(input, await flag(page, 'flag.png'));
+  await word(page, 'Size').click();
+  await page.getByLabel('Width in pixels').fill('600');
+  await page.keyboard.press('Escape');
+  await said(page, '600 × 400');
+  await page.getByRole('slider', { name: 'Bottom edge' }).press('Shift+ArrowUp');
+  await said(page, '600 × 360');
+  await page.getByRole('slider', { name: 'Right edge' }).press('Shift+ArrowLeft');
+  await said(page, '540 × 360');
+});
+
+test('crops a whole set to a common shape, and one of them by hand', async ({ page }) => {
+  await page.setInputFiles(input, [await flag(page, 'one.png'), await picture(page, 'two.png', 'image/png', 500, 900)]);
+  await word(page, 'Size').click();
+  await page.getByRole('button', { name: 'Square' }).click();
+  await expect(page.getByRole('button', { name: 'Square' })).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await page.getByRole('slider', { name: 'Top edge' }).press('Shift+ArrowDown');
+  const files = unzipSync((await download(page, /Download all 2/)).bytes);
+  expect(await open(page, Buffer.from(files['one-fleck.png']!))).toMatchObject({ width: 800, height: 720 });
+  expect(await open(page, Buffer.from(files['two-fleck.png']!))).toMatchObject({ width: 500, height: 500 });
+});
+
 test('fills clear parts of a PNG when it becomes a JPG', async ({ page }) => {
   await page.setInputFiles(input, await picture(page, 'logo.png', 'image/png', 400, 300, true));
   await expect(word(page, 'Format')).toHaveText('PNG');
@@ -203,7 +269,7 @@ test('says what is wrong with a broken file, and starts over', async ({ page }) 
   await expect(page.getByRole('list', { name: 'Images' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Start over' }).click();
   await expect(page.getByRole('button', { name: 'Choose images' })).toBeVisible();
-  await said(page, '1000 × 563');
+  await said(page, '1344 × 756');
 });
 
 test('takes one image out of a set', async ({ page }) => {
