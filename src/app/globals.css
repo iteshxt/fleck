@@ -89,3 +89,8 @@ input[type='range']::-moz-range-thumb { width: 32px; height: 32px; border: 0; bo
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Pictures wait until they are complete (see soft-image.tsx and the script in the layout) */
+@media (scripting: enabled) {
+  img[data-soft]:not([data-seen]) { opacity: 0 !important; }
+}

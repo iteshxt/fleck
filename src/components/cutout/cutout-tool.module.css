@@ -29,7 +29,7 @@
 .tool[data-loaded='true'] .dock { margin-top: 14px; }
 .tool[data-over='true'] .frame { transform: scale(1.012); }
 /* The sky goes once, when the page opens */
-.sky { opacity: 0; transition: opacity 0.35s; animation: away 1.5s 0.9s var(--ease) backwards; }
+.sky { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; opacity: 0; transition: opacity 0.35s; animation: away 1.5s 0.9s var(--ease) backwards; }
 @keyframes away { from { opacity: 1; } to { opacity: 0; } }
 .sky[data-shown='true'] { opacity: 1; animation: none; }
 .hold { position: absolute; z-index: 3; top: 16px; left: calc(100% + 16px); min-height: 44px; white-space: nowrap; padding: 10px 16px; border: 0; border-radius: 10px; background: rgb(13 18 22 / 0.72); color: #eef2f4; font-size: 15px; }

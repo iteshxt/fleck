@@ -15,6 +15,8 @@ export interface View {
   box: { x: number; y: number; width: number; height: number } | null;
   /** Fill the frame (our own picture) or show all of it (the visitor's). */
   fill?: boolean;
+  /** Something soft to show until the pictures are there, for the example */
+  preview?: string;
   alt: string;
 }
 
@@ -130,14 +132,18 @@ export function Stage({ view, delay = 250, holding, onShape }: Props) {
   }, [holding, view]);
 
   const showOriginal = holding || !revealed;
+  // Only the example has a preview, and only that has to wait for the network
+  const soft = view.preview ? { 'data-soft': true, suppressHydrationWarning: true } : {};
   return (
     <div ref={frame} className={styles.stage} data-fill={!!view.fill}>
       {view.kind === 'image' ? (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {view.clean && <img key={`c${view.key}`} ref={clean} src={view.clean} alt={view.alt} className={styles.media} />}
+          {view.preview && <img src={view.preview} alt="" aria-hidden="true" data-preview className={styles.media} />}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img key={`o${view.key}`} ref={original} src={view.original} alt={view.clean ? '' : view.alt} fetchPriority="high" onLoad={(e) => onShape?.(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)} className={`${styles.media} ${styles.original}`} data-shown={showOriginal} data-instant={revealed} />
+          {view.clean && <img key={`c${view.key}`} ref={clean} src={view.clean} alt={view.alt} {...soft} fetchPriority={view.preview ? 'low' : undefined} className={`${styles.media} ${styles.clean}`} />}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img key={`o${view.key}`} ref={original} src={view.original} alt={view.clean ? '' : view.alt} {...soft} fetchPriority="high" onLoad={(e) => onShape?.(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)} className={`${styles.media} ${styles.original}`} data-shown={showOriginal} data-instant={revealed} />
         </>
       ) : (
         <>

@@ -4,10 +4,12 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type DragEvent } from 'react';
 import { cutout, type CutoutProblem, type CutoutState } from '@/lib/cutout';
 import { handOver } from '@/lib/hand-over';
+import { PREVIEWS } from '@/lib/previews';
 import { cleanName, saveBlob } from '@/lib/save';
 import type { Outline } from '@/workers/cutout.worker';
 import { HoldButton } from '../hold-button';
 import { Word } from '../images/word';
+import { SoftImage } from '../soft-image';
 import { CutCanvas, save, type Stroke } from './canvas';
 import { Contours } from './contours';
 import styles from './cutout-tool.module.css';
@@ -156,10 +158,8 @@ export function CutoutTool() {
         <div ref={frame} className={styles.frame} data-clear={file ? ready && !holding : true}>
           {!file && (
             <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className={styles.cut} src="/apple-cutout.webp" width="620" height="620" alt="A red apple, cut out of its picture" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className={styles.sky} data-shown={holding} src="/apple.webp" width="620" height="620" alt="" />
+              <SoftImage className={styles.cut} src="/apple-cutout.webp" preview={PREVIEWS.appleCutout} clear width="620" height="620" fetchPriority="high" alt="A red apple, cut out of its picture" />
+              <div className={styles.sky} data-shown={holding}><SoftImage src="/apple.webp" preview={PREVIEWS.apple} width="620" height="620" fetchPriority="high" alt="" /></div>
               <HoldButton className={styles.hold} holding={holding} onHold={setHolding} />
             </>
           )}

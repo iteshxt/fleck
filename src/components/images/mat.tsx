@@ -5,6 +5,8 @@ import type { Item } from '@/lib/bench';
 import { detent, LONGEST, moveEdges, partFor, rulerStep, type Area, type Edge, type Size } from '@/lib/fit';
 import { tick } from '@/lib/tick';
 import { Mark } from '../mark';
+import { PREVIEWS } from '@/lib/previews';
+import { SoftImage } from '../soft-image';
 import styles from './mat.module.css';
 
 const LOUPE = 190;
@@ -70,6 +72,17 @@ const STRETCH = 2.2;
 /** How many screen pixels the corner stays caught at the original size, and where it is free again. */
 const HOLD = 11;
 const REACH = 30;
+
+/** The example where it will lie on the mat, for the time until the page's code is there. */
+export function FirstSight() {
+  return (
+    <div className={styles.mat}>
+      <div className={`${styles.stage} ${styles.first}`}>
+        <div><SoftImage src="/lighthouse-clean.webp" preview={PREVIEWS.lighthouse} width="1344" height="756" fetchPriority="high" alt="A lighthouse on a cliff under an orange evening sky" /></div>
+      </div>
+    </div>
+  );
+}
 
 /** The picture on the mat, as large as it will be, with its lower right corner to pull at. */
 export function Mat({ item, target, free, background, busy, most, onResize, onCrop }: Props) {
@@ -234,7 +247,7 @@ export function Mat({ item, target, free, background, busy, most, onResize, onCr
             {/* The original stands in until the finished picture is there, so a change shows at once */}
             <div className={styles.window} role="img" aria-label={`${item.file.name} at ${target.width} by ${target.height} pixels`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={item.url} alt="" draggable={false} style={{ ...whole, visibility: !cut && item.result && loaded === item.preview ? 'hidden' : undefined }} />
+              <img src={item.url} alt="" decoding="sync" draggable={false} style={{ ...whole, visibility: !cut && item.result && loaded === item.preview ? 'hidden' : undefined }} />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {!cut && item.result && <img className={styles.finished} src={item.preview} alt="" draggable={false} onLoad={() => setLoaded(item.preview)} />}
             </div>

@@ -6,7 +6,7 @@ import { centred, fromRule, LONGEST, mostTimes, sayBytes, targetSize, toRule, ty
 import { getLimits, isHandheld } from '@/lib/limits';
 import { cleanName, saveBlob, zipFiles } from '@/lib/save';
 import { Backdrop } from '../backdrop';
-import { Mat } from './mat';
+import { FirstSight, Mat } from './mat';
 import { NumberField } from './number-field';
 import { SnapSlider } from './snap-slider';
 import { Word } from './word';
@@ -175,7 +175,7 @@ export function FitTool() {
             onResize={(size) => bench.change({ shape: free ? { kind: 'exact', ...size } : { kind: 'width', px: size.width } })}
           />
         ) : (
-          <div className={styles.empty} />
+          <FirstSight />
         )}
 
         <div className={styles.dock}>

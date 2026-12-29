@@ -7,6 +7,7 @@ import { queue, type Job } from '@/lib/jobs';
 import { isHandheld } from '@/lib/limits';
 import { cleanName, saveBlob, zipFiles } from '@/lib/save';
 import { sayTimeLeft } from '@/lib/time-left';
+import { PREVIEWS } from '@/lib/previews';
 import { howFar } from '@/lib/words';
 import { DotField } from './dot-field';
 import { HoldButton } from './hold-button';
@@ -15,7 +16,7 @@ import { Stage, type View } from './stage';
 import styles from './tool.module.css';
 
 const SAMPLE: View = {
-  key: 'sample', kind: 'image', original: '/lighthouse.webp', clean: '/lighthouse-clean.webp', width: 1344, height: 756,
+  key: 'sample', kind: 'image', original: '/lighthouse.webp', clean: '/lighthouse-clean.webp', preview: PREVIEWS.lighthouse, width: 1344, height: 756,
   box: { x: 1264, y: 676, width: 48, height: 48 }, fill: true, alt: 'A lighthouse on a cliff under an orange evening sky',
 };
 

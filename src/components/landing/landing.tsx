@@ -4,8 +4,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react';
 import { handOver, isPicture, isVideo, toolsFor } from '@/lib/hand-over';
+import { PREVIEWS } from '@/lib/previews';
 import { toolById, TOOLS, type Tool } from '@/lib/tools';
 import { Backdrop } from '../backdrop';
+import { SoftImage } from '../soft-image';
 import { Demo } from './demo';
 import styles from './landing.module.css';
 
@@ -118,8 +120,7 @@ export function Landing() {
         <div className={styles.bench}>
           <div className={styles.frame} data-seen={seen}>
             {!file || !url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src="/lighthouse-clean.webp" width="1344" height="756" alt="A lighthouse on a cliff under an orange evening sky" fetchPriority="high" />
+              <SoftImage src="/lighthouse-clean.webp" preview={PREVIEWS.lighthouse} width="1344" height="756" alt="A lighthouse on a cliff under an orange evening sky" fetchPriority="high" />
             ) : isVideo(file) ? (
               <video src={url} muted autoPlay loop playsInline aria-label={file.name} onLoadedMetadata={(e) => setShape(e.currentTarget.videoWidth / e.currentTarget.videoHeight || 16 / 9)} onError={() => setSeen(false)} />
             ) : (

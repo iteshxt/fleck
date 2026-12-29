@@ -1,0 +1,4 @@
+.preview, .picture { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.picture { transition: opacity 0.35s; }
+.preview[data-clear='true'] { transition: opacity 0.3s 0.1s; }
+.preview[data-clear='true']:has(+ [data-seen]) { opacity: 0; }
