@@ -15,6 +15,24 @@ for (const path of PAGES) {
   });
 }
 
+test('every page has its own title and preview', async ({ page, request }) => {
+  const titles = new Set<string>();
+  for (const path of PAGES) {
+    await page.goto(path);
+    const meta = (name: string) => page.locator(`meta[property="${name}"], meta[name="${name}"]`).getAttribute('content');
+    const title = await page.title();
+    titles.add(title);
+    expect(title).toContain('Fleck');
+    expect(await meta('og:title')).toBe(title);
+    expect(await meta('og:description')).toBe(await meta('description'));
+    expect(await meta('twitter:card')).toBe('summary_large_image');
+    expect(new URL((await meta('og:url'))!).pathname).toBe(path);
+    const image = await request.get(new URL((await meta('og:image'))!).pathname);
+    expect(image.headers()['content-type']).toBe('image/jpeg');
+  }
+  expect(titles.size).toBe(PAGES.length);
+});
+
 test('unknown addresses get the not-found page', async ({ page }) => {
   const response = await page.goto('/nope');
   expect(response?.status()).toBe(404);
