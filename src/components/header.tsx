@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Mark } from './mark';
 import { ThemeSwitch } from './theme-switch';
@@ -11,6 +12,7 @@ export function Header() {
   const [gathered, setGathered] = useState(false);
   const [scattered, setScattered] = useState(false);
   const settle = useRef(0);
+  const images = usePathname() === '/images';
 
   useEffect(() => {
     let was = false;
@@ -54,9 +56,16 @@ export function Header() {
           Fleck
         </Link>
         <nav aria-label="Main" className={styles.nav}>
-          <Link href="/#how">How it works</Link>
-          <Link href="/#limits" className={styles.optional}>Limits</Link>
-          <Link href="/#price">Price</Link>
+          {images ? (
+            <Link href="/">Logo remover</Link>
+          ) : (
+            <>
+              <Link href="/#how" className={styles.optional}>How it works</Link>
+              <Link href="/#limits" className={styles.optional}>Limits</Link>
+              <Link href="/#price">Price</Link>
+              <Link href="/images">Image tool</Link>
+            </>
+          )}
           <ThemeSwitch />
         </nav>
       </div>

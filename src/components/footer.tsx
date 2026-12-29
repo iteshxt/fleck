@@ -14,6 +14,8 @@ export function Footer() {
           <div>
             <h3>Fleck</h3>
             <ul>
+              <li><Link href="/">Logo remover</Link></li>
+              <li><Link href="/images">Image tool</Link></li>
               <li><Link href="/#how">How it works</Link></li>
               <li><Link href="/#limits">Limits</Link></li>
               <li><Link href="/#price">Price</Link></li>
