@@ -163,9 +163,10 @@ Every tool page is built like the start page, so Fleck stays one site however ma
 - **Each page has its own background**, made from the same dots, circles and pale colours, and tied to what the tool does:
   - Start page: the large moving logo.
   - Logo remover: the dots of a printed picture, calm in the middle and larger towards the edges, waving slowly. Cleaning wipes them away from left to right with the real progress, with an Ember band where the work is, until the page is clean.
-  - Image tool: the mat.
-  - Background remover: lines that move outwards from the shape that was cut out, like ripples. While Fleck works they go faster. They take the shape of whatever the visitor cuts out.
-  - AI upscaler: the page as large, pale pixels that split into finer ones towards the picture. The more of a picture is done, the further the fine ones reach.
+  - Image tool: the plain grid of the mat. When "Convert" is pressed, every crossing lets go of its neighbours and draws in to a small shape: a dot for JPG, a square for PNG, a diamond for WebP. A change brings the grid back.
+  - Background remover: ripples around the picture. While Fleck works, warm waves run outwards through them. In the end they take the shape of what was cut out, slow down, and keep a little of the colour.
+  - AI upscaler: the page as large, pale pixels. Where the work is they split into finer ones and turn warm, as far as the real progress goes. In the end the page is fine-grained, and a few pixels keep the colour.
+  - **Quiet by rule** (`src/lib/quiet.ts`): nothing around the picture in the middle, everything in the corners, on the same curve for all tools. The warm colour is always the logo remover's pale orange (`#F8C3AC`, dark `#6B3622`), never full Ember. Each background has three states: waiting, working, done.
 - **Same parts:** header, colours, typeface, footer, one large object in the middle, the white bar on its lower edge with the only orange button, and one quiet line below.
 - **Same behaviour:** a sample to try, files dropped anywhere, nothing covering the visitor's picture, honest progress, and an introduction that makes room in short windows.
 - The header names the tools and underlines the page's own. On phones one menu, "All tools", takes their place.
@@ -176,6 +177,12 @@ Every tool page is built like the start page, so Fleck stays one site however ma
 - The first screen is the frame of the tool pages. Once a file is in, the bar asks what to do with it.
 - Below it, every tool is a panel that shows what it does, each with the picture of its own page: Tide with the logo breaking into specks, the mat with the train growing and shrinking, Sand with an apple cut out of its picture, pale plum with a line that sharpens a guinea pig. Panels differ in size and colour.
 - Then the promise about files, the price slider and the footer.
+
+### Starting the work
+
+- Choosing a file never starts anything. One orange button does: "Clean it", "Convert", "Remove the background" or "Remove the screen", "Upscale it". Then it becomes "Download".
+- Someone who already chose the job on the start page, or pressed a "Nothing to hand?" link, isn't asked twice.
+- The button gets the focus, so Enter is enough, but the page never jumps to it.
 
 ### Sections below a tool
 
@@ -203,12 +210,12 @@ Everything shown there is real: made by the tool itself, or measured. The number
 - A cut-out has no frame, box or chequered pattern: the page itself shows through.
 - The settings are a sentence here too: "Take away the background, leave it clear."
 - While fixing by hand, what was taken away stays faintly visible so it can be found again. The brush is a ring, dashed when it erases. It waits in the middle of the picture while the pointer is elsewhere, so its size can be seen while the slider moves. A short line on the picture says to paint, until the first stroke.
-- **Zoom** sits on the picture's upper right: the wheel, two fingers, the buttons, or + − 0. The brush keeps its size on the screen, so closer means finer. "Move" appears once there is something to move; the space bar and the middle button do the same.
+- **Zoom** sits on the picture's upper right: the wheel, two fingers, the buttons, or + − 0. The brush keeps its size on the screen, so closer means finer. "Move" stands next to "Bring back" and "Erase" and brings the picture closer first if it is shown whole. The space bar, the middle button and two fingers move it too.
 
 ### Image tool
 
 - **The page is the mat**, from the top down to the footer: the pale shade with one light grid in the page colour, and nothing else. No frame, no second grid, no other marks. Everything lies on it.
-- **The large moving logo** from the start page lies behind the picture here too, a step darker than the mat (`#D9E3E9` and `#F5D8CB`, or `#202A32` and `#3B2A22` in dark), with the grid running over it. While a picture is enlarged or a set is made, its solid part follows the real progress.
+- The moving logo belongs to the start page only. Here the grid itself is the background.
 - **The rulers are true.** Zero is the picture's upper left corner and the numbers are its pixels. An Ember mark on each ruler shows where the picture ends. A dashed line keeps the original size in view.
 - **The logo is the corner to pull**, turned so that its specks point outwards. Past the original size the mat zooms out and the numbers grow instead. A small tag shows the size while pulling.
 - **Things catch where people want to stop.** The corner holds on at the original size, with an Ember ring and the words "original size", and the sliders hold at their marks. It is a little resistance, never a jump: after the catch the movement catches up, and every value in between can be reached. Arrow keys aren't held back. Phones that can give a short tap.

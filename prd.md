@@ -117,6 +117,7 @@ Its own page at `/images`, for the small jobs around a picture. It shares the st
 - **Convert** between JPG, PNG and WebP. Anything the browser can open can go in. Clear parts get a colour of the visitor's choice when a picture becomes a JPG.
 - **Resize** by pulling the corner, typing pixels, picking a percentage or typing one of your own. With "Keep the shape" off, the picture is cropped from the middle, never stretched.
 - **Crop** by pulling any side or corner of the picture, or pick square, 4:5, 16:9 or 9:16 in the size card. What was cut off shows faintly while pulling and can be brought back. In a set, pulling crops one picture and the common shapes crop all of them. Cropping never changes the scale.
+- **Convert, then download.** The result is worked out while things are changed, so its size can be named beforehand. "Convert" makes it final (and makes the rest of a set), and the button then saves it. Any change goes back to "Convert".
 - **Upscale** the same way: pull the corner past the original size, or ask for more pixels or more than 100%. The result is sharper than a plain stretch but shows no detail the file doesn't hold, and past 2× the page says so. Up to 40 megapixels on a computer, 24 on a phone.
 - **Stay under a file size.** Quality goes down first, and pixels only when that isn't enough. The page says when it took pixels away.
 - Up to 20 images with the same settings, saved as a zip.
@@ -133,7 +134,7 @@ Its own page at `/images`, for the small jobs around a picture. It shares the st
 
 ### 5.10 Background remover
 
-- **Pictures:** a small model finds the main subject. The result is shown right away and can be compared with the original.
+- **Pictures:** a small model finds the main subject. The work starts with a button, and the result can be compared with the original.
 - **Green and blue screens:** found by themselves when the edges of the picture are one strong, even colour. The colour can be picked and the strength changed. No model is loaded for this.
 - **Videos** need a screen. Fleck shows one frame first, so that everything can be set before the whole video is made. The sound is kept.
 - **Behind the subject:** clear, a colour, or the visitor's own picture. Clear results are PNG or WebM, the others JPEG or MP4.
@@ -146,7 +147,7 @@ Its own page at `/images`, for the small jobs around a picture. It shares the st
 ### 5.11 AI upscaler
 
 - **One picture at a time,** 2 or 4 times larger, as PNG or JPG. Clear parts stay clear in a PNG.
-- It starts as soon as a picture is chosen, shows which parts are finished, says how long it will take, and can be stopped.
+- It starts with a button, after the size was chosen, shows which parts are finished, says how long it will take, and can be stopped.
 - **Before and after** share one picture with a line between them. It opens close up on the subject, because the new detail can't be seen on a whole picture made to fit the screen.
 - **Largest picture:** 4.2 megapixels on a computer and 2 on a phone. Above 2.5 and 1 megapixels only 2 times is offered, so that the result fits into memory.
 - **It must say that the detail is drawn, not recovered.** The image tool stays the place for enlarging without invented detail.
