@@ -82,10 +82,12 @@ test('old links to sections find them on the new page', async ({ page }) => {
 test('the menu leads from tool to tool', async ({ page, isMobile }) => {
   await page.goto('/logo-remover');
   const menu = page.getByRole('navigation', { name: 'Main' });
-  // Phones have one link to all of them
+  // Phones have one menu for all of them
   if (isMobile) {
-    await menu.getByRole('link', { name: 'All tools' }).click();
-    await expect(page).toHaveURL(/#tools$/);
+    await menu.getByRole('button', { name: 'All tools' }).tap();
+    await menu.getByRole('link', { name: /^Image tool/ }).tap();
+    await expect(page).toHaveURL(/\/images$/);
+    await expect(menu.getByRole('link', { name: /^Image tool/ })).toBeHidden();
     return;
   }
   await expect(menu.getByRole('link', { name: 'Logo remover' })).toHaveAttribute('aria-current', 'page');
@@ -93,4 +95,43 @@ test('the menu leads from tool to tool', async ({ page, isMobile }) => {
   await expect(page).toHaveURL(/\/images$/);
   await menu.getByRole('link', { name: 'Logo remover' }).click();
   await expect(page.locator('h1')).toHaveText('Take the Gemini logo off your pictures');
+});
+
+test('the tools menu opens under the mouse, with a tap and with the keyboard', async ({ page, isMobile }) => {
+  await page.goto('/');
+  const menu = page.getByRole('navigation', { name: 'Main' });
+  const button = menu.getByRole('button', { name: 'Tools' });
+  const links = menu.getByRole('link', { name: /remover|tool|upscaler/ });
+  await expect(links).toHaveCount(0);
+  if (isMobile) {
+    await button.tap();
+    await expect(links).toHaveCount(5);
+    await button.tap();
+    await expect(links).toHaveCount(0);
+    return;
+  }
+  await button.hover();
+  await expect(links).toHaveCount(5);
+  // A click on the word must not close what the mouse has just opened
+  await button.click();
+  await expect(links).toHaveCount(5);
+  await page.mouse.move(300, 700);
+  await expect(links).toHaveCount(0);
+  await button.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(links.first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(links).toHaveCount(0);
+  await expect(button).toBeFocused();
+  await button.hover();
+  await links.filter({ hasText: 'Background remover' }).click();
+  await expect(page).toHaveURL(/\/background-remover$/);
+});
+
+test('the example has a logo only for the logo remover', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Try it with the lighthouse' }).click();
+  await page.getByRole('button', { name: 'Take the logo off' }).click();
+  await page.getByRole('button', { name: 'Clean it' }).click();
+  await expect(page.locator('li[data-status]')).toContainText('Logo removed');
 });
