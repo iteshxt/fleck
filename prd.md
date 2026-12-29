@@ -4,7 +4,14 @@ Status: approved, 24 December 2026
 
 ## 1. What Fleck is
 
-Fleck is a free, open-source web tool that removes the visible Gemini logo from images and videos and clears the hidden file data, entirely on the visitor's own device. Nothing is uploaded.
+Fleck is a free, open-source set of web tools for pictures and videos that work entirely on the visitor's own device. Nothing is uploaded. It began as a remover for the visible Gemini logo, which is still its first tool.
+
+| Address | Page |
+|---|---|
+| `/` | Start page: drop a file, then say what to do with it. Shows every tool |
+| `/logo-remover` | Removes the visible Gemini logo and clears file data (5.1 to 5.6) |
+| `/images` | Image tool (5.8) |
+| `/background-remover`, `/ai-upscaler`, `/video-upscaler` | Say "Coming soon" and lead to what works today |
 
 - **Address:** [fleck-app.vercel.app](https://fleck-app.vercel.app)
 - **Licence:** MIT
@@ -116,7 +123,15 @@ Its own page at `/images`, for the small jobs around a picture. It shares the st
 - Saving a JPG or WebP in its own format never makes it heavier, unless pixels are added.
 - New files carry no camera or location data.
 
-### 5.9 Light and dark
+### 5.9 Start page and moving between tools
+
+- **Drop first, then choose.** A file can be chosen, dropped anywhere or pasted. The page shows it and asks "What should I do with it?", offering only tools that work with that kind of file.
+- A file let go on a tool's panel goes straight into that tool.
+- Files move from page to page in memory. Clean pictures can go on from the logo remover to the image tool.
+- Tools that don't exist yet are always marked "Coming soon", never offered for a file, and left out of the sitemap.
+- Old links to `/#how` and `/#limits` lead to the logo remover's page.
+
+### 5.10 Light and dark
 
 Everyone starts in light, whatever the device is set to. A switch in the header changes to dark, and the choice is remembered on that device for the next visit.
 

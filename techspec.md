@@ -31,7 +31,7 @@ Exact versions are pinned in the lockfile. The engines have no dependencies.
 
 ```
 src/
-  app/                 layout, home page, image tool, about, privacy, data, terms, licences, not-found
+  app/                 layout, start page, one folder per tool, about, privacy, data, terms, licences, not-found
   components/          header, footer, mark, tool (drop area, job row, stage), sections
   engine/
     masks.ts           logo opacity masks (data)
@@ -107,6 +107,10 @@ Separate from the engines above: `src/lib/fit.ts` holds the sums, `src/workers/f
 - 1 KB counts as 1000 bytes, so a file is within the limit whichever way a form counts.
 - Every request has a ticket. A newer one makes the older one stop at its next step.
 - A browser that can't write WebP hands back a PNG without an error, so the worker tests this once and the page switches the option off.
+
+### 4.5 Moving files between pages
+
+`src/lib/tools.ts` lists every tool once: the menu, footer, start page and sitemap read it. Setting `ready` there is what opens a tool. `src/lib/hand-over.ts` puts files into a tool's list (`queue` or `bench`). Both lists live outside React, and links between pages don't load the site again, so the files are simply still there.
 
 ## 5. Video encoding
 

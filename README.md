@@ -9,13 +9,13 @@
 
 # Fleck
 
-### Take the Gemini logo off your pictures.
+### Edit pictures and videos without uploading them.
 
-A free tool that removes the visible Gemini logo from your images and videos, and clears the hidden file data.<br>
+Free tools that remove the Gemini logo, resize, crop, upscale and convert.<br>
 It all happens on your own device. Nothing is uploaded, and there's nothing to sign up for.
 
 [**Open Fleck →**](https://fleck-app.vercel.app)
-&nbsp;·&nbsp; [How it works](#how-it-works)
+&nbsp;·&nbsp; [The logo remover](#the-logo-remover)
 &nbsp;·&nbsp; [Features](#features)
 &nbsp;·&nbsp; [Privacy](#privacy)
 
@@ -30,7 +30,7 @@ It all happens on your own device. Nothing is uploaded, and there's nothing to s
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/images/hero-dark.webp">
-  <img src=".github/images/hero.webp" alt="The Fleck start page: a lighthouse at sunset, with the Gemini logo breaking into specks" width="100%">
+  <img src=".github/images/hero.webp" alt="The Fleck start page: a lighthouse at sunset and a bar with the button Choose a file" width="100%">
 </picture>
 
 </div>
@@ -39,11 +39,20 @@ It all happens on your own device. Nothing is uploaded, and there's nothing to s
 
 ## Why Fleck
 
-You made a picture you love with Gemini, and there's a small white star in the corner. Cropping it cuts into your picture. Painting over it leaves a smudge. Most online tools want you to upload your file to someone else's server first.
+Most online tools want you to upload your file to someone else's server before they do a small job on it. Fleck does the job in your browser instead. Drop a picture or a video, say what you need, and save the result. Your file never leaves your device.
 
-Fleck opens your file in the browser, takes the logo off, and hands you a clean copy. Your picture never leaves your device.
+| Tool | What it does |
+| --- | --- |
+| [**Logo remover**](https://fleck-app.vercel.app/logo-remover) | Takes the visible Gemini logo off images and videos, and clears hidden file data |
+| [**Image tool**](https://fleck-app.vercel.app/images) | Resizes, crops, upscales and converts, or gets an image under a file size |
+| Background remover | Coming soon, green screens included |
+| AI upscaler, video upscaler | Coming soon |
 
-## How it works
+Tools work together: a picture that just lost its logo can go straight on to the image tool.
+
+## The logo remover
+
+You made a picture you love with Gemini, and there's a small white star in the corner. Cropping it cuts into your picture. Painting over it leaves a smudge. Fleck takes the logo off and brings back what was underneath.
 
 <img src=".github/images/how-it-works.webp" alt="Three steps: choose a picture, clean it, save it" width="100%">
 
@@ -71,7 +80,7 @@ Gemini's logo is a see-through layer of white. Fleck knows how strong that white
 
 ## The image tool
 
-[**Fleck's second page**](https://fleck-app.vercel.app/images) does the small jobs around a picture. You say what you want in one sentence, and it works on your device too.
+[**The image tool**](https://fleck-app.vercel.app/images) does the small jobs around a picture. You say what you want in one sentence, and it works on your device too.
 
 <img src=".github/images/image-tool.webp" alt="A picture on a pale grid with rulers, and a bar that reads: Make it 1344 by 756, as a JPG, under 60 KB" width="100%">
 

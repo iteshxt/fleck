@@ -160,9 +160,20 @@ To polish while building: the header's change of shape, the specks when several 
 
 Every tool page is built like the start page, so Fleck stays one site however many tools it gets. A new page changes the controls, not the look.
 
+- **Each page has its own background**, made from the same dots, circles and pale colours, and tied to what the tool does:
+  - Start page: the large moving logo.
+  - Logo remover: the dots of a printed picture, calm in the middle and larger towards the edges, waving slowly. Cleaning wipes them away from left to right with the real progress, with an Ember band where the work is, until the page is clean.
+  - Image tool: the mat.
+  - Coming soon: the large logo, only partly filled in.
 - **Same parts:** header, colours, typeface, footer, one large object in the middle, the white bar on its lower edge with the only orange button, and one quiet line below.
 - **Same behaviour:** a sample to try, files dropped anywhere, nothing covering the visitor's picture, honest progress, and an introduction that makes room in short windows.
 - The header names the tools and underlines the page's own. On phones that one is left out.
+
+### Start page
+
+- The first screen is the frame of the tool pages. Once a file is in, the bar asks what to do with it.
+- Below it, every tool is a panel that shows what it does to the same lighthouse: Tide with the logo breaking into specks, the mat with the picture growing and shrinking, Sand with the sky gone. Panels differ in size and colour. Tools that aren't ready have a plain outline and the words "Coming soon".
+- Then the promise about files, the price slider and the footer.
 
 ### Image tool
 
