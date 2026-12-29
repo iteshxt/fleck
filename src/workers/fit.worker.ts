@@ -1,0 +1,113 @@
+import { cropFor, squeeze, targetSize, type Format, type Shape, type Size } from '../lib/fit.ts';
+
+export interface Settings { format: Format; shape: Shape; most: number | null; background: string }
+export type FitRequest =
+  | { type: 'open'; id: number; file: Blob; maxPixels: number }
+  | { type: 'make'; id: number; ticket: number; file: Blob; settings: Settings };
+export interface FitResult extends Size { blob: Blob; quality: number | null; shrunk: boolean }
+export type FitResponse =
+  | { type: 'hello'; webp: boolean }
+  | ({ type: 'opened'; id: number; clear: boolean } & Size)
+  | { type: 'failed'; id: number; ticket?: number; why: 'unreadable' | 'too-large' | 'too-tight' | 'failed' }
+  | { type: 'made'; id: number; ticket: number; result: FitResult };
+
+const scope = self as unknown as DedicatedWorkerGlobalScope;
+const post = (m: FitResponse) => scope.postMessage(m);
+
+/** The last picture stays open, so changing a setting does not decode it again. */
+let open: { id: number; bitmap: ImageBitmap } | null = null;
+let maxPixels = Infinity;
+/** The newest request. Older ones stop at their next step. */
+let newest = 0;
+
+async function decode(id: number, file: Blob): Promise<ImageBitmap> {
+  if (open?.id === id) return open.bitmap;
+  const bitmap = await createImageBitmap(file, { premultiplyAlpha: 'none' });
+  open?.bitmap.close();
+  open = { id, bitmap };
+  return bitmap;
+}
+
+const context = (w: number, h: number) => {
+  const ctx = new OffscreenCanvas(w, h).getContext('2d');
+  if (!ctx) throw new Error('No canvas');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  return ctx;
+};
+
+/** Draws the wanted part at the new size. Big steps down go by halves, which keeps fine lines from breaking up. */
+function draw(bitmap: ImageBitmap, target: Size, background: string | null): OffscreenCanvas {
+  const c = cropFor(bitmap, target);
+  let from: ImageBitmap | OffscreenCanvas = bitmap;
+  let { x, y, width, height } = c;
+  while (width > target.width * 2 && height > target.height * 2) {
+    const w = Math.round(width / 2);
+    const h = Math.round(height / 2);
+    const half = context(w, h);
+    half.drawImage(from, x, y, width, height, 0, 0, w, h);
+    from = half.canvas;
+    x = 0;
+    y = 0;
+    width = w;
+    height = h;
+  }
+  const ctx = context(target.width, target.height);
+  if (background) {
+    ctx.fillStyle = background;
+    ctx.fillRect(0, 0, target.width, target.height);
+  }
+  ctx.drawImage(from, x, y, width, height, 0, 0, target.width, target.height);
+  return ctx.canvas;
+}
+
+/** Whether anything in the picture is see-through. A small copy is enough to tell. */
+function isClear(bitmap: ImageBitmap): boolean {
+  const k = Math.min(1, 400 / Math.max(bitmap.width, bitmap.height));
+  const ctx = context(Math.max(1, Math.round(bitmap.width * k)), Math.max(1, Math.round(bitmap.height * k)));
+  ctx.drawImage(bitmap, 0, 0, ctx.canvas.width, ctx.canvas.height);
+  const { data } = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height);
+  for (let i = 3; i < data.length; i += 4) if (data[i]! < 250) return true;
+  return false;
+}
+
+class Outdated extends Error {}
+
+scope.onmessage = async ({ data: m }: MessageEvent<FitRequest>) => {
+  try {
+    if (m.type === 'open') {
+      maxPixels = m.maxPixels;
+      const bitmap = await decode(m.id, m.file).catch(() => null);
+      if (!bitmap) return post({ type: 'failed', id: m.id, why: 'unreadable' });
+      const { width, height } = bitmap;
+      if (width * height > m.maxPixels) return post({ type: 'failed', id: m.id, why: 'too-large' });
+      return post({ type: 'opened', id: m.id, width, height, clear: isClear(bitmap) });
+    }
+    newest = m.ticket;
+    const { settings } = m;
+    const bitmap = await decode(m.id, m.file);
+    const target = targetSize(bitmap, settings.shape);
+    if (target.width * target.height > maxPixels) return post({ type: 'failed', id: m.id, ticket: m.ticket, why: 'too-large' });
+    let drawn: { width: number; height: number; canvas: OffscreenCanvas } | null = null;
+    const encode = async (size: Size, quality: number) => {
+      // Let newer messages in between two steps
+      await new Promise((r) => setTimeout(r));
+      if (newest !== m.ticket) throw new Outdated();
+      if (drawn?.width !== size.width || drawn.height !== size.height) drawn = { ...size, canvas: draw(bitmap, size, settings.format === 'jpeg' ? settings.background : null) };
+      return drawn.canvas.convertToBlob({ type: `image/${settings.format}`, quality });
+    };
+    const lossy = settings.format !== 'png';
+    const { size } = m.file;
+    // Saving a JPG as a JPG again must not make it heavier than it was
+    const again = lossy && m.file.type === `image/${settings.format}` && target.width <= bitmap.width && target.height <= bitmap.height && size < (settings.most ?? Infinity);
+    let made = again ? await squeeze(encode, target, size, lossy) : null;
+    if (!made || made.shrunk) made = await squeeze(encode, target, settings.most, lossy);
+    if (!made) return post({ type: 'failed', id: m.id, ticket: m.ticket, why: 'too-tight' });
+    post({ type: 'made', id: m.id, ticket: m.ticket, result: { blob: made.file, width: made.width, height: made.height, quality: made.quality, shrunk: made.shrunk } });
+  } catch (e) {
+    if (!(e instanceof Outdated)) post({ type: 'failed', id: m.id, ticket: m.type === 'make' ? m.ticket : undefined, why: 'failed' });
+  }
+};
+
+// A browser that can't write WebP quietly hands back a PNG
+void context(1, 1).canvas.convertToBlob({ type: 'image/webp' }).catch(() => null).then((b) => post({ type: 'hello', webp: b?.type === 'image/webp' }));

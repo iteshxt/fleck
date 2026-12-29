@@ -6,6 +6,11 @@ export function cleanName(original: string, type: string): string {
   return `${base}-fleck.${EXTENSIONS[type] ?? 'bin'}`;
 }
 
+/** "photo.png" becomes "photo-1080x810.jpg", so a new version never lands on top of the original. */
+export function fitName(original: string, type: string, width: number, height: number): string {
+  return `${original.replace(/\.[^.]+$/, '') || 'image'}-${width}x${height}.${EXTENSIONS[type] ?? 'bin'}`;
+}
+
 export function saveBlob(blob: Blob, name: string): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
