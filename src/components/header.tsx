@@ -60,7 +60,10 @@ export function Header() {
         <nav aria-label="Main" className={styles.nav}>
           {/* Tool pages lead to the other tools, everything else to the start page's sections */}
           {onTool ? (
-            TOOLS.filter((t) => t.ready || t.path === path).map((t) => <Link key={t.id} href={t.path} aria-current={t.path === path ? 'page' : undefined}>{t.name}</Link>)
+            <>
+              <Link href="/#tools" className={styles.all}>All tools</Link>
+              {TOOLS.filter((t) => t.ready || t.path === path).map((t) => <Link key={t.id} href={t.path} aria-current={t.path === path ? 'page' : undefined} className={styles.tool}>{t.name}</Link>)}
+            </>
           ) : (
             <>
               <Link href="/#tools">Tools</Link>

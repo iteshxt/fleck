@@ -46,5 +46,9 @@
   .nav { gap: 16px; }
   .optional { display: none; }
 }
-/* Too narrow for every link, and the page's own is the one to spare */
-@media (max-width: 480px) { .nav a[aria-current] { display: none; } }
+/* Too narrow for every tool: one link to all of them */
+.nav .all { display: none; }
+@media (max-width: 620px) {
+  .nav .tool { display: none; }
+  .nav .all { display: inline; }
+}
