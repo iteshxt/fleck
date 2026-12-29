@@ -1,0 +1,5 @@
+.canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border-radius: inherit; }
+.canvas[data-mode='brush'] { cursor: none; touch-action: none; }
+.canvas[data-mode='pick'] { cursor: crosshair; }
+.ring { position: absolute; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--ink), inset 0 0 0 1px rgb(0 0 0 / 0.3); pointer-events: none; }
+.ring[data-keep='false'] { border-style: dashed; }

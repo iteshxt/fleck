@@ -1,12 +1,18 @@
-import { SoonPage } from '@/components/soon-page';
+import { CutoutTool } from '@/components/cutout/cutout-tool';
+import { Footer } from '@/components/footer';
+import { Header } from '@/components/header';
 import { describe } from '@/lib/site';
 
-export const metadata = describe('/background-remover', 'Background remover, coming soon', 'A tool that cuts out what matters in a picture and leaves the rest clear, green screens included. It is being built.', 'site');
+export const metadata = describe('/background-remover', 'Remove the background from pictures and green screen videos', 'Cut out what matters in a picture, or take the green screen out of a picture or video. Save it clear or on a new background. It all happens on your device.', 'site');
 
 export default function BackgroundRemover() {
   return (
-    <SoonPage tool="background" meanwhile={{ text: 'Until then, crop a picture down to what matters.', tool: 'images' }}>
-      It will cut out what matters and leave the rest clear, green screens included. Like every tool here, it will work on your own device.
-    </SoonPage>
+    <>
+      <Header />
+      <main>
+        <CutoutTool />
+      </main>
+      <Footer />
+    </>
   );
 }
