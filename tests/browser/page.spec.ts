@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const PAGES = ['/', '/about', '/privacy', '/data', '/terms', '/licences'];
+const PAGES = ['/', '/images', '/about', '/privacy', '/data', '/terms', '/licences'];
 
 for (const path of PAGES) {
   test(`${path} opens without errors and fits the screen`, async ({ page }) => {
