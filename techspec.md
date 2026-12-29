@@ -127,7 +127,17 @@ We compared it with a ten times larger model (`silueta`, 44 MB) on our samples. 
 
 **Videos** go through Mediabunny frame by frame. Clear ones are VP9 in WebM with a separate alpha track, the others H.264 in MP4.
 
-**The runtime** is copied from the `onnxruntime-web` package into `public/runtime/` before every build and loaded outside the bundle, because it starts its own workers. About 7 MB are downloaded with the model, only when a picture is first cut out. It uses several cores only on pages cut off from other sites, so `vercel.json` sends the two `Cross-Origin` headers. Without them it still works, on one core.
+**The runtime** is copied from the `onnxruntime-web` package into `public/runtime/` before every build and loaded outside the bundle, because it starts its own workers. It uses several cores only on pages cut off from other sites, so `vercel.json` sends the two `Cross-Origin` headers. Without them it still works, on one core.
+
+**Loading early.** Together the model (4.6 MB) and the packed runtime (3.8 MB) are 8.4 MB. `preload.tsx` fetches them on every page once the page itself has loaded, except when the browser asks to save data or reports a 2G connection. `src/lib/model-files.ts` keeps both in Cache Storage, because browsers may refuse to keep files this large in their normal cache: Chrome loaded the 14.8 MB runtime again on every visit. A lock makes the page and the worker share one download. The worker starts the model when the background remover opens. The names carry a version, and older versions are deleted.
+
+Times for one picture on the development laptop, with the connection held at 20 Mbit/s:
+
+| | Time |
+| --- | --- |
+| Picture chosen at once, nothing loaded | 8.1 to 8.6 s |
+| Chosen on the start page after loading | 4.8 to 5.3 s |
+| Next visit | 3.9 s |
 
 ### 4.6 Moving files between pages
 

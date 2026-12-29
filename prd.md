@@ -142,6 +142,7 @@ Its own page at `/images`, for the small jobs around a picture. It shares the st
 - One file at a time. Results can go on to the image tool.
 - Limits it states or shows: pictures need one main subject, and thin cables or small gaps may need the brush.
 - The example on the page is made by the tool itself, never by hand.
+- **Ready before it's needed:** the model is loaded in the background as soon as someone opens any page, and kept in their browser. People who save data, or have a very slow connection, load it only when they need it.
 
 ### 5.11 Light and dark
 
