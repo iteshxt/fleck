@@ -17,6 +17,13 @@ async function picture(page: Page, name: string, type: string, width: number, he
   return { name, mimeType: type, buffer: Buffer.from(bytes) };
 }
 const input = 'input[type=file]';
+/** Opens the card behind one of the words in the bar. */
+const word = (page: Page, name: 'Size' | 'Format' | 'File size') => page.getByRole('button', { name: new RegExp(`^${name}:`) });
+const pick = async (page: Page, format: 'JPG' | 'PNG' | 'WebP') => {
+  await word(page, 'Format').click();
+  await page.getByRole('dialog', { name: 'Format' }).getByRole('button', { name: new RegExp(`^${format}`) }).click();
+};
+const said = (page: Page, size: string) => expect(word(page, 'Size')).toHaveText(size);
 const result = (page: Page) => page.locator('p[role=status]');
 const download = async (page: Page, button: RegExp) => {
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: button }).click()]);
@@ -38,13 +45,16 @@ test.beforeEach(async ({ page }) => {
 
 test('turns a PNG into a JPG under 200 KB, without asking the network', async ({ page }) => {
   await page.setInputFiles(input, await picture(page, 'holiday.png', 'image/png', 1600, 1200));
-  await expect(page.getByLabel('Width in pixels')).toHaveValue('1600');
+  await said(page, '1600 × 1200');
   const asked: string[] = [];
   page.on('request', (r) => !r.url().startsWith('blob:') && asked.push(r.url()));
-  await page.getByRole('radio', { name: 'JPG' }).check({ force: true });
+  await pick(page, 'JPG');
+  await word(page, 'File size').click();
   await page.getByLabel('Largest file size in KB').fill('200');
-  await expect(page.getByRole('button', { name: 'Download JPG' })).toBeEnabled();
-  const { name, bytes } = await download(page, /Download JPG/);
+  await page.keyboard.press('Enter');
+  await expect(word(page, 'File size')).toHaveText('200 KB');
+  await expect(page.getByRole('button', { name: /^Download, / })).toBeEnabled();
+  const { name, bytes } = await download(page, /^Download, /);
   expect(bytes.length).toBeLessThanOrEqual(200_000);
   expect(bytes.length).toBeGreaterThan(120_000);
   expect([...bytes.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff]);
@@ -55,85 +65,86 @@ test('turns a PNG into a JPG under 200 KB, without asking the network', async ({
 
 test('resizes by typing, by keyboard and by pulling the corner', async ({ page }) => {
   await page.setInputFiles(input, await picture(page, 'a.jpg', 'image/jpeg', 1200, 800));
-  const width = page.getByLabel('Width in pixels');
-  const height = page.getByLabel('Height in pixels');
-  await expect(width).toHaveValue('1200');
-  await width.fill('600');
-  await expect(height).toHaveValue('400');
+  await said(page, '1200 × 800');
+  await word(page, 'Size').click();
+  await page.getByLabel('Width in pixels').fill('600');
+  await said(page, '600 × 400');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   const corner = page.getByRole('slider', { name: 'Size of the picture' });
   await corner.press('ArrowLeft');
-  await expect(width).toHaveValue('588');
+  await said(page, '588 × 392');
   await page.waitForTimeout(400);
   const box = (await corner.boundingBox())!;
-  await page.mouse.move(box.x + 24, box.y + 24);
+  await page.mouse.move(box.x + 28, box.y + 28);
   await page.mouse.down();
-  await page.mouse.move(box.x - 20, box.y - 5, { steps: 5 });
+  await page.mouse.move(box.x - 16, box.y - 1, { steps: 5 });
   await page.mouse.up();
-  const now = Number(await width.inputValue());
-  expect(now).toBeLessThan(570);
-  expect(Math.abs(Number(await height.inputValue()) - (now * 2) / 3)).toBeLessThan(1);
-  await expect(page.getByRole('button', { name: 'Download JPG' })).toBeEnabled();
-  const saved = await open(page, (await download(page, /Download JPG/)).bytes);
-  expect(saved.width).toBe(now);
+  const [width, height] = (await word(page, 'Size').innerText()).split(' × ').map(Number) as [number, number];
+  expect(width).toBeLessThan(570);
+  expect(Math.abs(height - (width * 2) / 3)).toBeLessThan(1);
+  await expect(page.getByRole('button', { name: /^Download, / })).toBeEnabled();
+  const saved = await open(page, (await download(page, /^Download, /)).bytes);
+  expect(saved.width).toBe(width);
 });
 
 test('makes a picture larger when the corner is pulled past its size', async ({ page }) => {
   await page.setInputFiles(input, await picture(page, 'a.jpg', 'image/jpeg', 600, 400));
-  const width = page.getByLabel('Width in pixels');
-  await expect(width).toHaveValue('600');
+  await said(page, '600 × 400');
   await page.waitForTimeout(400);
   const box = (await page.getByRole('slider', { name: 'Size of the picture' }).boundingBox())!;
-  await page.mouse.move(box.x + 24, box.y + 24);
+  await page.mouse.move(box.x + 28, box.y + 28);
   await page.mouse.down();
-  await page.mouse.move(box.x + 60, box.y + 60, { steps: 6 });
+  await page.mouse.move(box.x + 64, box.y + 64, { steps: 6 });
   await page.mouse.up();
-  const now = Number(await width.inputValue());
-  expect(now).toBeGreaterThan(680);
-  expect(Math.abs(Number(await page.getByLabel('Height in pixels').inputValue()) - (now * 2) / 3)).toBeLessThan(1);
-  await expect(page.getByRole('button', { name: 'Download JPG' })).toBeEnabled();
-  expect((await open(page, (await download(page, /Download JPG/)).bytes)).width).toBe(now);
+  const [width, height] = (await word(page, 'Size').innerText()).split(' × ').map(Number) as [number, number];
+  expect(width).toBeGreaterThan(680);
+  expect(Math.abs(height - (width * 2) / 3)).toBeLessThan(1);
+  await expect(page.getByRole('button', { name: /^Download, / })).toBeEnabled();
+  expect((await open(page, (await download(page, /^Download, /)).bytes)).width).toBe(width);
 });
 
 test('takes any percentage, and only as large as the device can make', async ({ page }) => {
   await page.setInputFiles(input, await picture(page, 'a.jpg', 'image/jpeg', 2000, 1800));
-  const width = page.getByLabel('Width in pixels');
-  await expect(width).toHaveValue('2000');
-  const menu = page.getByRole('button', { name: /^Percent of the original/ });
-  await menu.click();
+  await said(page, '2000 × 1800');
+  const size = word(page, 'Size');
+  await size.click();
   await expect(page.getByRole('button', { name: '400%' })).toBeDisabled();
-  await page.getByLabel('Custom percentage').fill('85');
-  await expect(width).toHaveValue('1700');
-  await page.getByLabel('Custom percentage').press('Enter');
+  await page.getByLabel('Percent of the original').fill('85');
+  await said(page, '1700 × 1530');
+  await page.getByLabel('Percent of the original').press('Enter');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(menu).toHaveText('85%');
-  await expect(menu).toBeFocused();
-  await menu.press('Enter');
-  await page.keyboard.press('Escape');
+  await expect(size).toBeFocused();
+  await size.press('Enter');
+  await page.getByLabel('Percent of the original').fill('150');
+  await said(page, '3000 × 2700');
+  await page.getByRole('heading', { level: 1 }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await menu.click();
-  await page.getByRole('button', { name: '150%' }).click();
-  await expect(width).toHaveValue('3000');
-  await expect(page.getByRole('button', { name: 'Download JPG' })).toBeEnabled({ timeout: 20_000 });
-  expect(await open(page, (await download(page, /Download JPG/)).bytes)).toMatchObject({ width: 3000, height: 2700 });
+  await expect(page.getByRole('button', { name: /^Download, / })).toBeEnabled({ timeout: 20_000 });
+  expect(await open(page, (await download(page, /^Download, /)).bytes)).toMatchObject({ width: 3000, height: 2700 });
 });
 
 test('crops instead of stretching when the shape is let go', async ({ page }) => {
   await page.setInputFiles(input, await picture(page, 'a.jpg', 'image/jpeg', 1200, 800));
-  await expect(page.getByLabel('Width in pixels')).toHaveValue('1200');
+  await said(page, '1200 × 800');
+  await word(page, 'Size').click();
   await page.getByLabel('Keep the shape').uncheck();
   await page.getByLabel('Width in pixels').fill('500');
   await page.getByLabel('Height in pixels').fill('500');
-  await expect(result(page)).toContainText('was');
-  expect(await open(page, (await download(page, /Download JPG/)).bytes)).toMatchObject({ width: 500, height: 500 });
+  await said(page, '500 × 500');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: /^Download, / })).toBeEnabled();
+  expect(await open(page, (await download(page, /^Download, /)).bytes)).toMatchObject({ width: 500, height: 500 });
 });
 
 test('fills clear parts of a PNG when it becomes a JPG', async ({ page }) => {
   await page.setInputFiles(input, await picture(page, 'logo.png', 'image/png', 400, 300, true));
-  await expect(page.getByRole('radio', { name: 'PNG' })).toBeChecked();
-  await page.getByRole('radio', { name: 'JPG' }).check({ force: true });
-  await page.getByLabel('behind clear parts').fill('#ff0000');
-  await expect(page.getByRole('button', { name: 'Download JPG' })).toBeEnabled();
-  const { pixel } = await open(page, (await download(page, /Download JPG/)).bytes, 390, 150);
+  await expect(word(page, 'Format')).toHaveText('PNG');
+  await pick(page, 'JPG');
+  await page.getByLabel('Colour behind the clear parts').fill('#ff0000');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: /^Download, / })).toBeEnabled();
+  const { pixel } = await open(page, (await download(page, /^Download, /)).bytes, 390, 150);
   expect(pixel[0]).toBeGreaterThan(240);
   expect(pixel[1]).toBeLessThan(12);
 });
@@ -144,8 +155,8 @@ test('leaves location data out', async ({ page }) => {
   const head = Buffer.from([0xff, 0xe1, (exif.length + 2) >> 8, (exif.length + 2) & 255]);
   const buffer = Buffer.concat([plain.buffer.subarray(0, 2), head, exif, plain.buffer.subarray(2)]);
   await page.setInputFiles(input, { ...plain, buffer });
-  await expect(page.getByRole('button', { name: 'Download JPG' })).toBeEnabled();
-  const { bytes } = await download(page, /Download JPG/);
+  await expect(page.getByRole('button', { name: /^Download, / })).toBeEnabled();
+  const { bytes } = await download(page, /^Download, /);
   expect(bytes.includes('GPS')).toBe(false);
   expect(bytes.includes('Exif')).toBe(false);
   expect(bytes.length).toBeLessThanOrEqual(buffer.length);
@@ -157,24 +168,50 @@ test('gives several images the same settings and packs them', async ({ page }) =
     await picture(page, 'two.png', 'image/png', 600, 900),
     await picture(page, 'three.webp', 'image/webp', 800, 800),
   ]);
-  await expect(page.getByLabel('Width in pixels')).toHaveValue('1000');
-  await page.getByRole('radio', { name: 'WebP' }).check({ force: true });
-  await page.getByRole('button', { name: /^Percent of the original/ }).click();
+  await expect(word(page, 'Size')).toHaveText('their own size');
+  await pick(page, 'WebP');
+  await word(page, 'Size').click();
   await page.getByRole('button', { name: '50%', exact: true }).click();
+  await expect(word(page, 'Size')).toHaveText('50% of their size');
+  await page.keyboard.press('Escape');
   const { bytes } = await download(page, /Download all 3/);
   expect(Object.keys(unzipSync(bytes)).sort()).toEqual(['one-500x250.webp', 'three-400x400.webp', 'two-300x450.webp']);
 });
 
-test('says what is wrong with a broken file, and starts again when it is taken off', async ({ page }) => {
+test('says what is wrong with a broken file, and starts over', async ({ page }) => {
   await page.setInputFiles(input, { name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('not a picture') });
-  await expect(result(page)).toHaveText('This file could not be opened. Try a JPG, PNG or WebP.');
-  await expect(page.getByRole('button', { name: /Download/ })).toBeDisabled();
-  await page.getByRole('button', { name: 'Take broken.png off the mat' }).click();
+  await expect(page.getByText('This file could not be opened. Try a JPG, PNG or WebP.')).toBeVisible();
+  await expect(result(page)).toHaveText('broken.png');
+  // A good file takes the place of the broken one
+  await page.setInputFiles(input, await picture(page, 'good.png', 'image/png', 300, 200));
+  await said(page, '300 × 200');
+  await expect(page.getByRole('list', { name: 'Images' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Start over' }).click();
   await expect(page.getByRole('button', { name: 'Choose images' })).toBeVisible();
-  await expect(page.getByRole('slider', { name: 'Size of the picture' })).toBeVisible();
+  await said(page, '1000 × 563');
 });
 
-test('the mat fills the window exactly', async ({ page, isMobile }) => {
+test('takes one image out of a set', async ({ page }) => {
+  await page.setInputFiles(input, [await picture(page, 'one.jpg', 'image/jpeg', 500, 400), await picture(page, 'two.jpg', 'image/jpeg', 300, 200)]);
+  await page.getByRole('button', { name: 'Show two.jpg' }).click();
+  await expect(result(page)).toContainText('two.jpg');
+  await page.getByRole('button', { name: 'Remove two.jpg' }).click();
+  await said(page, '500 × 400');
+});
+
+test('nothing in the bar is cut off', async ({ page }) => {
+  for (const name of ['Size', 'Format', 'File size'] as const) {
+    await word(page, name).click();
+    const card = (await page.getByRole('dialog', { name }).boundingBox())!;
+    const width = await page.evaluate(() => innerWidth);
+    expect(card.x).toBeGreaterThanOrEqual(0);
+    expect(card.x + card.width).toBeLessThanOrEqual(width);
+    expect(card.y).toBeGreaterThanOrEqual(0);
+    await page.keyboard.press('Escape');
+  }
+});
+
+test('the first screen fills the window exactly', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Phones scroll');
   for (const [width, height] of [[1920, 961], [1536, 730], [1366, 625], [2560, 1300]] as const) {
     await page.setViewportSize({ width, height });
