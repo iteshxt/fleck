@@ -1,23 +1,19 @@
 import { Footer } from '@/components/footer';
 import { Header } from '@/components/header';
-import { HowItWorks } from '@/components/how-it-works';
-import { LimitsSection } from '@/components/limits-section';
+import { Landing } from '@/components/landing/landing';
+import { Why } from '@/components/landing/why';
 import { PriceSection } from '@/components/price-section';
-import { Tool } from '@/components/tool';
-import { VideoSection } from '@/components/video-section';
 import { SITE, describe } from '@/lib/site';
 
-export const metadata = describe('/', 'Fleck: take the Gemini logo off your pictures', SITE.description);
+export const metadata = describe('/', 'Fleck: edit pictures and videos without uploading them', SITE.description, 'site');
 
 export default function Home() {
   return (
     <>
       <Header />
       <main>
-        <Tool />
-        <HowItWorks />
-        <VideoSection />
-        <LimitsSection />
+        <Landing />
+        <Why />
         <PriceSection />
       </main>
       <Footer />

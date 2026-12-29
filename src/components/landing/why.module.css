@@ -1,0 +1,2 @@
+.why { width: min(820px, 100% - 48px); margin-inline: auto; padding: var(--section) 0; text-align: center; }
+.why p { max-width: 62ch; margin: 18px auto 0; color: var(--soft); font-size: 19px; text-wrap: pretty; }

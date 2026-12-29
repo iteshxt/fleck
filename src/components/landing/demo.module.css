@@ -1,0 +1,25 @@
+.demo { position: relative; }
+.demo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* The logo breaks into specks, then it all starts again */
+.near { container-type: inline-size; position: absolute; inset: 0; transform: scale(1.3); transform-origin: 97% 93%; }
+.near img { position: absolute; inset: 0; object-position: 50% 100%; }
+.star { animation: leave 6s infinite; }
+@keyframes leave { 0%, 30% { opacity: 1; } 35%, 93% { opacity: 0; } 100% { opacity: 1; } }
+/* The logo's middle, measured from the lower right corner of the picture */
+.burst { position: absolute; right: 4.2%; bottom: 4.2cqw; }
+.burst i { position: absolute; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; background: var(--ember); opacity: 0; animation: fly 6s infinite; }
+@keyframes fly { 0%, 30% { opacity: 0; transform: rotate(var(--turn)) translateX(4px); } 33% { opacity: 1; } 58%, 100% { opacity: 0; transform: rotate(var(--turn)) translateX(var(--far)) scale(0.3); } }
+
+/* The picture grows and shrinks inside its original size */
+.demo[data-show='images'] { border: 1.5px dashed color-mix(in srgb, var(--soft) 70%, transparent); border-radius: 14px; aspect-ratio: 16 / 9; }
+.demo[data-show='images'] img { border-radius: 13px; box-shadow: 0 24px 40px -26px rgb(20 26 31 / 0.7); animation: size 9s var(--ease) infinite; }
+.corner { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; margin: -23px; border-radius: 50%; background: var(--sheet); box-shadow: 0 0 0 1px var(--line), 0 5px 12px -3px rgb(20 26 31 / 0.35); animation: corner 9s var(--ease) infinite; }
+.corner svg { width: 26px; transform: rotate(45deg); }
+@keyframes size { 0%, 18% { width: 66%; height: 66%; } 34%, 52% { width: 92%; height: 92%; } 68%, 82% { width: 48%; height: 48%; } 100% { width: 66%; height: 66%; } }
+@keyframes corner { 0%, 18% { left: 66%; top: 66%; } 34%, 52% { left: 92%; top: 92%; } 68%, 82% { left: 48%; top: 48%; } 100% { left: 66%; top: 66%; } }
+@media (prefers-reduced-motion: reduce) {
+  .star { opacity: 0; }
+  .demo[data-show='images'] img { width: 66%; height: 66%; }
+  .corner { left: 66%; top: 66%; }
+}

@@ -8,7 +8,7 @@ const font = Familjen_Grotesk({ subsets: ['latin'], weight: 'variable', variable
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: 'Fleck: take the Gemini logo off your pictures', template: '%s | Fleck' },
+  title: { default: 'Fleck: edit pictures and videos without uploading them', template: '%s | Fleck' },
   description: SITE.description,
   applicationName: SITE.name,
 };
