@@ -102,7 +102,19 @@ One main page, in this order: header, the tool with a large picture, how it work
 
 Separate pages: About me, Privacy, Data collection, Terms, Licences. A plain "page not found" page as well.
 
-### 5.8 Light and dark
+### 5.8 Image tool
+
+Its own page at `/images`, for the small jobs around a picture. The logo remover stays a page about one thing.
+
+- **Convert** between JPG, PNG and WebP. Anything the browser can open can go in. Clear parts get a colour of the visitor's choice when a picture becomes a JPG.
+- **Resize** by pulling the corner, typing pixels or picking a percentage. With "Keep the shape" off, the picture is cropped from the middle, never stretched.
+- **Stay under a file size.** Quality goes down first, and pixels only when that isn't enough. The page says when it took pixels away.
+- Up to 20 images with the same settings, saved as a zip.
+- A magnifier shows the finished picture's real pixels before saving.
+- Saving a JPG or WebP in its own format never makes it heavier, unless pixels are added.
+- New files carry no camera or location data.
+
+### 5.9 Light and dark
 
 Everyone starts in light, whatever the device is set to. A switch in the header changes to dark, and the choice is remembered on that device for the next visit.
 

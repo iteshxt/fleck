@@ -129,6 +129,8 @@ Nothing may cover the visitor's own picture, above all not the lower-right corne
 
 **About me.** A letter in the first person: one column, no headings or cards, projects as links inside the sentences, and a signature. The large logo floats beside it on wide windows.
 
+**Image tool.** A place of its own, with its own look; see section 10.
+
 ## 7. Motion
 
 - Motion shows what changed: work moving on, a logo leaving, the header changing shape. No fade-up on every section.
@@ -153,3 +155,23 @@ To polish while building: the header's change of shape, the specks when several 
 - The mark is hidden from screen readers; the row's words carry the progress, announced at each step rather than each frame.
 - All sliders and "Hold to see the original" work from the keyboard.
 - The page works at 200% zoom and in both themes.
+
+## 10. The image tool: a cutting mat
+
+The page is the mat that people cut paper and photos on. The picture lies on it, and the printed rulers show its real pixels, so changing the size is something you can see and pull at. It shares the header, footer and logo with the rest of Fleck, and nothing else.
+
+| Name | Light | Dark | Used for |
+|---|---|---|---|
+| Mat | `#1D5A49` | `#17263F` | The whole page. Mats have two sides, so dark is the blue one |
+| Print | `#F3ECC0` | `#CFE0F5` | Grid, rulers, headings |
+| Cutter | `#F8D32A` | `#F8D32A` | The corner to pull and the one main button |
+| Paper | `#FFFFFF` | `#22344F` | The sheet with the settings |
+| Steel | `#D5DBDD` | `#9FADBD` | The file size ruler |
+
+- **Type:** Barlow for words, Barlow Condensed for everything printed on a ruler.
+- **Corners are square.** Paper, picture and buttons are cut, not moulded. The main button has one corner cut off.
+- **The rulers are true.** Zero is the picture's upper left corner and the numbers are its pixels. A dashed line keeps the original size in view.
+- **File size is a steel ruler** from 10 KB to 10 MB with a slide rule's cursor on it. A small mark shows where the file is now.
+- **Clear parts show the mat.** No chequered pattern.
+- **The page opens with a sample on the mat**, so everything can be tried before choosing a file.
+- In low windows the heading makes room for the picture.

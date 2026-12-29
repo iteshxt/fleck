@@ -31,14 +31,14 @@ Exact versions are pinned in the lockfile. The engines have no dependencies.
 
 ```
 src/
-  app/                 layout, home page, about, privacy, data, terms, licences, not-found
+  app/                 layout, home page, image tool, about, privacy, data, terms, licences, not-found
   components/          header, footer, mark, tool (drop area, job row, stage), sections
   engine/
     masks.ts           logo opacity masks (data)
     image/             engine.ts, second-pass.ts
     video/             detect, mask, restore, rebuild, edge, plane
     metadata/          PNG, JPEG, WebP and MP4 cleaning
-  workers/             image.worker.ts, video.worker.ts, protocol.ts, video/ (frames, encoder, colour)
+  workers/             image.worker.ts, video.worker.ts, fit.worker.ts, protocol.ts, video/ (frames, encoder, colour)
   lib/                 job queue, limits, wording, download, zip, time left, logo shape
 tests/unit/            engine, metadata, time and saving tests (Node)
 tests/browser/         full runs in Chrome (Playwright)
@@ -92,6 +92,16 @@ Measured on 22 random videos made after the engine was finished (2 to 5 parts of
 - **Changed images:** the canvas writes a fresh file with pixels only.
 - **Unchanged images:** the chunk cleaner removes C2PA, EXIF, XMP, IPTC and text, and keeps the colour profile and orientation.
 - **Video:** a fresh MP4 with no `uuid`, `udta` or `meta` boxes, zeroed dates, and library and encoder names blanked.
+
+### 4.4 Image tool
+
+Separate from the engines above: `src/lib/fit.ts` holds the sums, `src/workers/fit.worker.ts` decodes, draws and encodes on an `OffscreenCanvas`, and `src/lib/bench.ts` keeps the state.
+
+- Large reductions go by halves before the last step, so fine lines don't break up.
+- To fit a size: try quality 0.92, then 0.45. If the second fits, six halvings of that range find the best quality. If not, shrink the picture by the square root of the excess and search again from 0.6. PNG has no quality, so it can only shrink.
+- 1 KB counts as 1000 bytes, so a file is within the limit whichever way a form counts.
+- Every request has a ticket. A newer one makes the older one stop at its next step.
+- A browser that can't write WebP hands back a PNG without an error, so the worker tests this once and the page switches the option off.
 
 ## 5. Video encoding
 
