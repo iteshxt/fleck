@@ -105,16 +105,16 @@ test('the tools menu opens under the mouse, with a tap and with the keyboard', a
   await expect(links).toHaveCount(0);
   if (isMobile) {
     await button.tap();
-    await expect(links).toHaveCount(5);
+    await expect(links).toHaveCount(4);
     await button.tap();
     await expect(links).toHaveCount(0);
     return;
   }
   await button.hover();
-  await expect(links).toHaveCount(5);
+  await expect(links).toHaveCount(4);
   // A click on the word must not close what the mouse has just opened
   await button.click();
-  await expect(links).toHaveCount(5);
+  await expect(links).toHaveCount(4);
   await page.mouse.move(300, 700);
   await expect(links).toHaveCount(0);
   await button.press('Enter');

@@ -12,7 +12,7 @@ Fleck is a free, open-source set of web tools for pictures and videos that work 
 | `/logo-remover` | Removes the visible Gemini logo and clears file data (5.1 to 5.6) |
 | `/images` | Image tool (5.8) |
 | `/background-remover` | Background remover (5.10) |
-| `/ai-upscaler`, `/video-upscaler` | Say "Coming soon" and lead to what works today |
+| `/ai-upscaler` | Says "Coming soon" and leads to what works today |
 
 - **Address:** [fleck-app.vercel.app](https://fleck-app.vercel.app)
 - **Licence:** MIT

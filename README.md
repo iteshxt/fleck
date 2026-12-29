@@ -46,7 +46,7 @@ Most online tools want you to upload your file to someone else's server before t
 | [**Logo remover**](https://fleck-app.vercel.app/logo-remover) | Takes the visible Gemini logo off images and videos, and clears hidden file data |
 | [**Image tool**](https://fleck-app.vercel.app/images) | Resizes, crops, upscales and converts, or gets an image under a file size |
 | [**Background remover**](https://fleck-app.vercel.app/background-remover) | Cuts out the subject of a picture, and takes green screens out of pictures and videos |
-| AI upscaler, video upscaler | Coming soon |
+| AI upscaler | Coming soon |
 
 Tools work together: a picture that just lost its logo can go straight on to the image tool.
 

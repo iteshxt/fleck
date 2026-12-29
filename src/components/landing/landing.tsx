@@ -165,10 +165,7 @@ export function Landing() {
           {panel('logo', styles.logo)}
           {panel('images', styles.images)}
           {panel('background', styles.background)}
-          <div className={styles.side}>
-            {panel('ai-upscaler', styles.plain)}
-            {panel('video-upscaler', styles.plain)}
-          </div>
+          {panel('ai-upscaler', styles.plain)}
         </div>
       </section>
     </div>
